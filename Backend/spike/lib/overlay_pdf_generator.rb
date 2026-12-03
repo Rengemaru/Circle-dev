@@ -19,7 +19,15 @@ require "combine_pdf"
 #     ]
 #   }
 #   1 項目に複数の配置を書ける（同じ値を別の欄・別のページにも出すため）。
+#   "_" で始まるキーは説明用のメモとして無視する。
 #   "mask": true を付けると、値が空でもその枠を白で塗る（背景に数式の結果の 0 などが印字されている欄用）。
+#
+# 配置の種類（type。省略時は text）：
+#   text   … 値を文字として書く。"format" で値を欄の形に変換できる（FORMATS を参照）。
+#   strike … 値が "when" と等しいとき、"lines"（[[x1, y1, x2, y2], ...]）に線を引く。
+#            例：「行事・集会」の不要な方を抹消する。
+#   check  … 値が "when" と等しい（値が配列なら "when" を含む）とき、(x, y) を中心に ✓ を描く。
+#            "size" は ✓ の大きさ（pt）。
 #
 # overflow（文字が枠に入りきらないときの扱い）：
 #   wrap     … 枠の幅で折り返す。height があれば、はみ出た分は切り捨てて警告する。
@@ -56,17 +64,23 @@ class OverlayPdfGenerator
     @warnings = []
     pages = background_pages
     overlay = build_overlay(pages) do |pdf, page_no, origin|
-      @layout.each do |field, placements|
+      each_placement(page_no) do |field, placement|
         value = data[field]
-        Array(placements).each do |placement|
-          next unless placement.fetch("page", 1) == page_no
+        # 背景に数式の結果（0 や ¥0）が印字されている欄は、値が空でも白で塗りつぶす
+        draw_mask(pdf, placement, origin) if placement["mask"]
+        next if value.nil? || value.to_s.empty?
 
-          # 背景に数式の結果（0 や ¥0）が印字されている欄は、値が空でも白で塗りつぶす
-          draw_mask(pdf, placement, origin) if placement["mask"]
-          next if value.nil? || value.to_s.empty?
+        case placement.fetch("type", "text")
+        when "strike"
+          draw_strike(pdf, placement, origin) if value.to_s == placement.fetch("when").to_s
+        when "check"
+          draw_check(pdf, placement, origin) if Array(value).map(&:to_s).include?(placement.fetch("when").to_s)
+        else
+          text = format_value(value, placement["format"], field, page_no)
+          next if text.nil? || text.empty?
 
           spec = placement.merge(overflow_overrides.key?(field) ? { "overflow" => overflow_overrides[field] } : {})
-          draw_text(pdf, field, value.to_s, spec, page_no, origin)
+          draw_text(pdf, field, text, spec, page_no, origin)
         end
       end
     end
@@ -85,9 +99,85 @@ class OverlayPdfGenerator
     merge(overlay)
   end
 
+  WEEKDAYS = %w[日 月 火 水 木 金 土].freeze
+
+  # 値を欄の形に変換する。日付・日時は ISO 8601 の文字列（"2027-05-10" / "2027-05-10T13:30"）で受け取る。
+  FORMATS = {
+    "wareki_year" => ->(v) { (parse_time(v).year - 2018).to_s }, # 令和の年（2019 = 令和1）
+    "month" => ->(v) { parse_time(v).month.to_s },
+    "day" => ->(v) { parse_time(v).day.to_s },
+    "wday" => ->(v) { WEEKDAYS[parse_time(v).wday] },
+    "hour" => ->(v) { parse_time(v).hour.to_s },
+    "minute" => ->(v) { format("%02d", parse_time(v).min) },
+    "phone1" => ->(v) { v.to_s.split("-")[0].to_s },
+    "phone2" => ->(v) { v.to_s.split("-")[1].to_s },
+    "phone3" => ->(v) { v.to_s.split("-")[2].to_s },
+    "yen" => ->(v) { "#{Integer(v).to_s.reverse.scan(/\d{1,3}/).join(",").reverse}円" }
+  }.freeze
+
+  def self.parse_time(value)
+    require "time"
+    Time.iso8601(value.to_s.length == 10 ? "#{value}T00:00:00+09:00" : value.to_s.sub(/(T\d\d:\d\d)\z/, '\1:00+09:00'))
+  end
+
   private
 
   PageInfo = Struct.new(:width, :height, :origin_x, :origin_y, :rotate)
+
+  def each_placement(page_no)
+    @layout.each do |field, placements|
+      next if field.start_with?("_")
+
+      Array(placements).each do |placement|
+        yield field, placement if placement.fetch("page", 1) == page_no
+      end
+    end
+  end
+
+  def format_value(value, format_name, field, page_no)
+    return value.to_s if format_name.nil?
+
+    formatter = FORMATS[format_name]
+    unless formatter
+      @warnings << Warning.new(field, page_no, "format=#{format_name.inspect} は未対応。そのまま書いた")
+      return value.to_s
+    end
+    formatter.call(value)
+  rescue ArgumentError, TypeError => e
+    @warnings << Warning.new(field, page_no, "format=#{format_name} に変換できない値（#{value.inspect}）：#{e.message}")
+    nil
+  end
+
+  # 書類の訂正の慣習に合わせ、既定は二重線（"gap" は 2 本の間隔 pt。"double": false で 1 本線）。
+  def draw_strike(pdf, spec, origin)
+    gap = spec.fetch("gap", 2.4).to_f
+    offsets = spec.fetch("double", true) ? [-gap / 2, gap / 2] : [0]
+    pdf.save_graphics_state do
+      pdf.line_width(spec.fetch("line_width", 0.6).to_f)
+      spec.fetch("lines").each do |x1, y1, x2, y2|
+        offsets.each do |d|
+          pdf.stroke_line([x1 + origin[0], y1 + origin[1] + d], [x2 + origin[0], y2 + origin[1] + d])
+        end
+      end
+    end
+  end
+
+  # フォントに ✓ の字形がなくても描けるよう、線で描く。
+  def draw_check(pdf, spec, origin)
+    s = spec.fetch("size", 8).to_f
+    cx = spec.fetch("x").to_f + origin[0]
+    cy = spec.fetch("y").to_f + origin[1]
+    pdf.save_graphics_state do
+      pdf.line_width(s * 0.12)
+      pdf.cap_style(:round)
+      pdf.join_style(:round)
+      pdf.stroke do
+        pdf.move_to(cx - s * 0.45, cy + s * 0.05)
+        pdf.line_to(cx - s * 0.1, cy - s * 0.35)
+        pdf.line_to(cx + s * 0.5, cy + s * 0.45)
+      end
+    end
+  end
 
   def background_pages
     @background_pages ||= CombinePDF.parse(@background).pages.map do |page|
@@ -222,15 +312,25 @@ class OverlayPdfGenerator
       pdf.stroke_color("FF0000")
       pdf.fill_color("FF0000")
       pdf.line_width(0.5)
-      @layout.each do |field, placements|
-        Array(placements).each do |p|
-          next unless p.fetch("page", 1) == page_no
-
+      each_placement(page_no) do |field, p|
+        case p.fetch("type", "text")
+        when "strike"
+          p.fetch("lines").each do |x1, y1, x2, y2|
+            pdf.stroke_line([x1 + origin[0], y1 + origin[1]], [x2 + origin[0], y2 + origin[1]])
+          end
+          x1, y1 = p.fetch("lines").first
+          pdf.draw_text("#{field}=#{p['when']}", at: [x1 + origin[0], y1 + origin[1] + 2], size: 4)
+        when "check"
+          s = p.fetch("size", 8).to_f
+          pdf.stroke_rectangle([p.fetch("x").to_f + origin[0] - s / 2, p.fetch("y").to_f + origin[1] + s / 2], s, s)
+          pdf.draw_text("#{field}=#{p['when']}", at: [p.fetch("x").to_f + origin[0] + s / 2 + 1, p.fetch("y").to_f + origin[1]], size: 4)
+        else
           x = p.fetch("x").to_f + origin[0]
           y = p.fetch("y").to_f + origin[1]
           h = (p["height"] || p.fetch("size", DEFAULT_SIZE).to_f * LINE_HEIGHT_RATIO).to_f
           pdf.stroke_rectangle([x, y], p.fetch("width").to_f, h)
-          pdf.draw_text(field, at: [x, y + 1.5], size: 5)
+          label = p["format"] ? "#{field}:#{p['format']}" : field
+          pdf.draw_text(label, at: [x, y + 1.5], size: 4)
         end
       end
     end
