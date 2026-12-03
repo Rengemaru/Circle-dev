@@ -22,5 +22,717 @@
   "cost_personal": 0,
   "cost_circle": 3000,
   "cost_gakuyukai": 0,
-  "cost_other": 1200
+  "cost_other": 1200,
+  "leader_name": "見本 花子",
+  "participants": [
+    {
+      "student_id": "X1000000",
+      "name": "見本 一郎"
+    },
+    {
+      "student_id": "X1000001",
+      "name": "架空 花子"
+    },
+    {
+      "student_id": "X1000002",
+      "name": "仮名 太郎"
+    },
+    {
+      "student_id": "X1000003",
+      "name": "例示 次郎"
+    },
+    {
+      "student_id": "X1000004",
+      "name": "試験 桜"
+    },
+    {
+      "student_id": "X1000005",
+      "name": "模擬 翼"
+    },
+    {
+      "student_id": "X1000006",
+      "name": "雛形 葵"
+    },
+    {
+      "student_id": "X1000007",
+      "name": "標本 蓮"
+    },
+    {
+      "student_id": "X1000008",
+      "name": "参考 陽菜"
+    },
+    {
+      "student_id": "X1000009",
+      "name": "代理 湊"
+    },
+    {
+      "student_id": "X1000010",
+      "name": "見本 結衣"
+    },
+    {
+      "student_id": "X1000011",
+      "name": "架空 大和"
+    },
+    {
+      "student_id": "X1000012",
+      "name": "仮名 一郎"
+    },
+    {
+      "student_id": "X1000013",
+      "name": "例示 花子"
+    },
+    {
+      "student_id": "X1000014",
+      "name": "試験 太郎"
+    },
+    {
+      "student_id": "X1000015",
+      "name": "模擬 次郎"
+    },
+    {
+      "student_id": "X1000016",
+      "name": "雛形 桜"
+    },
+    {
+      "student_id": "X1000017",
+      "name": "標本 翼"
+    },
+    {
+      "student_id": "X1000018",
+      "name": "参考 葵"
+    },
+    {
+      "student_id": "X1000019",
+      "name": "代理 蓮"
+    },
+    {
+      "student_id": "X1000020",
+      "name": "見本 陽菜"
+    },
+    {
+      "student_id": "X1000021",
+      "name": "架空 湊"
+    },
+    {
+      "student_id": "X1000022",
+      "name": "仮名 結衣"
+    },
+    {
+      "student_id": "X1000023",
+      "name": "例示 大和"
+    },
+    {
+      "student_id": "X1000024",
+      "name": "試験 一郎"
+    },
+    {
+      "student_id": "X1000025",
+      "name": "模擬 花子"
+    },
+    {
+      "student_id": "X1000026",
+      "name": "雛形 太郎"
+    },
+    {
+      "student_id": "X1000027",
+      "name": "標本 次郎"
+    },
+    {
+      "student_id": "X1000028",
+      "name": "参考 桜"
+    },
+    {
+      "student_id": "X1000029",
+      "name": "代理 翼"
+    },
+    {
+      "student_id": "X1000030",
+      "name": "見本 葵"
+    },
+    {
+      "student_id": "X1000031",
+      "name": "架空 蓮"
+    },
+    {
+      "student_id": "X1000032",
+      "name": "仮名 陽菜"
+    },
+    {
+      "student_id": "X1000033",
+      "name": "例示 湊"
+    },
+    {
+      "student_id": "X1000034",
+      "name": "試験 結衣"
+    },
+    {
+      "student_id": "X1000035",
+      "name": "模擬 大和"
+    },
+    {
+      "student_id": "X1000036",
+      "name": "雛形 一郎"
+    }
+  ],
+  "participant_count": 37,
+  "external_groups": "架空大学 ボードゲーム部（5名）",
+  "contact_notes": "当日は 12:30 に1号館前に集合。雨天時も実施。",
+  "schedule_day1_date": "2027-05-15",
+  "schedule_day1": [
+    {
+      "time": "12:30",
+      "plan": "集合・会場設営"
+    },
+    {
+      "time": "13:00",
+      "plan": "開会・ルール説明"
+    },
+    {
+      "time": "13:30",
+      "plan": "第1部 初心者向け卓"
+    },
+    {
+      "time": "15:00",
+      "plan": "休憩"
+    },
+    {
+      "time": "15:15",
+      "plan": "第2部 自由対戦"
+    },
+    {
+      "time": "17:00",
+      "plan": "表彰・閉会"
+    },
+    {
+      "time": "17:30",
+      "plan": "片付け・解散"
+    }
+  ],
+  "schedule_day2_date": "2027-05-16",
+  "schedule_day2": [
+    {
+      "time": "10:00",
+      "plan": "反省会（部室）"
+    },
+    {
+      "time": "11:00",
+      "plan": "解散"
+    }
+  ],
+  "schedule_day3_date": "2027-05-17",
+  "schedule_day3": [
+    {
+      "time": "9:00",
+      "plan": "（別紙の動作確認用）"
+    }
+  ],
+  "budget_transport_amount": 0,
+  "budget_transport_detail": "学内開催のため交通費なし",
+  "budget_transport_funding": [],
+  "budget_lodging_amount": 0,
+  "budget_lodging_detail": "日帰りのため宿泊費なし",
+  "budget_lodging_funding": [],
+  "budget_entry_amount": 0,
+  "budget_entry_detail": "参加費は徴収しない",
+  "budget_entry_funding": [],
+  "budget_other_amount": 4200,
+  "budget_other_detail": "ボードゲーム用カードスリーブ 3,000円\n景品（文房具）1,200円",
+  "budget_other_funding": [
+    "部費",
+    "サークル助成金"
+  ],
+  "budget_income_amount": 0,
+  "budget_income_detail": "なし",
+  "budget_total": 4200,
+  "settlement_transport_amount": 0,
+  "settlement_transport_detail": "なし",
+  "settlement_lodging_amount": 0,
+  "settlement_lodging_detail": "なし",
+  "settlement_entry_amount": 0,
+  "settlement_entry_detail": "なし",
+  "settlement_other_amount": 3980,
+  "settlement_other_detail": "カードスリーブ 2,780円（領収書1）\n景品 1,200円（領収書2）",
+  "settlement_income_amount": 0,
+  "settlement_income_detail": "なし",
+  "settlement_total": 3980,
+  "facility_purpose": "第3回 学内ボードゲーム交流会（架空）の会場として使用するため",
+  "facility_duration_hours": "4",
+  "facility_duration_minutes": "30",
+  "facility_duration_days": "",
+  "facility_place": "架空キャンパス 1号館 101教室",
+  "facility_equipment": "プロジェクター、マイク",
+  "facility_equipment_quantity": "各1",
+  "facility_remarks": "使用後は机・椅子を元の配置に戻します。",
+  "report_submitted_on": "2027-05-20",
+  "report_result": "予定どおり実施した。参加者は学内37名、学外5名の計42名。\n第1部では初心者向けに3卓を用意し、ルール説明の後に対戦を行った。第2部の自由対戦では12卓が稼働した。\nアンケートでは「また参加したい」が9割を超え、新入生の入部希望が4名あった。",
+  "report_other": "架空大学ボードゲーム部と次回の合同開催について話し合った。",
+  "report_attachments": [
+    "プログラム等"
+  ],
+  "report_attachments_other": "写真",
+  "representative_name": "見本 花子",
+  "representative_student_id": "X0000000",
+  "representative_phone": "090-0000-0000",
+  "members": [
+    {
+      "student_id": "X2000000",
+      "name": "見本 一郎"
+    },
+    {
+      "student_id": "X2000001",
+      "name": "架空 蓮"
+    },
+    {
+      "student_id": "X2000002",
+      "name": "仮名 太郎"
+    },
+    {
+      "student_id": "X2000003",
+      "name": "例示 湊"
+    },
+    {
+      "student_id": "X2000004",
+      "name": "試験 桜"
+    },
+    {
+      "student_id": "X2000005",
+      "name": "模擬 大和"
+    },
+    {
+      "student_id": "X2000006",
+      "name": "雛形 葵"
+    },
+    {
+      "student_id": "X2000007",
+      "name": "標本 花子"
+    },
+    {
+      "student_id": "X2000008",
+      "name": "参考 陽菜"
+    },
+    {
+      "student_id": "X2000009",
+      "name": "代理 次郎"
+    },
+    {
+      "student_id": "X2000010",
+      "name": "見本 結衣"
+    },
+    {
+      "student_id": "X2000011",
+      "name": "架空 翼"
+    },
+    {
+      "student_id": "X2000012",
+      "name": "仮名 一郎"
+    },
+    {
+      "student_id": "X2000013",
+      "name": "例示 蓮"
+    },
+    {
+      "student_id": "X2000014",
+      "name": "試験 太郎"
+    },
+    {
+      "student_id": "X2000015",
+      "name": "模擬 湊"
+    },
+    {
+      "student_id": "X2000016",
+      "name": "雛形 桜"
+    },
+    {
+      "student_id": "X2000017",
+      "name": "標本 大和"
+    },
+    {
+      "student_id": "X2000018",
+      "name": "参考 葵"
+    },
+    {
+      "student_id": "X2000019",
+      "name": "代理 花子"
+    },
+    {
+      "student_id": "X2000020",
+      "name": "見本 陽菜"
+    },
+    {
+      "student_id": "X2000021",
+      "name": "架空 次郎"
+    },
+    {
+      "student_id": "X2000022",
+      "name": "仮名 結衣"
+    },
+    {
+      "student_id": "X2000023",
+      "name": "例示 翼"
+    },
+    {
+      "student_id": "X2000024",
+      "name": "試験 一郎"
+    },
+    {
+      "student_id": "X2000025",
+      "name": "模擬 蓮"
+    },
+    {
+      "student_id": "X2000026",
+      "name": "雛形 太郎"
+    },
+    {
+      "student_id": "X2000027",
+      "name": "標本 湊"
+    },
+    {
+      "student_id": "X2000028",
+      "name": "参考 桜"
+    },
+    {
+      "student_id": "X2000029",
+      "name": "代理 大和"
+    },
+    {
+      "student_id": "X2000030",
+      "name": "見本 葵"
+    },
+    {
+      "student_id": "X2000031",
+      "name": "架空 花子"
+    },
+    {
+      "student_id": "X2000032",
+      "name": "仮名 陽菜"
+    },
+    {
+      "student_id": "X2000033",
+      "name": "例示 次郎"
+    },
+    {
+      "student_id": "X2000034",
+      "name": "試験 結衣"
+    },
+    {
+      "student_id": "X2000035",
+      "name": "模擬 翼"
+    },
+    {
+      "student_id": "X2000036",
+      "name": "雛形 一郎"
+    },
+    {
+      "student_id": "X2000037",
+      "name": "標本 蓮"
+    },
+    {
+      "student_id": "X2000038",
+      "name": "参考 太郎"
+    },
+    {
+      "student_id": "X2000039",
+      "name": "代理 湊"
+    },
+    {
+      "student_id": "X2000040",
+      "name": "見本 桜"
+    },
+    {
+      "student_id": "X2000041",
+      "name": "架空 大和"
+    },
+    {
+      "student_id": "X2000042",
+      "name": "仮名 葵"
+    },
+    {
+      "student_id": "X2000043",
+      "name": "例示 花子"
+    },
+    {
+      "student_id": "X2000044",
+      "name": "試験 陽菜"
+    },
+    {
+      "student_id": "X2000045",
+      "name": "模擬 次郎"
+    },
+    {
+      "student_id": "X2000046",
+      "name": "雛形 結衣"
+    },
+    {
+      "student_id": "X2000047",
+      "name": "標本 翼"
+    },
+    {
+      "student_id": "X2000048",
+      "name": "参考 一郎"
+    },
+    {
+      "student_id": "X2000049",
+      "name": "代理 蓮"
+    },
+    {
+      "student_id": "X2000050",
+      "name": "見本 太郎"
+    },
+    {
+      "student_id": "X2000051",
+      "name": "架空 湊"
+    },
+    {
+      "student_id": "X2000052",
+      "name": "仮名 桜"
+    },
+    {
+      "student_id": "X2000053",
+      "name": "例示 大和"
+    },
+    {
+      "student_id": "X2000054",
+      "name": "試験 葵"
+    },
+    {
+      "student_id": "X2000055",
+      "name": "模擬 花子"
+    },
+    {
+      "student_id": "X2000056",
+      "name": "雛形 陽菜"
+    },
+    {
+      "student_id": "X2000057",
+      "name": "標本 次郎"
+    },
+    {
+      "student_id": "X2000058",
+      "name": "参考 結衣"
+    },
+    {
+      "student_id": "X2000059",
+      "name": "代理 翼"
+    },
+    {
+      "student_id": "X2000060",
+      "name": "見本 一郎"
+    },
+    {
+      "student_id": "X2000061",
+      "name": "架空 蓮"
+    },
+    {
+      "student_id": "X2000062",
+      "name": "仮名 太郎"
+    },
+    {
+      "student_id": "X2000063",
+      "name": "例示 湊"
+    },
+    {
+      "student_id": "X2000064",
+      "name": "試験 桜"
+    }
+  ],
+  "new_members": [
+    {
+      "student_id": "X3000000",
+      "name": "例示 湊"
+    },
+    {
+      "student_id": "X3000001",
+      "name": "試験 桜"
+    },
+    {
+      "student_id": "X3000002",
+      "name": "模擬 大和"
+    },
+    {
+      "student_id": "X3000003",
+      "name": "雛形 葵"
+    },
+    {
+      "student_id": "X3000004",
+      "name": "標本 花子"
+    },
+    {
+      "student_id": "X3000005",
+      "name": "参考 陽菜"
+    },
+    {
+      "student_id": "X3000006",
+      "name": "代理 次郎"
+    },
+    {
+      "student_id": "X3000007",
+      "name": "見本 結衣"
+    },
+    {
+      "student_id": "X3000008",
+      "name": "架空 翼"
+    },
+    {
+      "student_id": "X3000009",
+      "name": "仮名 一郎"
+    },
+    {
+      "student_id": "X3000010",
+      "name": "例示 蓮"
+    },
+    {
+      "student_id": "X3000011",
+      "name": "試験 太郎"
+    },
+    {
+      "student_id": "X3000012",
+      "name": "模擬 湊"
+    },
+    {
+      "student_id": "X3000013",
+      "name": "雛形 桜"
+    },
+    {
+      "student_id": "X3000014",
+      "name": "標本 大和"
+    },
+    {
+      "student_id": "X3000015",
+      "name": "参考 葵"
+    },
+    {
+      "student_id": "X3000016",
+      "name": "代理 花子"
+    },
+    {
+      "student_id": "X3000017",
+      "name": "見本 陽菜"
+    },
+    {
+      "student_id": "X3000018",
+      "name": "架空 次郎"
+    },
+    {
+      "student_id": "X3000019",
+      "name": "仮名 結衣"
+    },
+    {
+      "student_id": "X3000020",
+      "name": "例示 翼"
+    },
+    {
+      "student_id": "X3000021",
+      "name": "試験 一郎"
+    },
+    {
+      "student_id": "X3000022",
+      "name": "模擬 蓮"
+    }
+  ],
+  "withdrawn_members": [
+    {
+      "student_id": "X4000000",
+      "name": "模擬 大和"
+    },
+    {
+      "student_id": "X4000001",
+      "name": "雛形 葵"
+    },
+    {
+      "student_id": "X4000002",
+      "name": "標本 花子"
+    },
+    {
+      "student_id": "X4000003",
+      "name": "参考 陽菜"
+    },
+    {
+      "student_id": "X4000004",
+      "name": "代理 次郎"
+    },
+    {
+      "student_id": "X4000005",
+      "name": "見本 結衣"
+    },
+    {
+      "student_id": "X4000006",
+      "name": "架空 翼"
+    },
+    {
+      "student_id": "X4000007",
+      "name": "仮名 一郎"
+    },
+    {
+      "student_id": "X4000008",
+      "name": "例示 蓮"
+    },
+    {
+      "student_id": "X4000009",
+      "name": "試験 太郎"
+    },
+    {
+      "student_id": "X4000010",
+      "name": "模擬 湊"
+    },
+    {
+      "student_id": "X4000011",
+      "name": "雛形 桜"
+    },
+    {
+      "student_id": "X4000012",
+      "name": "標本 大和"
+    },
+    {
+      "student_id": "X4000013",
+      "name": "参考 葵"
+    },
+    {
+      "student_id": "X4000014",
+      "name": "代理 花子"
+    },
+    {
+      "student_id": "X4000015",
+      "name": "見本 陽菜"
+    },
+    {
+      "student_id": "X4000016",
+      "name": "架空 次郎"
+    }
+  ],
+  "officers": [
+    {
+      "position": "教授",
+      "name": "架空 太郎",
+      "phone": "000-0000-0000"
+    },
+    {
+      "position": "X0000000",
+      "name": "見本 花子",
+      "phone": "090-0000-0000"
+    },
+    {
+      "position": "X0000001",
+      "name": "仮名 一郎",
+      "phone": "090-0000-0001"
+    },
+    {
+      "position": "X0000002",
+      "name": "例示 桜",
+      "phone": "090-0000-0002"
+    },
+    {
+      "position": "X0000003",
+      "name": "試験 翼",
+      "phone": "090-0000-0003"
+    },
+    {
+      "role": "書記",
+      "position": "X0000004",
+      "name": "模擬 葵",
+      "phone": "090-0000-0004"
+    }
+  ],
+  "clubhouse_fiscal_year": 9,
+  "clubhouse_room": "203",
+  "clubhouse_type": "継続"
 }

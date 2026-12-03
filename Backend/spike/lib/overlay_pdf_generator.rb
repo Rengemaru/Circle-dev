@@ -20,14 +20,19 @@ require "combine_pdf"
 #   }
 #   1 項目に複数の配置を書ける（同じ値を別の欄・別のページにも出すため）。
 #   "_" で始まるキーは説明用のメモとして無視する。
+#   名簿のような配列データは "index"（n 番目）と "key"（その中の項目）で取り出し、
+#   同じ間隔で並ぶ行は "repeat" で 1 行分の配置から展開する（expand_repeats を参照）。
 #   "mask": true を付けると、値が空でもその枠を白で塗る（背景に数式の結果の 0 などが印字されている欄用）。
 #
 # 配置の種類（type。省略時は text）：
 #   text   … 値を文字として書く。"format" で値を欄の形に変換できる（FORMATS を参照）。
+#            "prefix" / "suffix" で前後に文字を足せる（例：日付の範囲の「～」）。
 #   strike … 値が "when" と等しいとき、"lines"（[[x1, y1, x2, y2], ...]）に線を引く。
 #            例：「行事・集会」の不要な方を抹消する。
 #   check  … 値が "when" と等しい（値が配列なら "when" を含む）とき、(x, y) を中心に ✓ を描く。
 #            "size" は ✓ の大きさ（pt）。
+#   circle … 値が "when" と等しい（配列なら含む）とき、(x, y) を中心に横 rx・縦 ry の楕円で囲む。
+#            「どちらかに〇をつける」欄用。
 #
 # overflow（文字が枠に入りきらないときの扱い）：
 #   wrap     … 枠の幅で折り返す。height があれば、はみ出た分は切り捨てて警告する。
@@ -52,7 +57,7 @@ class OverlayPdfGenerator
   # font_path:  埋め込む TrueType フォント（.ttf）のパス
   def initialize(background:, layout:, font_path:)
     @background = background
-    @layout = layout
+    @layout = expand_repeats(layout)
     @font_path = font_path
     @warnings = []
   end
@@ -65,7 +70,7 @@ class OverlayPdfGenerator
     pages = background_pages
     overlay = build_overlay(pages) do |pdf, page_no, origin|
       each_placement(page_no) do |field, placement|
-        value = data[field]
+        value = pick_value(data[field], placement)
         # 背景に数式の結果（0 や ¥0）が印字されている欄は、値が空でも白で塗りつぶす
         draw_mask(pdf, placement, origin) if placement["mask"]
         next if value.nil? || value.to_s.empty?
@@ -75,9 +80,13 @@ class OverlayPdfGenerator
           draw_strike(pdf, placement, origin) if value.to_s == placement.fetch("when").to_s
         when "check"
           draw_check(pdf, placement, origin) if Array(value).map(&:to_s).include?(placement.fetch("when").to_s)
+        when "circle"
+          draw_circle(pdf, placement, origin) if Array(value).map(&:to_s).include?(placement.fetch("when").to_s)
         else
           text = format_value(value, placement["format"], field, page_no)
           next if text.nil? || text.empty?
+
+          text = "#{placement['prefix']}#{text}#{placement['suffix']}"
 
           spec = placement.merge(overflow_overrides.key?(field) ? { "overflow" => overflow_overrides[field] } : {})
           draw_text(pdf, field, text, spec, page_no, origin)
@@ -104,6 +113,8 @@ class OverlayPdfGenerator
   # 値を欄の形に変換する。日付・日時は ISO 8601 の文字列（"2027-05-10" / "2027-05-10T13:30"）で受け取る。
   FORMATS = {
     "wareki_year" => ->(v) { (parse_time(v).year - 2018).to_s }, # 令和の年（2019 = 令和1）
+    "wareki_date" => ->(v) { t = parse_time(v); "令和#{t.year - 2018}年#{t.month}月#{t.day}日" },
+    "wareki_date_wday" => ->(v) { t = parse_time(v); "令和#{t.year - 2018}年#{t.month}月#{t.day}日（#{WEEKDAYS[t.wday]}）" },
     "month" => ->(v) { parse_time(v).month.to_s },
     "day" => ->(v) { parse_time(v).day.to_s },
     "wday" => ->(v) { WEEKDAYS[parse_time(v).wday] },
@@ -112,7 +123,9 @@ class OverlayPdfGenerator
     "phone1" => ->(v) { v.to_s.split("-")[0].to_s },
     "phone2" => ->(v) { v.to_s.split("-")[1].to_s },
     "phone3" => ->(v) { v.to_s.split("-")[2].to_s },
-    "yen" => ->(v) { "#{Integer(v).to_s.reverse.scan(/\d{1,3}/).join(",").reverse}円" }
+    "yen" => ->(v) { "#{Integer(v).to_s.reverse.scan(/\d{1,3}/).join(",").reverse}円" },
+    "number" => ->(v) { Integer(v).to_s.reverse.scan(/\d{1,3}/).join(",").reverse }, # 3 桁区切りだけ（「円」は様式に印字済みの欄用）
+    "people" => ->(v) { "#{Integer(v)}名" }
   }.freeze
 
   def self.parse_time(value)
@@ -123,6 +136,43 @@ class OverlayPdfGenerator
   private
 
   PageInfo = Struct.new(:width, :height, :origin_x, :origin_y, :rotate)
+
+  # 配列データの取り出し："index" で n 番目（0 始まり）、"key" でその中の項目。
+  #   例：participants = [{ "student_id" => "…", "name" => "…" }, ...]
+  #       { "index": 0, "key": "name" } → participants[0]["name"]
+  def pick_value(value, placement)
+    if placement.key?("index")
+      value = value.is_a?(Array) ? value[placement["index"]] : nil
+    end
+    if placement.key?("key")
+      value = value.is_a?(Hash) ? value[placement["key"]] : nil
+    end
+    value
+  end
+
+  # "repeat": { "count": N, "dx": 0, "dy": -18, "start_index": 0 } を持つ配置を N 個に展開する。
+  # i 番目は x + dx*i, y + dy*i に置き、"index" は start_index + i になる。
+  # 列が 2 つある名簿は、列ごとに 1 つずつ repeat を書く（右列は start_index をずらす）。
+  def expand_repeats(layout)
+    layout.to_h do |field, placements|
+      next [field, placements] if field.start_with?("_")
+
+      expanded = Array(placements).flat_map do |pl|
+        rep = pl["repeat"]
+        next [pl] unless rep
+
+        base = pl.reject { |k, _| k == "repeat" }
+        Array.new(rep.fetch("count")) do |i|
+          base.merge(
+            "x" => (base.fetch("x") + rep.fetch("dx", 0) * i).round(2),
+            "y" => (base.fetch("y") + rep.fetch("dy", 0) * i).round(2),
+            "index" => rep.fetch("start_index", 0) + i
+          )
+        end
+      end
+      [field, expanded]
+    end
+  end
 
   def each_placement(page_no)
     @layout.each do |field, placements|
@@ -159,6 +209,15 @@ class OverlayPdfGenerator
           pdf.stroke_line([x1 + origin[0], y1 + origin[1] + d], [x2 + origin[0], y2 + origin[1] + d])
         end
       end
+    end
+  end
+
+  # 「どちらかに〇をつける」欄用。(x, y) を中心に、横 rx・縦 ry の楕円を描く。
+  def draw_circle(pdf, spec, origin)
+    pdf.save_graphics_state do
+      pdf.line_width(spec.fetch("line_width", 0.8).to_f)
+      pdf.stroke_ellipse([spec.fetch("x").to_f + origin[0], spec.fetch("y").to_f + origin[1]],
+                         spec.fetch("rx").to_f, spec.fetch("ry").to_f)
     end
   end
 

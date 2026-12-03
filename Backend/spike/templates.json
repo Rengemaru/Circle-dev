@@ -1,0 +1,118 @@
+{
+  "_note": "テンプレート名 → 背景 PDF（リポジトリのルートから）と配置 JSON（Backend/spike から）。",
+  "sankanegai_gakunai": {
+    "title": "③-01 行事・集会等参加願（学内）",
+    "background": "Docs/forms/pdf/③-01_行事・集会等参加願（学内）.pdf",
+    "layout": "layouts/sankanegai_gakunai.json"
+  },
+  "sankanegai_gakugai": {
+    "title": "③-02 行事・集会等参加願（学外）",
+    "background": "Docs/forms/pdf/③-02_行事・集会等参加願（学外）.pdf",
+    "layout": "layouts/sankanegai_gakugai.json"
+  },
+  "sankanegai_meibo": {
+    "title": "③-03 行事・集会等参加願（名簿）",
+    "background": "Docs/forms/pdf/③-03_行事・集会等参加願（名簿）.pdf",
+    "layout": "layouts/sankanegai_meibo.json"
+  },
+  "sankanegai_koudou": {
+    "title": "③-04 行事・集会等行動予定表",
+    "background": "Docs/forms/pdf/③-04_行事・集会等行動予定表.pdf",
+    "layout": "layouts/sankanegai_koudou.json"
+  },
+  "sankanegai_koudou2": {
+    "title": "③-05 集会・行事行動予定表（別紙）",
+    "background": "Docs/forms/pdf/③-05_集会・行事行動予定表(2).pdf",
+    "layout": "layouts/sankanegai_koudou2.json"
+  },
+  "sankanegai_yosan": {
+    "title": "③-06 行事・集会等予算書",
+    "background": "Docs/forms/pdf/③-06_行事・集会等予算書.pdf",
+    "layout": "layouts/sankanegai_yosan.json"
+  },
+  "sankanegai_kessan": {
+    "title": "③-10 行事・集会等決算書",
+    "background": "Docs/forms/pdf/③-10_行事・集会等決算書.pdf",
+    "layout": "layouts/sankanegai_kessan.json"
+  },
+  "shisetsu_negai": {
+    "title": "③-07 施設・設備使用願",
+    "background": "Docs/forms/pdf/③-07_施設・設備使用願.pdf",
+    "layout": "layouts/shisetsu_negai.json"
+  },
+  "shisetsu_kyoka": {
+    "title": "③-08 施設・設備使用許可書",
+    "background": "Docs/forms/pdf/③-08_施設・設備使用許可書.pdf",
+    "layout": "layouts/shisetsu_kyoka.json"
+  },
+  "houkoku": {
+    "title": "③-09 行事・集会等報告書",
+    "background": "Docs/forms/pdf/③-09_行事・集会等報告書.pdf",
+    "layout": "layouts/houkoku.json"
+  },
+  "shinnyu": {
+    "title": "① 新入部員登録届",
+    "background": "Docs/forms/pdf/①_新入部員登録届.pdf",
+    "layout": "layouts/shinnyu.json"
+  },
+  "yakuin": {
+    "title": "②-1 団体役員登録届",
+    "background": "Docs/forms/pdf/②-1_団体役員登録届.pdf",
+    "layout": "layouts/yakuin.json"
+  },
+  "jinin_1": {
+    "title": "②-2 人員登録（1～60）",
+    "background": "Docs/forms/pdf/②-2_人員登録（1～60）.pdf",
+    "layout": "layouts/jinin_1.json"
+  },
+  "jinin_2": {
+    "title": "②-3 人員登録（61～120）",
+    "background": "Docs/forms/pdf/②-3_人員登録（61～120）.pdf",
+    "layout": "layouts/jinin_2.json"
+  },
+  "yakuin_old": {
+    "title": "③-11 団体役員登録届（旧版）",
+    "background": "Docs/forms/pdf/③-11_団体役員登録届.pdf",
+    "layout": "layouts/yakuin.json"
+  },
+  "jinin_old_1": {
+    "title": "③-12 人員登録（1～60）（旧版）",
+    "background": "Docs/forms/pdf/③-12_人員登録（1～60）.pdf",
+    "layout": "layouts/jinin_old_1.json"
+  },
+  "jinin_old_2": {
+    "title": "③-13 人員登録（61～120）（旧版）",
+    "background": "Docs/forms/pdf/③-13_人員登録（61～120）.pdf",
+    "layout": "layouts/jinin_old_2.json"
+  },
+  "shinnyu_old": {
+    "title": "③-14 新入部員登録届（旧版）",
+    "background": "Docs/forms/pdf/③-14_新入部員登録届.pdf",
+    "layout": "layouts/shinnyu_old.json"
+  },
+  "taibu_old": {
+    "title": "③-15 退部届（旧版）",
+    "background": "Docs/forms/pdf/③-15_退部届.pdf",
+    "layout": "layouts/taibu_old.json"
+  },
+  "clubhouse_old": {
+    "title": "③-16 クラブハウス利用申請（旧版）",
+    "background": "Docs/forms/pdf/③-16_クラブハウス利用申請.pdf",
+    "layout": "layouts/clubhouse_old.json"
+  },
+  "taibu": {
+    "title": "④ 退部届",
+    "background": "Docs/forms/pdf/④_退部届.pdf",
+    "layout": "layouts/taibu.json"
+  },
+  "clubhouse": {
+    "title": "⑤ クラブハウス利用申請",
+    "background": "Docs/forms/pdf/⑤_クラブハウス利用申請.pdf",
+    "layout": "layouts/clubhouse.json"
+  },
+  "seiyakusho": {
+    "title": "⑥ 部室借用誓約書",
+    "background": "Docs/forms/pdf/⑥_部室借用誓約書.pdf",
+    "layout": "layouts/seiyakusho.json"
+  }
+}
