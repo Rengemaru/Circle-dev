@@ -1,0 +1,24 @@
+.DS_Store
+
+# ---- Backend (Rails) ----
+# rails new --skip-git で生成されなかった標準の除外設定
+/Backend/.bundle
+/Backend/.env*
+/Backend/log/*
+/Backend/tmp/*
+!/Backend/log/.keep
+!/Backend/tmp/.keep
+/Backend/tmp/pids/*
+!/Backend/tmp/pids/.keep
+/Backend/storage/*
+!/Backend/storage/.keep
+/Backend/tmp/storage/*
+!/Backend/tmp/storage/.keep
+# 秘密鍵。絶対にコミットしない
+/Backend/config/master.key
+/Backend/config/credentials/*.key
+
+# TASK_00 スパイクの生成物
+/Backend/spike/output/
+
+# ---- Frontend (Next.js) は Frontend/.gitignore を参照 ----

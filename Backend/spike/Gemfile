@@ -1,0 +1,4 @@
+source "https://rubygems.org"
+
+gem "prawn", "~> 2.5"
+gem "combine_pdf", "~> 1.0"

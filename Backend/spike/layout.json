@@ -1,0 +1,11 @@
+{
+  "circle_name": [
+    { "page": 1, "x": 67, "y": 539, "width": 192, "height": 51, "size": 12, "overflow": "shrink", "align": "center", "valign": "center" }
+  ],
+  "event_name": [
+    { "page": 1, "x": 149, "y": 305, "width": 390, "height": 30, "size": 10.5, "overflow": "shrink", "valign": "center" }
+  ],
+  "purpose": [
+    { "page": 1, "x": 149, "y": 271, "width": 390, "height": 29, "size": 10.5, "overflow": "shrink", "min_size": 7, "valign": "center" }
+  ]
+}
