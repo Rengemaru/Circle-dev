@@ -1,12 +1,29 @@
+# gem・npm パッケージ・GitHub Actions に新しい版が出たら、GitHub が自動で PR を作る。
+# 後任の負担にならないよう、月1回にして、種類ごとに1つの PR にまとめる。
+# 弱点の修正（セキュリティ更新）は、この設定とは別に、見つかった時点で PR が届く。
 version: 2
 updates:
 - package-ecosystem: bundler
-  directory: "/"
+  directory: "/Backend"
   schedule:
-    interval: weekly
-  open-pull-requests-limit: 10
+    interval: monthly
+  open-pull-requests-limit: 5
+  groups:
+    gems:
+      patterns: [ "*" ]
+- package-ecosystem: npm
+  directory: "/Frontend"
+  schedule:
+    interval: monthly
+  open-pull-requests-limit: 5
+  groups:
+    npm:
+      patterns: [ "*" ]
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
-    interval: weekly
-  open-pull-requests-limit: 10
+    interval: monthly
+  open-pull-requests-limit: 5
+  groups:
+    actions:
+      patterns: [ "*" ]
