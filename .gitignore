@@ -24,3 +24,7 @@
 /Backend/spike/output/
 
 # ---- Frontend (Next.js) は Frontend/.gitignore を参照 ----
+
+# ---- 開発用の Docker ----
+# 自分用の設定。見本は .env.example
+/.env

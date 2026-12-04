@@ -1,0 +1,56 @@
+# 開発用。リポジトリの一番上で実行する:
+#   docker compose up        … DB・バックエンド・フロントエンドを立ち上げる
+#   docker compose down      … 止める（DB の中身は残る）
+# くわしくは README.md を見る。本番用の構成ではない。
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-circle}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-circle_dev}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-circle}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile.dev
+    # 前回の起動の印が残っていたら消し、gem が足りなければ入れ、DB がなければ作ってから、Rails を立ち上げる
+    command: sh -c "rm -f tmp/pids/server.pid && (bundle check || bundle install) && bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 3000"
+    environment:
+      DATABASE_HOST: db
+      DATABASE_USER: ${POSTGRES_USER:-circle}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-circle_dev}
+    ports:
+      - "${BACKEND_PORT:-3001}:3000"
+    volumes:
+      - ./Backend:/rails
+      - bundle:/usr/local/bundle
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile.dev
+    # パッケージが足りなければ入れてから、Next.js を立ち上げる
+    command: sh -c "npm install --no-audit --no-fund && npm run dev -- -H 0.0.0.0 -p 3000"
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    volumes:
+      - ./Frontend:/app
+      # PC 側の node_modules と .next は使わない（OS が違うと動かないため）
+      - node_modules:/app/node_modules
+      - next_cache:/app/.next
+
+volumes:
+  db_data:
+  bundle:
+  node_modules:
+  next_cache:

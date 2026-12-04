@@ -1,0 +1,90 @@
+# サークル書類管理システム
+
+福山大学のサークルが学生課に出す書類を、様式どおりの PDF で作るシステムです。
+
+設計と決定事項は、Notion の「サークル書類管理システム request 執行部」にまとめてあります。
+
+## フォルダ
+
+| フォルダ | 中身 |
+| --- | --- |
+| `Frontend/` | 画面（Next.js）。今はモックで、データは `Frontend/src/mock` の JSON から読む |
+| `Backend/` | API（Rails）。`Backend/spike/` は PDF 出力の検証用 |
+| `Docs/` | 大学の様式（原本と背景 PDF） |
+
+## 手元で動かす
+
+要るものは Docker だけです。Ruby や Node を PC に入れる必要はありません。
+
+リポジトリの一番上で実行します。
+
+```bash
+docker compose up
+```
+
+最初の1回は、イメージの取得と導入で数分かかります。立ち上がったら次を開きます。
+
+| 何 | 場所 |
+| --- | --- |
+| 画面 | http://localhost:3000 |
+| API の生存確認 | http://localhost:3001/up |
+
+止めるときは `Ctrl + C` を押すか、別の画面で次を実行します。DB の中身は残ります。
+
+```bash
+docker compose down
+```
+
+## 番号がほかのアプリとぶつかるとき
+
+3000 番や 3001 番をほかのアプリが使っていると、立ち上がりません。
+`.env.example` を `.env` という名前で写し、番号を書き換えてください。
+
+```bash
+cp .env.example .env
+```
+
+`.env` は自分用の設定で、コミットされません。
+
+## よく使うコマンド
+
+3つを立ち上げたまま、別の画面で実行します。
+
+| やりたいこと | コマンド |
+| --- | --- |
+| バックエンドのテスト | `docker compose exec backend bin/rails test` |
+| DB を作る・最新にする | `docker compose exec backend bin/rails db:prepare` |
+| Rails のコンソール | `docker compose exec backend bin/rails console` |
+| DB に直接つなぐ | `docker compose exec db psql -U circle -d circle_api_development` |
+| フロントエンドの型チェック | `docker compose exec frontend npx tsc --noEmit` |
+| フロントエンドの lint | `docker compose exec frontend npx eslint src` |
+| ログを見る | `docker compose logs -f backend` |
+
+## gem やパッケージを足したとき
+
+`Gemfile` や `package.json` を変えたあとは、立ち上げ直すと自動で入ります。
+
+```bash
+docker compose up
+```
+
+うまく入らないときは、イメージを作り直します。
+
+```bash
+docker compose build
+```
+
+## 中身を全部やり直したいとき
+
+DB の中身、gem、パッケージを全部消して、最初からやり直します。**DB のデータも消えます。**
+
+```bash
+docker compose down --volumes
+```
+
+## 知っておくこと
+
+- `compose.yaml` は開発用です。本番用の構成ではありません。
+- 開発用の DB のパスワードは `.env.example` に書いてあります。手元でしか動かない DB なので、秘密ではありません。本番のパスワードは別に扱います。
+- Docker を使わずに PC で直接動かすこともできます。その場合は、手元の PostgreSQL に今までどおりつながります。
+- PDF 出力の検証用のスクリプトは、別の compose で動かします。使い方は `Backend/spike/compose.yaml` の先頭に書いてあります。

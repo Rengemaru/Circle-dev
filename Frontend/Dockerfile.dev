@@ -1,0 +1,12 @@
+# syntax=docker/dockerfile:1
+# 開発用。ソースコードは compose.yaml で PC のフォルダをそのまま見せるので、ここではコピーしない。
+FROM docker.io/library/node:26-slim
+
+WORKDIR /app
+
+# パッケージを先に入れておく（立ち上げを速くするため）
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
+EXPOSE 3000
+CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]
