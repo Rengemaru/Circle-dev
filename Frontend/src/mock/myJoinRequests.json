@@ -1,0 +1,4 @@
+[
+  { "circleId": "c1", "circle": "写真部", "status": "pending", "date": "2026-12-01", "count": 1 },
+  { "circleId": "c2", "circle": "軽音楽部", "status": "rejected", "date": "2026-11-20", "count": 2 }
+]
