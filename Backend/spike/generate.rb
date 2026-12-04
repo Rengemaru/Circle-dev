@@ -46,7 +46,7 @@ OptionParser.new do |o|
   o.on("--out PATH") { |v| options[:out] = v }
 end.parse!
 
-[options[:background], options[:layout], options[:font]].each do |path|
+[ options[:background], options[:layout], options[:font] ].each do |path|
   abort "見つからない: #{path}" unless File.exist?(path)
 end
 

@@ -18,7 +18,7 @@ NO_SHIFT = %w[circle_name].freeze
 def shift(placement, dx, dy)
   p = placement.dup
   if p["type"] == "strike"
-    p["lines"] = p["lines"].map { |x1, y1, x2, y2| [(x1 + dx).round(1), (y1 + dy).round(1), (x2 + dx).round(1), (y2 + dy).round(1)] }
+    p["lines"] = p["lines"].map { |x1, y1, x2, y2| [ (x1 + dx).round(1), (y1 + dy).round(1), (x2 + dx).round(1), (y2 + dy).round(1) ] }
   else
     p["x"] = (p["x"] + dx).round(1)
     p["y"] = (p["y"] + dy).round(1)
