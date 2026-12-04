@@ -1,0 +1,16 @@
+{
+  "id": "u1",
+  "name": "山田 太郎",
+  "studentId": "5422001",
+  "faculty": "工学部",
+  "department": "情報工学科",
+  "phone": "090-0000-0000",
+  "graduationYear": 2026,
+  "keepAfterGraduation": true,
+  "superAdmin": true,
+  "currentCircleId": "c1",
+  "memberships": [
+    { "circleId": "c1", "circle": "写真部", "role": "部長", "circleAdmin": true },
+    { "circleId": "c4", "circle": "茶道部", "role": "部員", "circleAdmin": false }
+  ]
+}

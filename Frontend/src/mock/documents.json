@@ -1,0 +1,10 @@
+[
+  { "id": "d1", "title": "秋の撮影合宿", "kind": "行事の申請", "status": "confirmed", "updatedAt": "2026-11-28", "author": "佐藤 花子", "note": null },
+  { "id": "d2", "title": "秋の撮影合宿", "kind": "報告書・会計報告", "status": "draft", "updatedAt": "2026-12-03", "author": "佐藤 花子", "note": null },
+  { "id": "d3", "title": "学園祭 写真展", "kind": "行事の申請", "status": "confirmed", "updatedAt": "2026-10-20", "author": "山田 太郎", "note": null },
+  { "id": "d4", "title": "学園祭 写真展", "kind": "報告書・会計報告", "status": "confirmed", "updatedAt": "2026-11-10", "author": "山田 太郎", "note": null },
+  { "id": "d5", "title": "2026年度 役員・人員登録届", "kind": "役員・人員登録届", "status": "confirmed", "updatedAt": "2026-10-05", "author": "山田 太郎", "note": null },
+  { "id": "d6", "title": "新入部員登録届（12月）", "kind": "新入部員登録届", "status": "draft", "updatedAt": "2026-12-02", "author": "山田 太郎", "note": null },
+  { "id": "d7", "title": "冬の作品講評会", "kind": "行事の申請", "status": "draft", "updatedAt": "2026-12-01", "author": "山田 太郎", "note": "自動保存の控えだけあります" },
+  { "id": "d8", "title": "クラブハウス使用申請（2026年度）", "kind": "クラブハウス・誓約書", "status": "confirmed", "updatedAt": "2026-04-12", "author": "山田 太郎", "note": null }
+]

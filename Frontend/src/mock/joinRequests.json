@@ -1,0 +1,4 @@
+[
+  { "id": "j1", "name": "高橋 次郎", "studentId": "5424014", "department": "情報工学科", "date": "2026-12-02", "count": 1 },
+  { "id": "j2", "name": "田中 四郎", "studentId": "3524020", "department": "心理学科", "date": "2026-12-01", "count": 3 }
+]

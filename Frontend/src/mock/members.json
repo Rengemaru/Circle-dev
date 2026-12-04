@@ -1,0 +1,10 @@
+[
+  { "id": "m1", "name": "山田 太郎", "studentId": "5422001", "department": "情報工学科", "role": "部長", "entryForm": "submitted", "withdrawnAt": null, "withdrawalForm": null },
+  { "id": "m2", "name": "佐藤 花子", "studentId": "3523007", "department": "心理学科", "role": "副部長", "entryForm": "submitted", "withdrawnAt": null, "withdrawalForm": null },
+  { "id": "m3", "name": "鈴木 五月", "studentId": "5423018", "department": "情報工学科", "role": "会計", "entryForm": "submitted", "withdrawnAt": null, "withdrawalForm": null },
+  { "id": "m4", "name": "伊藤 三奈", "studentId": "3524011", "department": "心理学科", "role": null, "entryForm": "listed", "withdrawnAt": null, "withdrawalForm": null },
+  { "id": "m5", "name": "渡辺 六花", "studentId": "5424030", "department": "情報工学科", "role": null, "entryForm": "none", "withdrawnAt": null, "withdrawalForm": null },
+  { "id": "m6", "name": "中村 七海", "studentId": "3524045", "department": "心理学科", "role": null, "entryForm": "none", "withdrawnAt": null, "withdrawalForm": null },
+  { "id": "m7", "name": "山本 十和", "studentId": "5424052", "department": "情報工学科", "role": null, "entryForm": "none", "withdrawnAt": null, "withdrawalForm": null },
+  { "id": "m8", "name": "小林 八郎", "studentId": "5422040", "department": "情報工学科", "role": null, "entryForm": "submitted", "withdrawnAt": "2026-11-30", "withdrawalForm": "none" }
+]

@@ -10,7 +10,7 @@
 #   --grid                 背景に 10pt グリッドと座標ラベル、layout の枠（赤）を重ねた PDF を出す
 #   --overflow F=MODE      項目 F の overflow を一時的に上書き（例: --overflow purpose=truncate）。複数可
 #   --background PATH      背景 PDF（既定: Docs/forms/pdf/③-01_行事・集会等参加願（学内）.pdf）
-#   --layout PATH          配置 JSON（既定: Backend/spike/layout.json）
+#   --layout PATH          配置 JSON（既定: Backend/spike/layouts/sankanegai_gakunai.json）
 #   --data PATH            サンプルデータ（既定: Backend/spike/sample.json）
 #   --font PATH            埋め込む TrueType フォント（既定: 環境変数 SPIKE_FONT か IPAex明朝）
 #   --out PATH             出力先（既定: Backend/spike/output/overlay.pdf か grid.pdf）
@@ -27,7 +27,7 @@ options = {
   grid: false,
   overflow: {},
   background: File.join(ROOT, "Docs/forms/pdf/③-01_行事・集会等参加願（学内）.pdf"),
-  layout: File.join(SPIKE, "layout.json"),
+  layout: File.join(SPIKE, "layouts/sankanegai_gakunai.json"),
   data: File.join(SPIKE, "sample.json"),
   font: ENV.fetch("SPIKE_FONT", "/usr/share/fonts/opentype/ipaexfont-mincho/ipaexm.ttf"),
   out: nil
