@@ -60,6 +60,29 @@ cp .env.example .env
 | フロントエンドの lint | `docker compose exec frontend npx eslint src` |
 | ログを見る | `docker compose logs -f backend` |
 
+## 自動の確認（CI）
+
+PR を出したときと、`main` に入ったときに、GitHub が次の6つを自動で確かめます。設定は `.github/workflows/ci.yml` です。
+
+PR を出す前に、手元で同じことを確かめられます。
+
+| 確かめること | コマンド |
+| --- | --- |
+| バックエンド：書き方 | `docker compose exec backend bin/rubocop` |
+| バックエンド：危ない書き方 | `docker compose exec backend bin/brakeman --no-pager` |
+| バックエンド：gem の弱点 | `docker compose exec backend bin/bundler-audit` |
+| バックエンド：テスト | `docker compose exec backend bin/rails test` |
+| フロントエンド：型と書き方 | `docker compose exec frontend npx tsc --noEmit` と `npx eslint src` |
+| フロントエンド：ビルド | `docker compose exec frontend npm run build` |
+
+書き方の指摘は、多くが自動で直せます。
+
+```bash
+docker compose exec backend bin/rubocop -a
+```
+
+gem や npm パッケージに新しい版が出ると、月に1回、GitHub が更新の PR を自動で作ります（`.github/dependabot.yml`）。CI が通っていれば、マージして大丈夫です。
+
 ## gem やパッケージを足したとき
 
 `Gemfile` や `package.json` を変えたあとは、立ち上げ直すと自動で入ります。

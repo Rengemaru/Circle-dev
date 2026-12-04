@@ -1,0 +1,166 @@
+# PR を出したときと、main に入ったときに、自動で確かめる。
+# バックエンド4つ（書き方、危ない書き方、gem の弱点、テスト）とフロントエンド2つ（型と書き方、ビルド）。
+# 手元で同じことを確かめる方法は README.md に書いてある。
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+# 同じブランチに続けてプッシュしたら、前の実行は止める
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # ---- バックエンド ----
+  backend_security:
+    name: "バックエンド：危ない書き方と gem の弱点"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          working-directory: Backend
+          bundler-cache: true
+
+      - name: Rails でよくある弱点がないか（brakeman）
+        run: bin/brakeman --no-pager
+
+      - name: 使っている gem に既知の弱点がないか（bundler-audit）
+        run: bin/bundler-audit
+
+  backend_lint:
+    name: "バックエンド：書き方"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend
+    env:
+      RUBOCOP_CACHE_ROOT: tmp/rubocop
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          working-directory: Backend
+          bundler-cache: true
+
+      - name: Prepare RuboCop cache
+        uses: actions/cache@v4
+        env:
+          DEPENDENCIES_HASH: ${{ hashFiles('Backend/.ruby-version', 'Backend/**/.rubocop.yml', 'Backend/**/.rubocop_todo.yml', 'Backend/Gemfile.lock') }}
+        with:
+          path: Backend/${{ env.RUBOCOP_CACHE_ROOT }}
+          key: rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-${{ github.ref_name == github.event.repository.default_branch && github.run_id || 'default' }}
+          restore-keys: |
+            rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-
+
+      - name: コードの書き方がそろっているか（rubocop）
+        run: bin/rubocop -f github
+
+  backend_test:
+    name: "バックエンド：テスト"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend
+
+    services:
+      postgres:
+        # 手元（compose.yaml）と同じ版にそろえる
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd="pg_isready" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libvips
+        working-directory: .
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          working-directory: Backend
+          bundler-cache: true
+
+      - name: テストが全部通るか（rails test）
+        env:
+          RAILS_ENV: test
+          # config/database.yml がこの3つを読む（compose.yaml と同じ仕組み）
+          DATABASE_HOST: localhost
+          DATABASE_USER: postgres
+          DATABASE_PASSWORD: postgres
+        # db:test:prepare は db/schema.rb がないと止まる。まだマイグレーションが1つもなく
+        # schema.rb がないので、なくても DB を作れる db:prepare を使う（schema.rb ができた後もそのまま動く）。
+        run: bin/rails db:prepare test
+
+  # ---- フロントエンド ----
+  frontend_check:
+    name: "フロントエンド：型と書き方"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          # 手元（Frontend/Dockerfile.dev）と同じ版にそろえる
+          node-version: 26
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install packages
+        run: npm ci --no-audit --no-fund
+
+      - name: 型の間違いがないか（tsc）
+        run: npx tsc --noEmit
+
+      - name: 書き方の問題がないか（eslint）
+        run: npx eslint src
+
+  frontend_build:
+    name: "フロントエンド：ビルド"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install packages
+        run: npm ci --no-audit --no-fund
+
+      - name: 本番用のビルドが通るか（next build）
+        run: npm run build

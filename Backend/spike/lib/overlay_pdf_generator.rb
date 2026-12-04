@@ -155,11 +155,11 @@ class OverlayPdfGenerator
   # 列が 2 つある名簿は、列ごとに 1 つずつ repeat を書く（右列は start_index をずらす）。
   def expand_repeats(layout)
     layout.to_h do |field, placements|
-      next [field, placements] if field.start_with?("_")
+      next [ field, placements ] if field.start_with?("_")
 
       expanded = Array(placements).flat_map do |pl|
         rep = pl["repeat"]
-        next [pl] unless rep
+        next [ pl ] unless rep
 
         base = pl.reject { |k, _| k == "repeat" }
         Array.new(rep.fetch("count")) do |i|
@@ -170,7 +170,7 @@ class OverlayPdfGenerator
           )
         end
       end
-      [field, expanded]
+      [ field, expanded ]
     end
   end
 
@@ -201,12 +201,12 @@ class OverlayPdfGenerator
   # 書類の訂正の慣習に合わせ、既定は二重線（"gap" は 2 本の間隔 pt。"double": false で 1 本線）。
   def draw_strike(pdf, spec, origin)
     gap = spec.fetch("gap", 2.4).to_f
-    offsets = spec.fetch("double", true) ? [-gap / 2, gap / 2] : [0]
+    offsets = spec.fetch("double", true) ? [ -gap / 2, gap / 2 ] : [ 0 ]
     pdf.save_graphics_state do
       pdf.line_width(spec.fetch("line_width", 0.6).to_f)
       spec.fetch("lines").each do |x1, y1, x2, y2|
         offsets.each do |d|
-          pdf.stroke_line([x1 + origin[0], y1 + origin[1] + d], [x2 + origin[0], y2 + origin[1] + d])
+          pdf.stroke_line([ x1 + origin[0], y1 + origin[1] + d ], [ x2 + origin[0], y2 + origin[1] + d ])
         end
       end
     end
@@ -216,7 +216,7 @@ class OverlayPdfGenerator
   def draw_circle(pdf, spec, origin)
     pdf.save_graphics_state do
       pdf.line_width(spec.fetch("line_width", 0.8).to_f)
-      pdf.stroke_ellipse([spec.fetch("x").to_f + origin[0], spec.fetch("y").to_f + origin[1]],
+      pdf.stroke_ellipse([ spec.fetch("x").to_f + origin[0], spec.fetch("y").to_f + origin[1] ],
                          spec.fetch("rx").to_f, spec.fetch("ry").to_f)
     end
   end
@@ -259,14 +259,14 @@ class OverlayPdfGenerator
       end
       pdf.start_new_page(size: page_size_for(info), margin: 0)
       pdf.font("Body")
-      yield pdf, i + 1, [info.origin_x, info.origin_y]
+      yield pdf, i + 1, [ info.origin_x, info.origin_y ]
     end
     pdf.render
   end
 
   # MediaBox の原点が (0,0) でない PDF に備えて、原点の分だけページを大きく取る。
   def page_size_for(info)
-    [info.width + info.origin_x, info.height + info.origin_y]
+    [ info.width + info.origin_x, info.height + info.origin_y ]
   end
 
   def merge(overlay_bytes)
@@ -290,7 +290,7 @@ class OverlayPdfGenerator
     height ||= size * LINE_HEIGHT_RATIO if mode != "wrap"
 
     options = {
-      at: [spec.fetch("x").to_f + origin[0], spec.fetch("y").to_f + origin[1]],
+      at: [ spec.fetch("x").to_f + origin[0], spec.fetch("y").to_f + origin[1] ],
       width: width,
       size: size,
       align: spec.fetch("align", "left").to_sym,
@@ -321,7 +321,7 @@ class OverlayPdfGenerator
     h = (spec["height"] || size * LINE_HEIGHT_RATIO).to_f
     pdf.save_graphics_state do
       pdf.fill_color("FFFFFF")
-      pdf.fill_rectangle([spec.fetch("x").to_f + origin[0], spec.fetch("y").to_f + origin[1]], spec.fetch("width").to_f, h)
+      pdf.fill_rectangle([ spec.fetch("x").to_f + origin[0], spec.fetch("y").to_f + origin[1] ], spec.fetch("width").to_f, h)
     end
     pdf.fill_color("000000")
   end
@@ -343,23 +343,23 @@ class OverlayPdfGenerator
         major = (x % 50).zero?
         pdf.stroke_color(major ? "3366FF" : "99BBFF")
         pdf.line_width(major ? 0.4 : 0.1)
-        pdf.stroke_line([ox + x, oy], [ox + x, oy + h])
+        pdf.stroke_line([ ox + x, oy ], [ ox + x, oy + h ])
         next unless major
 
         pdf.fill_color("3366FF")
-        pdf.draw_text(x.to_i.to_s, at: [ox + x + 1, oy + 2], size: 5)
-        pdf.draw_text(x.to_i.to_s, at: [ox + x + 1, oy + h - 7], size: 5)
+        pdf.draw_text(x.to_i.to_s, at: [ ox + x + 1, oy + 2 ], size: 5)
+        pdf.draw_text(x.to_i.to_s, at: [ ox + x + 1, oy + h - 7 ], size: 5)
       end
       (0..h).step(step) do |y|
         major = (y % 50).zero?
         pdf.stroke_color(major ? "3366FF" : "99BBFF")
         pdf.line_width(major ? 0.4 : 0.1)
-        pdf.stroke_line([ox, oy + y], [ox + w, oy + y])
+        pdf.stroke_line([ ox, oy + y ], [ ox + w, oy + y ])
         next unless major
 
         pdf.fill_color("3366FF")
-        pdf.draw_text(y.to_i.to_s, at: [ox + 2, oy + y + 1], size: 5)
-        pdf.draw_text(y.to_i.to_s, at: [ox + w - 14, oy + y + 1], size: 5)
+        pdf.draw_text(y.to_i.to_s, at: [ ox + 2, oy + y + 1 ], size: 5)
+        pdf.draw_text(y.to_i.to_s, at: [ ox + w - 14, oy + y + 1 ], size: 5)
       end
     end
     pdf.fill_color("000000")
@@ -375,21 +375,21 @@ class OverlayPdfGenerator
         case p.fetch("type", "text")
         when "strike"
           p.fetch("lines").each do |x1, y1, x2, y2|
-            pdf.stroke_line([x1 + origin[0], y1 + origin[1]], [x2 + origin[0], y2 + origin[1]])
+            pdf.stroke_line([ x1 + origin[0], y1 + origin[1] ], [ x2 + origin[0], y2 + origin[1] ])
           end
           x1, y1 = p.fetch("lines").first
-          pdf.draw_text("#{field}=#{p['when']}", at: [x1 + origin[0], y1 + origin[1] + 2], size: 4)
+          pdf.draw_text("#{field}=#{p['when']}", at: [ x1 + origin[0], y1 + origin[1] + 2 ], size: 4)
         when "check"
           s = p.fetch("size", 8).to_f
-          pdf.stroke_rectangle([p.fetch("x").to_f + origin[0] - s / 2, p.fetch("y").to_f + origin[1] + s / 2], s, s)
-          pdf.draw_text("#{field}=#{p['when']}", at: [p.fetch("x").to_f + origin[0] + s / 2 + 1, p.fetch("y").to_f + origin[1]], size: 4)
+          pdf.stroke_rectangle([ p.fetch("x").to_f + origin[0] - s / 2, p.fetch("y").to_f + origin[1] + s / 2 ], s, s)
+          pdf.draw_text("#{field}=#{p['when']}", at: [ p.fetch("x").to_f + origin[0] + s / 2 + 1, p.fetch("y").to_f + origin[1] ], size: 4)
         else
           x = p.fetch("x").to_f + origin[0]
           y = p.fetch("y").to_f + origin[1]
           h = (p["height"] || p.fetch("size", DEFAULT_SIZE).to_f * LINE_HEIGHT_RATIO).to_f
-          pdf.stroke_rectangle([x, y], p.fetch("width").to_f, h)
+          pdf.stroke_rectangle([ x, y ], p.fetch("width").to_f, h)
           label = p["format"] ? "#{field}:#{p['format']}" : field
-          pdf.draw_text(label, at: [x, y + 1.5], size: 4)
+          pdf.draw_text(label, at: [ x, y + 1.5 ], size: 4)
         end
       end
     end
