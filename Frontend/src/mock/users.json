@@ -1,0 +1,6 @@
+[
+  { "name": "山田 太郎", "studentId": "5422001", "circles": ["写真部", "茶道部"], "graduationYear": 2026, "phone": null, "status": "active" },
+  { "name": "佐藤 花子", "studentId": "3523007", "circles": ["写真部"], "graduationYear": 2027, "phone": "090-0000-0000", "status": "active" },
+  { "name": "田中 四郎", "studentId": "3524020", "circles": [], "graduationYear": 2028, "phone": null, "status": "suspended" },
+  { "name": "高橋 次郎", "studentId": "5424014", "circles": ["写真部"], "graduationYear": 2028, "phone": null, "status": "active" }
+]
