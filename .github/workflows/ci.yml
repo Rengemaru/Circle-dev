@@ -110,7 +110,9 @@ jobs:
           DATABASE_HOST: localhost
           DATABASE_USER: postgres
           DATABASE_PASSWORD: postgres
-        run: bin/rails db:test:prepare test
+        # db:test:prepare は db/schema.rb がないと止まる。まだマイグレーションが1つもなく
+        # schema.rb がないので、なくても DB を作れる db:prepare を使う（schema.rb ができた後もそのまま動く）。
+        run: bin/rails db:prepare test
 
   # ---- フロントエンド ----
   frontend_check:
