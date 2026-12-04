@@ -1,4 +1,6 @@
 .DS_Store
+# Office が開いている間に作るロックファイル
+~$*
 
 # ---- Backend (Rails) ----
 # rails new --skip-git で生成されなかった標準の除外設定

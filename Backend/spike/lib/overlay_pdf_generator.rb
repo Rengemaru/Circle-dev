@@ -19,6 +19,7 @@ require "combine_pdf"
 #     ]
 #   }
 #   1 項目に複数の配置を書ける（同じ値を別の欄・別のページにも出すため）。
+#   "mask": true を付けると、値が空でもその枠を白で塗る（背景に数式の結果の 0 などが印字されている欄用）。
 #
 # overflow（文字が枠に入りきらないときの扱い）：
 #   wrap     … 枠の幅で折り返す。height があれば、はみ出た分は切り捨てて警告する。
@@ -57,10 +58,12 @@ class OverlayPdfGenerator
     overlay = build_overlay(pages) do |pdf, page_no, origin|
       @layout.each do |field, placements|
         value = data[field]
-        next if value.nil? || value.to_s.empty?
-
         Array(placements).each do |placement|
           next unless placement.fetch("page", 1) == page_no
+
+          # 背景に数式の結果（0 や ¥0）が印字されている欄は、値が空でも白で塗りつぶす
+          draw_mask(pdf, placement, origin) if placement["mask"]
+          next if value.nil? || value.to_s.empty?
 
           spec = placement.merge(overflow_overrides.key?(field) ? { "overflow" => overflow_overrides[field] } : {})
           draw_text(pdf, field, value.to_s, spec, page_no, origin)
@@ -161,6 +164,17 @@ class OverlayPdfGenerator
     return if rest.to_s.empty?
 
     @warnings << Warning.new(field, page_no, "枠に入りきらず #{rest.length} 文字を切り捨てた：「#{rest[0, 20]}…」")
+  end
+
+  # テキスト枠と同じ範囲を白で塗る。罫線を消さないよう、枠は罫線の内側に取ること。
+  def draw_mask(pdf, spec, origin)
+    size = spec.fetch("size", DEFAULT_SIZE).to_f
+    h = (spec["height"] || size * LINE_HEIGHT_RATIO).to_f
+    pdf.save_graphics_state do
+      pdf.fill_color("FFFFFF")
+      pdf.fill_rectangle([spec.fetch("x").to_f + origin[0], spec.fetch("y").to_f + origin[1]], spec.fetch("width").to_f, h)
+    end
+    pdf.fill_color("000000")
   end
 
   def overflow_option(mode, height)
