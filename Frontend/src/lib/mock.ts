@@ -39,6 +39,12 @@ export const getDocument = (id: string) => documents.find((d) => d.id === id) ??
 export const getDrafts = () => documents.filter((d) => d.status === "draft").slice(0, 5);
 export const getActivity = () => activity.slice(0, 4);
 export const getEventApplication = () => eventApplication;
+// セクションの名前（「5 行動予定」）から、入力画面の中の場所の名前（「s5」）を作る。
+export const sectionAnchor = (title: string) => `s${title.split(" ")[0]}`;
+// 入力もれのあるセクション。入力画面の点の印と、確認画面の「入力もれ」で同じ判定を使う。
+export const getMissingSections = () => [...new Set(eventApplication.missing.map((m) => m.section))];
+// 「確定を取り消す」「書類を消す」を出してよい人（部長・副部長と全体の管理者）。
+export const canManageDocuments = () => isCircleAdmin() || me.superAdmin;
 export const getVersions = () => versions;
 export const getOfficers = () => officers;
 export const getAdvisors = () => advisors;

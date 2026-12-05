@@ -32,9 +32,9 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
   return <span className={`inline-block rounded-full px-2 py-0.5 text-xs whitespace-nowrap ${badgeStyle[tone]}`}>{children}</span>;
 }
 
-export function Card({ children, title, action, className = "" }: { children: ReactNode; title?: ReactNode; action?: ReactNode; className?: string }) {
+export function Card({ children, title, action, className = "", id }: { children: ReactNode; title?: ReactNode; action?: ReactNode; className?: string; id?: string }) {
   return (
-    <section className={`rounded-[10px] border border-line bg-surface p-4 md:px-6 md:py-5 space-y-3 ${className}`}>
+    <section id={id} className={`scroll-mt-4 rounded-[10px] border border-line bg-surface p-4 md:px-6 md:py-5 space-y-3 ${className}`}>
       {(title || action) && (
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-[15px] font-bold">{title}</h2>
@@ -58,11 +58,11 @@ export function PageHeader({ title, sub, children }: { title: string; sub?: stri
   );
 }
 
-export function Field({ label, value, className = "", readOnly }: { label: string; value?: string; className?: string; readOnly?: boolean }) {
+export function Field({ label, value, className = "", readOnly, missing }: { label: string; value?: string; className?: string; readOnly?: boolean; missing?: boolean }) {
   return (
     <label className={`block ${className}`}>
-      <span className="block text-xs text-sub mb-1.5">{label}</span>
-      <input defaultValue={value} readOnly={readOnly} className={`min-h-11 w-full rounded-md border border-line px-3 py-2 text-sm md:min-h-0 ${readOnly ? "bg-bg text-sub" : "bg-surface"}`} />
+      <span className="block text-xs text-sub mb-1.5">{label}{missing && <span className="ml-2 text-warning">● 入力もれ</span>}</span>
+      <input defaultValue={value} readOnly={readOnly} className={`min-h-11 w-full rounded-md border px-3 py-2 text-sm md:min-h-0 ${missing ? "border-warning" : "border-line"} ${readOnly ? "bg-bg text-sub" : "bg-surface"}`} />
     </label>
   );
 }
