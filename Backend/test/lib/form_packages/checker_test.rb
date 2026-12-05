@@ -74,29 +74,32 @@ class FormPackages::CheckerTest < ActiveSupport::TestCase
   test "新しい版を足しても、指紋を控えるまでは落ち、控えると通る。古い版の指紋は変わらない" do
     Dir.mktmpdir do |tmp|
       root = copy_root(tmp)
-      FileUtils.cp_r(root.join("clubhouse/v1"), root.join("clubhouse/v2"))
-      edit_yaml(root.join("clubhouse/v2/package.yml")) { |data| data["version"] = 2 }
+      latest = latest_version(root, "clubhouse")
+      fresh = "clubhouse/v#{latest + 1}"
+      FileUtils.cp_r(root.join("clubhouse/v#{latest}"), root.join(fresh))
+      edit_yaml(root.join(fresh, "package.yml")) { |data| data["version"] = latest + 1 }
       before = FormPackages::Fingerprint.load(root.join("fingerprints.yml"))
 
-      assert_error FormPackages::Checker.new(root).run, "clubhouse/v2", "指紋が控えていない"
+      assert_error FormPackages::Checker.new(root).run, fresh, "指紋が控えていない"
 
       added = FormPackages::Fingerprint.record_missing(root, root.join("fingerprints.yml"))
       after = FormPackages::Fingerprint.load(root.join("fingerprints.yml"))
 
-      assert_equal [ "clubhouse/v2" ], added.keys
-      assert_equal before, after.except("clubhouse/v2")
+      assert_equal [ fresh ], added.keys
+      assert_equal before, after.except(fresh)
       assert_empty FormPackages::Checker.new(root).run.errors.map(&:to_s)
     end
   end
 
   test "版の番号が飛んでいたり、id や version がフォルダと合わないと落ちる" do
+    latest = latest_version(ROOT, "clubhouse")
     result = check_broken do |dir|
-      FileUtils.mv(dir.join("clubhouse/v1"), dir.join("clubhouse/v3"))
+      FileUtils.mv(dir.join("clubhouse/v#{latest}"), dir.join("clubhouse/v#{latest + 2}"))
       edit_yaml(dir.join("event_report/v1/package.yml")) { |data| data["id"] = "report" }
     end
 
-    assert_error result, "clubhouse", "版の番号が飛んでいる（ない版：v1、v2）"
-    assert_error result, "clubhouse/v3/package.yml", "version（1）がフォルダの名前（v3）と合っていない"
+    assert_error result, "clubhouse", "版の番号が飛んでいる（ない版：#{(1..latest + 1).map { |n| "v#{n}" }.drop(latest - 1).join('、')}）"
+    assert_error result, "clubhouse/v#{latest + 2}/package.yml", "version（#{latest}）がフォルダの名前（v#{latest + 2}）と合っていない"
     assert_error result, "event_report/v1/package.yml", "id（\"report\"）がフォルダの名前（event_report）と合っていない"
   end
 
@@ -194,6 +197,11 @@ class FormPackages::CheckerTest < ActiveSupport::TestCase
   def copy_root(tmp)
     FileUtils.cp_r(ROOT, tmp)
     Pathname(tmp).join(ROOT.basename)
+  end
+
+  # まとまりのいちばん新しい版の番号（版を足してもテストを直さなくてよいように）
+  def latest_version(root, kind)
+    Dir.children(root.join(kind)).filter_map { |name| name[/\Av(\d+)\z/, 1]&.to_i }.max
   end
 
   def edit_yaml(path)

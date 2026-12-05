@@ -1,0 +1,99 @@
+{
+  "_background": "Docs/forms/pdf/③-01_行事・集会等参加願（学内）.pdf",
+  "_note": "座標は背景 PDF のラベル位置（pdftotext -bbox）とグリッド PDF から求めた。単位 pt、原点は左下、x・y は枠の左上。",
+
+  "submitted_on": [
+    { "x": 416, "y": 631, "width": 30, "height": 13, "format": "wareki_year", "align": "center", "valign": "center", "size": 10.03 },
+    { "x": 461, "y": 631, "width": 28, "height": 13, "format": "month", "align": "center", "valign": "center", "size": 10.03 },
+    { "x": 503, "y": 631, "width": 24, "height": 13, "format": "day", "align": "center", "valign": "center", "size": 10.03 }
+  ],
+
+  "circle_name": [
+    { "x": 67, "y": 539, "width": 192, "height": 51, "size": 10.03, "overflow": "shrink", "align": "center", "valign": "center", "min_size": 8 }
+  ],
+  "advisor_name": [
+    { "x": 350, "y": 569, "width": 175, "height": 14, "overflow": "shrink", "valign": "center", "size": 10.03, "min_size": 8, "align": "center" }
+  ],
+  "responsible_faculty": [
+    { "x": 343.6, "y": 537, "width": 39.9, "height": 14, "overflow": "shrink", "align": "center", "valign": "center", "size": 10.03, "min_size": 8 }
+  ],
+  "responsible_department": [
+    { "x": 423.6, "y": 537, "width": 80.0, "height": 14, "overflow": "shrink", "align": "center", "valign": "center", "size": 10.03, "min_size": 8 }
+  ],
+  "responsible_student_id": [
+    { "x": 350, "y": 505, "width": 185, "height": 14, "overflow": "shrink", "valign": "center", "size": 10.03, "min_size": 8, "align": "center" }
+  ],
+  "responsible_name": [
+    { "x": 350, "y": 473, "width": 175, "height": 14, "overflow": "shrink", "valign": "center", "size": 10.03, "min_size": 8, "align": "center" }
+  ],
+  "responsible_phone": [
+    { "x": 356, "y": 440.5, "width": 52, "height": 14.6, "format": "phone1", "align": "center", "valign": "center", "size": 10.03 },
+    { "x": 420, "y": 440.5, "width": 48, "height": 14.6, "format": "phone2", "align": "center", "valign": "center", "size": 10.03 },
+    { "x": 480, "y": 440.5, "width": 44, "height": 14.6, "format": "phone3", "align": "center", "valign": "center", "size": 10.03 }
+  ],
+
+  "event_kind": [
+    { "_note": "行事なら表題の「集会」を抹消", "type": "strike", "when": "行事", "lines": [[276.6, 664.7, 313.0, 664.7]], "gap": 4.5, "line_width": 0.9 },
+    { "_note": "行事なら本文の「集会」を抹消", "type": "strike", "when": "行事", "lines": [[155.6, 403.3, 175.6, 403.3]] },
+    { "_note": "集会なら表題の「行事」を抹消", "type": "strike", "when": "集会", "lines": [[222.0, 664.7, 258.4, 664.7]], "gap": 4.5, "line_width": 0.9 },
+    { "_note": "集会なら本文の「行事」を抹消", "type": "strike", "when": "集会", "lines": [[125.6, 403.3, 145.6, 403.3]] }
+  ],
+
+  "organizer": [
+    { "x": 149, "y": 337, "width": 390, "height": 29, "overflow": "shrink", "min_size": 8, "valign": "center", "size": 10.03, "align": "center" }
+  ],
+  "event_name": [
+    { "x": 149, "y": 305, "width": 390, "height": 30, "overflow": "shrink", "min_size": 8, "valign": "center", "size": 10.03, "align": "center" }
+  ],
+  "purpose": [
+    { "x": 149, "y": 271, "width": 390, "height": 29, "overflow": "shrink", "min_size": 8, "valign": "center", "size": 10.03, "align": "center" }
+  ],
+  "venue": [
+    { "x": 149, "y": 236, "width": 256, "height": 17, "overflow": "shrink", "min_size": 8, "valign": "center", "size": 10.03, "align": "center" }
+  ],
+  "venue_tel": [
+    { "x": 440, "y": 236, "width": 99, "height": 17, "overflow": "shrink", "valign": "center", "size": 10.03, "min_size": 8, "align": "center" }
+  ],
+  "venue_prefecture": [
+    { "x": 262, "y": 218, "width": 45, "height": 9.5, "size": 8.21, "overflow": "shrink", "align": "center", "valign": "center", "min_size": 8 }
+  ],
+  "venue_city": [
+    { "x": 321, "y": 218, "width": 46, "height": 9.5, "size": 8.21, "overflow": "shrink", "align": "center", "valign": "center", "min_size": 8 }
+  ],
+  "lodging": [
+    { "x": 149, "y": 205, "width": 256, "height": 29, "overflow": "shrink", "min_size": 8, "valign": "center", "size": 10.03 }
+  ],
+  "lodging_tel": [
+    { "x": 440, "y": 205, "width": 99, "height": 29, "overflow": "shrink", "valign": "center", "size": 10.03, "min_size": 8, "align": "center" }
+  ],
+
+  "start_at": [
+    { "x": 195, "y": 173.5, "width": 32, "height": 12, "size": 10.03, "format": "wareki_year", "align": "center", "valign": "center" },
+    { "x": 240, "y": 173.5, "width": 27, "height": 12, "size": 10.03, "format": "month", "align": "center", "valign": "center" },
+    { "x": 280, "y": 173.5, "width": 27, "height": 12, "size": 10.03, "format": "day", "align": "center", "valign": "center" },
+    { "x": 339, "y": 173.5, "width": 28, "height": 12, "size": 10.03, "format": "wday", "align": "center", "valign": "center" },
+    { "x": 380, "y": 173.5, "width": 27, "height": 12, "size": 10.03, "format": "hour", "align": "center", "valign": "center" },
+    { "x": 420, "y": 173.5, "width": 27, "height": 12, "size": 10.03, "format": "minute", "align": "center", "valign": "center" }
+  ],
+  "end_at": [
+    { "x": 275, "y": 157, "width": 32, "height": 12, "size": 10.03, "format": "wareki_year", "align": "center", "valign": "center" },
+    { "x": 320, "y": 157, "width": 27, "height": 12, "size": 10.03, "format": "month", "align": "center", "valign": "center" },
+    { "x": 360, "y": 157, "width": 27, "height": 12, "size": 10.03, "format": "day", "align": "center", "valign": "center" },
+    { "x": 419, "y": 157, "width": 29, "height": 12, "size": 10.03, "format": "wday", "align": "center", "valign": "center" },
+    { "x": 460, "y": 157, "width": 27, "height": 12, "size": 10.03, "format": "hour", "align": "center", "valign": "center" },
+    { "x": 500, "y": 157, "width": 27, "height": 12, "size": 10.03, "format": "minute", "align": "center", "valign": "center" }
+  ],
+
+  "cost_personal": [
+    { "x": 268, "y": 140, "width": 266, "height": 18, "format": "yen", "align": "center", "valign": "center", "size": 10.03 }
+  ],
+  "cost_circle": [
+    { "x": 268, "y": 118.4, "width": 266, "height": 18, "format": "yen", "align": "center", "valign": "center", "size": 10.03 }
+  ],
+  "cost_gakuyukai": [
+    { "x": 268, "y": 96.8, "width": 266, "height": 18, "format": "yen", "align": "center", "valign": "center", "size": 10.03 }
+  ],
+  "cost_other": [
+    { "x": 268, "y": 75.3, "width": 266, "height": 18, "format": "yen", "align": "center", "valign": "center", "size": 10.03 }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "_note": "すべて架空の値。実在の人物・団体・番号とは関係ない。試し刷りに使う。",
+  "campus": "学内",
+  "stay": "日帰り",
+  "facility_use": "使う",
+  "submitted_on": "2027-04-12",
+  "circle_name": "架空ボードゲーム研究会",
+  "advisor_name": "架空 太郎",
+  "responsible_faculty": "工",
+  "responsible_department": "情報工",
+  "responsible_student_id": "X0000000",
+  "responsible_name": "見本 花子",
+  "responsible_phone": "090-0000-0000",
+  "event_kind": "行事",
+  "organizer": "架空ボードゲーム研究会",
+  "event_name": "第3回 学内ボードゲーム交流会（架空）",
+  "purpose": "サークル員と他学部の学生がボードゲームを通じて交流し、論理的思考力とコミュニケーション力を高めることを目的とする。あわせて新入生への活動紹介を行い、来年度の新入部員の確保につなげる。当日は初心者向けの説明時間を設け、参加者全員が楽しめるよう運営する。",
+  "venue": "架空キャンパス 1号館 101教室",
+  "venue_tel": "000-000-0000",
+  "venue_prefecture": "架空",
+  "venue_city": "見本",
+  "lodging": "なし",
+  "lodging_tel": "",
+  "start_at": "2027-05-15T13:00",
+  "end_at": "2027-05-15T17:30",
+  "cost_personal": 0,
+  "cost_circle": 3000,
+  "cost_gakuyukai": 0,
+  "cost_other": 1200,
+  "leader_name": "見本 花子",
+  "participants": [
+    {
+      "student_id": "X1000000",
+      "name": "見本 一郎"
+    },
+    {
+      "student_id": "X1000001",
+      "name": "架空 花子"
+    },
+    {
+      "student_id": "X1000002",
+      "name": "仮名 太郎"
+    },
+    {
+      "student_id": "X1000003",
+      "name": "例示 次郎"
+    },
+    {
+      "student_id": "X1000004",
+      "name": "試験 桜"
+    },
+    {
+      "student_id": "X1000005",
+      "name": "模擬 翼"
+    },
+    {
+      "student_id": "X1000006",
+      "name": "雛形 葵"
+    },
+    {
+      "student_id": "X1000007",
+      "name": "標本 蓮"
+    },
+    {
+      "student_id": "X1000008",
+      "name": "参考 陽菜"
+    },
+    {
+      "student_id": "X1000009",
+      "name": "代理 湊"
+    },
+    {
+      "student_id": "X1000010",
+      "name": "見本 結衣"
+    },
+    {
+      "student_id": "X1000011",
+      "name": "架空 大和"
+    },
+    {
+      "student_id": "X1000012",
+      "name": "仮名 一郎"
+    },
+    {
+      "student_id": "X1000013",
+      "name": "例示 花子"
+    },
+    {
+      "student_id": "X1000014",
+      "name": "試験 太郎"
+    },
+    {
+      "student_id": "X1000015",
+      "name": "模擬 次郎"
+    },
+    {
+      "student_id": "X1000016",
+      "name": "雛形 桜"
+    },
+    {
+      "student_id": "X1000017",
+      "name": "標本 翼"
+    },
+    {
+      "student_id": "X1000018",
+      "name": "参考 葵"
+    },
+    {
+      "student_id": "X1000019",
+      "name": "代理 蓮"
+    },
+    {
+      "student_id": "X1000020",
+      "name": "見本 陽菜"
+    },
+    {
+      "student_id": "X1000021",
+      "name": "架空 湊"
+    },
+    {
+      "student_id": "X1000022",
+      "name": "仮名 結衣"
+    },
+    {
+      "student_id": "X1000023",
+      "name": "例示 大和"
+    },
+    {
+      "student_id": "X1000024",
+      "name": "試験 一郎"
+    },
+    {
+      "student_id": "X1000025",
+      "name": "模擬 花子"
+    },
+    {
+      "student_id": "X1000026",
+      "name": "雛形 太郎"
+    },
+    {
+      "student_id": "X1000027",
+      "name": "標本 次郎"
+    },
+    {
+      "student_id": "X1000028",
+      "name": "参考 桜"
+    },
+    {
+      "student_id": "X1000029",
+      "name": "代理 翼"
+    },
+    {
+      "student_id": "X1000030",
+      "name": "見本 葵"
+    },
+    {
+      "student_id": "X1000031",
+      "name": "架空 蓮"
+    },
+    {
+      "student_id": "X1000032",
+      "name": "仮名 陽菜"
+    },
+    {
+      "student_id": "X1000033",
+      "name": "例示 湊"
+    },
+    {
+      "student_id": "X1000034",
+      "name": "試験 結衣"
+    },
+    {
+      "student_id": "X1000035",
+      "name": "模擬 大和"
+    },
+    {
+      "student_id": "X1000036",
+      "name": "雛形 一郎"
+    }
+  ],
+  "participant_count": 37,
+  "external_groups": "架空大学 ボードゲーム部（5名）",
+  "contact_notes": "当日は 12:30 に1号館前に集合。雨天時も実施。",
+  "schedule_day1_date": "2027-05-15",
+  "schedule_day1": [
+    {
+      "time": "12:30",
+      "plan": "集合・会場設営"
+    },
+    {
+      "time": "13:00",
+      "plan": "開会・ルール説明"
+    },
+    {
+      "time": "13:30",
+      "plan": "第1部 初心者向け卓"
+    },
+    {
+      "time": "15:00",
+      "plan": "休憩"
+    },
+    {
+      "time": "15:15",
+      "plan": "第2部 自由対戦"
+    },
+    {
+      "time": "17:00",
+      "plan": "表彰・閉会"
+    },
+    {
+      "time": "17:30",
+      "plan": "片付け・解散"
+    }
+  ],
+  "schedule_day2_date": "2027-05-16",
+  "schedule_day2": [
+    {
+      "time": "10:00",
+      "plan": "反省会（部室）"
+    },
+    {
+      "time": "11:00",
+      "plan": "解散"
+    }
+  ],
+  "schedule_day3_date": "2027-05-17",
+  "schedule_day3": [
+    {
+      "time": "9:00",
+      "plan": "（別紙の動作確認用）"
+    }
+  ],
+  "schedule_day4_date": "",
+  "schedule_day4": [],
+  "schedule_day5_date": "",
+  "schedule_day5": [],
+  "schedule_day6_date": "",
+  "schedule_day6": [],
+  "budget_transport_amount": 0,
+  "budget_transport_detail": "学内開催のため交通費なし",
+  "budget_transport_funding": [],
+  "budget_lodging_amount": 0,
+  "budget_lodging_detail": "日帰りのため宿泊費なし",
+  "budget_lodging_funding": [],
+  "budget_entry_amount": 0,
+  "budget_entry_detail": "参加費は徴収しない",
+  "budget_entry_funding": [],
+  "budget_other_amount": 4200,
+  "budget_other_detail": "ボードゲーム用カードスリーブ 3,000円\n景品（文房具）1,200円",
+  "budget_other_funding": [
+    "部費",
+    "サークル助成金"
+  ],
+  "budget_income_amount": 0,
+  "budget_income_detail": "なし",
+  "budget_total": 4200,
+  "facility_purpose": "第3回 学内ボードゲーム交流会（架空）の会場として使用するため",
+  "facility_duration_hours": "4",
+  "facility_duration_minutes": "30",
+  "facility_duration_days": "",
+  "facility_place": "架空キャンパス 1号館 101教室",
+  "facility_equipment": "プロジェクター、マイク",
+  "facility_equipment_quantity": "各1",
+  "facility_remarks": "使用後は机・椅子を元の配置に戻します。"
+}

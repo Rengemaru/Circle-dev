@@ -71,7 +71,10 @@ module FormPackages
       "circle.room_number" => :scalar,         # 部室番号
       "circle.advisor" => :scalar,             # 顧問（並びの1人目の氏名）
       "circle.president" => :person,           # 部長
-      "circle.officers" => :list,              # 役員（7行）
+      "circle.officers" => :list,              # 役員（7行。上から詰めて並べる）
+      # 役員を役職で決まった行に並べる（7行）。1 顧問、2 部長、3・4 副部長（1人なら3行目だけ）、5 会計、
+      # 6・7 その他（kind が other の人。役名は title）。その役職の人がいない行は空（null）
+      "circle.officer_rows" => :list,
       "circle.members" => :list,               # 在籍中の部員（学生番号の順）
       "circle.pending_entry" => :list,         # 入部届がまだの人
       "circle.pending_withdrawal" => :list,    # 退部届がまだの人

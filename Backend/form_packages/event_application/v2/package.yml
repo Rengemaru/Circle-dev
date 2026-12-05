@@ -1,0 +1,241 @@
+# 行事の申請（③ 行事・集会等参加願の一式）の定義ファイル。
+# 書き方は「書類のまとまりの設計」（Notion）の §2-4 と §6 を見る。
+# この版のフォルダ（v2）は、控えた指紋（form_packages/fingerprints.yml）と食い違うと検査に落ちる。
+# 直したいときは v2 を触らず、v3 のフォルダを足す。
+id: event_application
+version: 2
+name: 行事の申請
+description: 学内・学外の行事や集会に参加するときの参加願と、名簿・行動予定表・予算書・施設設備使用願をまとめて作る。
+who_can_create: member
+note: Excel のとおり中央寄せ・縦そろえにした。学部・学科・施設設備使用願の上の欄の幅を下線に合わせた。別紙の行動予定表の3・4日目を15行までにした
+event: new
+
+auto:
+  circle_name: circle.name
+  advisor_name: circle.advisor
+
+sections:
+  - title: 行事の基本
+    fields:
+      - key: campus
+        label: 学内か学外か
+        type: select
+        options: [学内, 学外]
+        required: true
+        help: 参加願の様式（学内・学外）を選ぶのに使う
+      - key: event_kind
+        label: 行事か集会か
+        type: select
+        options: [行事, 集会]
+        required: true
+        help: 様式の使わない方に二重線を引く
+      - key: event_name
+        label: 行事名
+        type: text
+        max_length: 42
+        required: true
+      - key: organizer
+        label: 主催
+        type: text
+        max_length: 144
+      - key: purpose
+        label: 目的
+        type: textarea
+        max_length: 144
+        required: true
+
+  - title: いつ・どこで
+    fields:
+      - key: start_at
+        label: 開始日時
+        type: datetime
+        required: true
+      - key: end_at
+        label: 終了日時
+        type: datetime
+        required: true
+      - key: venue
+        label: 場所
+        type: text
+        max_length: 42
+        required: true
+      - key: venue_tel
+        label: 場所の電話番号
+        type: text
+        max_length: 24
+      - key: venue_prefecture
+        label: 都道府県
+        type: text
+        max_length: 5
+      - key: venue_city
+        label: 市町村
+        type: text
+        max_length: 5
+      - key: stay
+        label: 泊まりか
+        type: select
+        options: [日帰り, 宿泊あり]
+        required: true
+
+  - title: 宿泊
+    when: { field: stay, equals: 宿泊あり }
+    fields:
+      - key: lodging
+        label: 宿泊先
+        type: text
+        max_length: 96
+      - key: lodging_tel
+        label: 宿泊先の電話番号
+        type: text
+        max_length: 36
+
+  - title: 使用責任者
+    fields:
+      - key: responsible
+        label: 使用責任者
+        type: person
+        parts: [faculty, department, student_id, name, phone]
+        default: me
+        required: true
+
+  - title: 参加者
+    fields:
+      - key: participants
+        label: 参加者
+        type: member_list
+        candidates: [circle.members]
+        columns: [student_id, name]
+        help: 人数の上限はない。名簿は60人ごとに1枚
+      - key: leader_name
+        label: 引率者
+        type: advisor
+        allow_free_text: true
+        max_length: 84
+        help: 顧問の先生以外を書くと大学から差し戻される
+      - key: external_groups
+        label: 学外参加団体・人数
+        type: text
+        max_length: 42
+      - key: contact_notes
+        label: その他、連絡事項
+        type: textarea
+        max_length: 84
+
+  - title: 行動予定
+    fields:
+      - key: schedule
+        label: 行動予定
+        type: daily_schedule
+        from: start_at
+        to: end_at
+        max_days: 6
+        max_rows: [24, 24, 15, 15, 14, 14]
+        max_length: { time: 7, plan: 20 }
+
+  - title: お金
+    fields:
+      - key: budget
+        label: 予算
+        type: money_table
+        items:
+          transport: 交通費
+          lodging: 宿泊費
+          entry: 参加費
+          other: その他
+        funding: [サークル助成金, 部費, 自己負担]
+        income: true
+        max_amount: 9999999
+        max_length: { detail: 203, income_detail: 87 }
+      - key: cost_personal
+        label: 経費（個人）
+        type: number
+        min: 0
+        max: 9999999
+      - key: cost_circle
+        label: 経費（サークル）
+        type: number
+        min: 0
+        max: 9999999
+      - key: cost_gakuyukai
+        label: 経費（学友会）
+        type: number
+        min: 0
+        max: 9999999
+      - key: cost_other
+        label: 経費（その他）
+        type: number
+        min: 0
+        max: 9999999
+
+  - title: 施設・設備
+    fields:
+      - key: facility_use
+        label: 学内の施設・設備を使うか
+        type: select
+        options: [使わない, 使う]
+        required: true
+
+  - title: 施設・設備の中身
+    when: { field: facility_use, equals: 使う }
+    fields:
+      - key: facility_place
+        label: 使う場所
+        type: text
+        max_length: 385
+        required: true
+      - key: facility_equipment
+        label: 設備
+        type: text
+        max_length: 182
+      - key: facility_equipment_quantity
+        label: 設備の数量
+        type: text
+        max_length: 161
+      - key: facility_purpose
+        label: 使用目的
+        type: textarea
+        max_length: 385
+      - key: facility_remarks
+        label: 備考
+        type: textarea
+        max_length: 385
+
+  - title: 提出
+    fields:
+      - key: submitted_on
+        label: 提出日
+        type: date
+        default: today
+        required: true
+
+computed:
+  participant_count:
+    calc: count
+    of: participants
+  facility_duration:
+    calc: duration
+    from: start_at
+    to: end_at
+
+on_confirm: [sync_event]
+
+templates:
+  - file: sankanegai_gakunai
+    title: ③-01 行事・集会等参加願（学内）
+    when: { field: campus, equals: 学内 }
+  - file: sankanegai_gakugai
+    title: ③-02 行事・集会等参加願（学外）
+    when: { field: campus, equals: 学外 }
+  - file: sankanegai_meibo
+    title: ③-03 行事・集会等参加願（名簿）
+    split: { list: participants, per_sheet: 60 }
+  - file: sankanegai_koudou
+    title: ③-04 行事・集会等行動予定表
+  - file: sankanegai_koudou2
+    title: ③-05 集会・行事行動予定表（別紙）
+    when: { field: schedule_day3_date, present: true }
+  - file: sankanegai_yosan
+    title: ③-06 行事・集会等予算書
+  - file: shisetsu_negai
+    title: ③-07 施設・設備使用願
+    when: { field: facility_use, equals: 使う }

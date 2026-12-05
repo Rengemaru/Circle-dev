@@ -33,6 +33,9 @@ require "combine_pdf"
 #            "size" は ✓ の大きさ（pt）。
 #   circle … 値が "when" と等しい（配列なら含む）とき、(x, y) を中心に横 rx・縦 ry の楕円で囲む。
 #            「どちらかに〇をつける」欄用。
+#   erase  … 値が空のとき、枠（x, y, width, height）を白で塗って、様式の印字を消す。値があるときは何もしない。
+#            例：役員名簿で、その役職の人がいない行の印字済みの役名（「副部長」など）を消す。
+#            罫線を消さないよう、枠は罫線の内側に取ること。
 #
 # overflow（文字が枠に入りきらないときの扱い）：
 #   wrap     … 枠の幅で折り返す。height があれば、はみ出た分は切り捨てて警告する。
@@ -73,6 +76,10 @@ class OverlayPdfGenerator
         value = pick_value(data[field], placement)
         # 背景に数式の結果（0 や ¥0）が印字されている欄は、値が空でも白で塗りつぶす
         draw_mask(pdf, placement, origin) if placement["mask"]
+        if placement["type"] == "erase"
+          draw_mask(pdf, placement, origin) if value.nil? || value.to_s.empty?
+          next
+        end
         next if value.nil? || value.to_s.empty?
 
         case placement.fetch("type", "text")
