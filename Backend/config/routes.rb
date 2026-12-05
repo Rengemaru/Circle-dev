@@ -16,6 +16,7 @@ Rails.application.routes.draw do
       get "me" => "me#show"
       post "me" => "me#create"
       patch "me" => "me#update"
+      get "departments/:code" => "departments#show"
     end
   end
 end
