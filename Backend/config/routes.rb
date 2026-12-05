@@ -31,6 +31,8 @@ Rails.application.routes.draw do
         post "blocks" => "blocks#create"
         get "members" => "members#index"
         post "memberships/mark_submitted" => "memberships#mark_submitted"
+        get "officers" => "officers#index"
+        put "officers" => "officers#update"
       end
 
       # 1つのものへの操作。サークルはそのものから引く（ほかのサークルのものは 404）
