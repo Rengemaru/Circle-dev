@@ -1,4 +1,4 @@
-import { Badge, DataList, Field, Item, Note, PageHeader } from "@/components/ui";
+import { Badge, DataList, Field, Item, MockNote, Note, PageHeader } from "@/components/ui";
 import { getAllAuditLogs } from "@/lib/mock";
 
 const scope = (c: string | null) => c ?? <span className="text-xs text-sub">全体</span>;
@@ -6,6 +6,7 @@ const scope = (c: string | null) => c ?? <span className="text-xs text-sub">全�
 export default function AdminAuditPage() {
   return (
     <>
+      <MockNote />
       <PageHeader title="全体の操作の記録" sub="すべてのサークルと、全体の管理者の操作の記録です。" />
       <div className="grid grid-cols-2 gap-2 md:flex md:gap-3">
         <Field label="期間" value="2026-10-01 〜 2026-12-04" className="col-span-2 md:w-[260px]" />

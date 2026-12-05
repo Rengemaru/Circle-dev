@@ -1,18 +1,17 @@
 "use client";
 
-// ナビのうち「今どの画面にいるか」で見た目が変わる部分。
-// 今いる場所（URL）は表示のときにしか分からないので、小さな部品に分けてある。
-// AppShell が Suspense で包み、分かるまでは path="" の見た目（どれも選ばれていない状態）を出す。
+// ナビ（PC 幅は上のヘッダー、スマホ幅は下のタブ）。
+// サークルの中の画面の URL は /circles/:circle_id/... なので、リンクは今のサークルの番号から作る。
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-
-export type Role = { circleAdmin: boolean; superAdmin: boolean };
+import { usePathname, useRouter } from "next/navigation";
+import { useCircle } from "@/lib/circle";
+import { useSession } from "@/lib/session";
 
 const manageTabs = [
-  { href: "/manage/members", label: "部員の管理" },
-  { href: "/manage/officers", label: "役員の変更" },
-  { href: "/manage/settings", label: "サークルの設定" },
-  { href: "/manage/audit", label: "操作の記録" },
+  { sub: "/manage/members", label: "部員の管理" },
+  { sub: "/manage/officers", label: "役員の変更" },
+  { sub: "/manage/settings", label: "サークルの設定" },
+  { sub: "/manage/audit", label: "操作の記録" },
 ];
 const adminTabs = [
   { href: "/admin/circles", label: "サークル" },
@@ -21,50 +20,92 @@ const adminTabs = [
   { href: "/admin/settings", label: "全体の設定" },
 ];
 
+// サークルの中の画面なら、/circles/:circle_id より後ろ（"" や "/documents"）。それ以外は null。
+function circleSub(path: string) {
+  const match = path.match(/^\/circles\/[^/]+(\/.*)?$/);
+  return match ? (match[1] ?? "") : null;
+}
+
 function sectionOf(path: string) {
-  if (path === "") return "";
-  if (path === "/" || path.startsWith("/profile")) return "home";
-  if (path === "/documents/new") return "new";
-  if (path.startsWith("/documents")) return "docs";
-  if (path.startsWith("/manage")) return "manage";
+  const sub = circleSub(path);
+  if (sub === "" || path.startsWith("/profile")) return "home";
+  if (sub === "/documents/new") return "new";
+  if (sub?.startsWith("/documents") || path.startsWith("/documents")) return "docs";
+  if (sub?.startsWith("/manage")) return "manage";
   if (path.startsWith("/admin")) return "admin";
   return "menu";
 }
 
+// サークルの切り替え。URL の :circle_id を入れ替えて、同じ種類の画面へ移る。
+// 切り替えた先で管理者でなければ、管理の画面からはそのサークルのホームへ。
+export function CircleSwitcher() {
+  const { me } = useSession();
+  const circle = useCircle();
+  const path = usePathname();
+  const router = useRouter();
+  if (!circle.id || !circle.name) return null;
+  const options = me.circles.some((c) => c.id === circle.id) ? me.circles : [{ id: circle.id, name: circle.name ?? "", admin: true }, ...me.circles];
+  const frame = "flex min-h-11 items-center gap-2 rounded-md border border-line px-3 py-1 md:min-h-0 md:py-1.5";
+  if (options.length === 1) return <span className={`${frame} font-medium`}>{circle.name}</span>;
+  const go = (id: string) => {
+    const target = options.find((c) => c.id === id);
+    const sub = circleSub(path) ?? "";
+    const allowed = sub.startsWith("/manage") && !(target?.admin || me.user.super_admin) ? "" : sub;
+    router.push(`/circles/${id}${allowed}`);
+  };
+  return (
+    <label className={frame}>
+      <span className="sr-only">サークルを切り替える</span>
+      <select value={circle.id} onChange={(e) => go(e.target.value)} className="max-w-[10rem] bg-transparent font-medium md:max-w-[14rem]">
+        {options.map((c) => (
+          <option key={c.id} value={c.id}>{c.name}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 // PC 幅：ヘッダーの中のナビ
-export function HeaderNavView({ path, circleAdmin, superAdmin }: Role & { path: string }) {
-  const section = sectionOf(path);
+export function HeaderNav() {
+  const { me } = useSession();
+  const circle = useCircle();
+  const section = sectionOf(usePathname());
   const nav = [
-    { key: "home", href: "/", label: "ホーム" },
-    { key: "docs", href: "/documents", label: "書類" },
-    { key: "new", href: "/documents/new", label: "新しく作る" },
-    ...(circleAdmin ? [{ key: "manage", href: "/manage/members", label: "サークルの管理" }] : []),
-    ...(superAdmin ? [{ key: "admin", href: "/admin/circles", label: "全体の管理" }] : []),
+    ...(circle.id
+      ? [
+          { key: "home", href: circle.path(), label: "ホーム" },
+          { key: "docs", href: circle.path("/documents"), label: "書類" },
+          { key: "new", href: circle.path("/documents/new"), label: "新しく作る" },
+        ]
+      : [{ key: "home", href: "/", label: "ホーム" }]),
+    ...(circle.admin ? [{ key: "manage", href: circle.path("/manage/members"), label: "サークルの管理" }] : []),
+    ...(me.user.super_admin ? [{ key: "admin", href: "/admin/circles", label: "全体の管理" }] : []),
   ];
   return (
-    <nav className="hidden md:flex items-center gap-1">
+    <nav className="hidden items-center gap-1 md:flex">
       {nav.map((n) => (
-        <Link key={n.key} href={n.href} className={`rounded-md px-3 py-2 ${section === n.key ? "bg-primary-soft text-primary font-medium" : ""}`}>
+        <Link key={n.key} href={n.href} className={`rounded-md px-3 py-2 ${section === n.key ? "bg-primary-soft font-medium text-primary" : ""}`}>
           {n.label}
         </Link>
       ))}
     </nav>
   );
 }
-export function HeaderNav(role: Role) {
-  return <HeaderNavView path={usePathname()} {...role} />;
-}
 
 // PC 幅：管理の画面でヘッダーの下に出るタブ
-export function SubTabsView({ path }: { path: string }) {
+export function SubTabs() {
+  const { me } = useSession();
+  const circle = useCircle();
+  const path = usePathname();
   const section = sectionOf(path);
-  const tabs = section === "manage" ? manageTabs : section === "admin" ? adminTabs : null;
+  // 開けない人（403 の画面）には、タブも出さない
+  const tabs = section === "manage" && circle.admin ? manageTabs.map((t) => ({ href: circle.path(t.sub), label: t.label })) : section === "admin" && me.user.super_admin ? adminTabs : null;
   if (!tabs) return null;
   return (
-    <nav className="hidden md:block border-t border-line">
+    <nav className="hidden border-t border-line md:block">
       <div className="mx-auto flex max-w-[1200px] gap-1 px-10">
         {tabs.map((t) => (
-          <Link key={t.href} href={t.href} className={`px-3 py-2.5 ${path === t.href ? "border-b-2 border-primary text-primary font-medium" : "text-sub"}`}>
+          <Link key={t.href} href={t.href} className={`px-3 py-2.5 ${path === t.href ? "border-b-2 border-primary font-medium text-primary" : "text-sub"}`}>
             {t.label}
           </Link>
         ))}
@@ -72,30 +113,29 @@ export function SubTabsView({ path }: { path: string }) {
     </nav>
   );
 }
-export function SubTabs() {
-  return <SubTabsView path={usePathname()} />;
-}
 
 // スマホ幅：下のタブ
-export function BottomTabsView({ path }: { path: string }) {
-  const section = sectionOf(path);
+export function BottomTabs() {
+  const circle = useCircle();
+  const section = sectionOf(usePathname());
   const active = section === "manage" || section === "admin" ? "menu" : section;
   const tabs = [
-    { key: "home", href: "/", label: "ホーム" },
-    { key: "docs", href: "/documents", label: "書類" },
-    { key: "new", href: "/documents/new", label: "作る" },
+    { key: "home", href: circle.path(), label: "ホーム" },
+    ...(circle.id
+      ? [
+          { key: "docs", href: circle.path("/documents"), label: "書類" },
+          { key: "new", href: circle.path("/documents/new"), label: "作る" },
+        ]
+      : []),
     { key: "menu", href: "/menu", label: "メニュー" },
   ];
   return (
     <nav className="fixed inset-x-0 bottom-0 flex border-t border-line bg-surface px-2 py-1 md:hidden">
       {tabs.map((b) => (
-        <Link key={b.key} href={b.href} className={`flex min-h-11 flex-1 items-center justify-center ${active === b.key ? "text-primary font-medium" : "text-xs text-sub"}`}>
+        <Link key={b.key} href={b.href} className={`flex min-h-11 flex-1 items-center justify-center ${active === b.key ? "font-medium text-primary" : "text-xs text-sub"}`}>
           {b.label}
         </Link>
       ))}
     </nav>
   );
-}
-export function BottomTabs() {
-  return <BottomTabsView path={usePathname()} />;
 }

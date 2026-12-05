@@ -8,7 +8,7 @@
 
 | フォルダ | 中身 |
 | --- | --- |
-| `Frontend/` | 画面（Next.js）。今はモックで、データは `Frontend/src/mock` の JSON から読む |
+| `Frontend/` | 画面（Next.js）。ログイン・プロフィール・入部申請・サークルの管理は API につないである。ホームの中身・書類・全体の管理はまだモックで、データは `Frontend/src/mock` の JSON から読む |
 | `Backend/` | API（Rails）。書類の PDF は `Backend/app/services/form_pdf/` が、`Backend/form_packages/` の様式から作る |
 | `Docs/` | 大学の様式（原本と背景 PDF） |
 
@@ -29,6 +29,10 @@ docker compose up
 | 画面 | http://localhost:3000 |
 | API の生存確認 | http://localhost:3001/up |
 
+画面を開くとログイン画面が出ます。開発では「開発用のログイン」に架空の利用者が並ぶので、選ぶとその人で入れます（中身は `Backend/db/seeds.rb`）。
+
+画面から API へは、同じ住所の `/api/...` で届きます（Next.js が Rails へ中継します。設定は `Frontend/next.config.ts`）。
+
 止めるときは `Ctrl + C` を押すか、別の画面で次を実行します。DB の中身は残ります。
 
 ```bash
@@ -45,6 +49,8 @@ cp .env.example .env
 ```
 
 `.env` は自分用の設定で、コミットされません。
+
+画面の番号（`FRONTEND_PORT`）を変えると、API が書き込みを受け付ける送り元（`APP_ORIGINS`）も同じ番号になります（`compose.yaml`）。
 
 ## よく使うコマンド
 

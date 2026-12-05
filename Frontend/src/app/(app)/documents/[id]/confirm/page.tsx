@@ -1,6 +1,8 @@
 import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { CircleButton } from "@/components/CircleLinks";
 import ConfirmButton from "@/components/ConfirmButton";
-import { Badge, Button, Callout, Card, Note, PageHeader } from "@/components/ui";
+import { Badge, Button, Callout, Card, MockNote, Note, PageHeader } from "@/components/ui";
 import { canManageDocuments, getDocument, getDocuments, getEventApplication, getMissingSections, sectionAnchor } from "@/lib/mock";
 
 // 提出はシステムの外。確定の後に、紙で出すことだけを伝える。
@@ -14,13 +16,15 @@ export function generateStaticParams() {
 async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const doc = getDocument(id);
+  if (!doc) notFound();
   const form = getEventApplication();
   const confirmed = doc.status === "confirmed";
   const missing = getMissingSections();
   const edit = (title: string) => `/documents/${id}/edit#${sectionAnchor(title)}`;
-  const back = confirmed ? <Button variant="secondary" href="/documents" full>書類の一覧に戻る</Button> : <Button variant="secondary" href={`/documents/${id}/edit`} full>入力に戻る</Button>;
+  const back = confirmed ? <CircleButton sub="/documents" variant="secondary" full>書類の一覧に戻る</CircleButton> : <Button variant="secondary" href={`/documents/${id}/edit`} full>入力に戻る</Button>;
   return (
     <>
+      <MockNote />
       <PageHeader title="確認して確定" sub={`${doc.title} ・ ${doc.kind}`}>
         <span className="hidden md:block">{back}</span>
       </PageHeader>

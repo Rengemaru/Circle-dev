@@ -1,10 +1,9 @@
-// モックデータの入口。画面はここの関数だけを使う。
-// API ができたら、この file の中身を API の呼び出しに差し替える。
+// モックデータの入口。まだ API につないでいない画面（ホームの中身、書類、全体の管理）だけが使う。
+// つないだ画面（入口、プロフィール、サークルの管理、ナビ）は、ここではなく src/lib/api.ts を通して API を読む。
+// 残りの画面をつないだら、この file と src/mock を消す。
 import meta from "@/mock/meta.json";
 import me from "@/mock/me.json";
-import circle from "@/mock/circle.json";
 import circles from "@/mock/circles.json";
-import myJoinRequests from "@/mock/myJoinRequests.json";
 import joinRequests from "@/mock/joinRequests.json";
 import members from "@/mock/members.json";
 import documentKinds from "@/mock/documentKinds.json";
@@ -13,8 +12,6 @@ import documents from "@/mock/documents.json";
 import activity from "@/mock/activity.json";
 import eventApplication from "@/mock/eventApplication.json";
 import versions from "@/mock/versions.json";
-import officers from "@/mock/officers.json";
-import advisors from "@/mock/advisors.json";
 import auditLogs from "@/mock/auditLogs.json";
 import users from "@/mock/users.json";
 import settings from "@/mock/settings.json";
@@ -24,18 +21,15 @@ export type Doc = (typeof documents)[number];
 export type Todo = { tone: "warning" | "info"; label: string; text: string; action: string; href: string };
 
 export const getToday = () => meta.today;
-export const getMe = () => me;
 export const getCurrentMembership = () => me.memberships.find((m) => m.circleId === me.currentCircleId)!;
 export const isCircleAdmin = () => getCurrentMembership().circleAdmin;
-export const getCircle = () => circle;
 export const getCircles = () => circles;
-export const getMyJoinRequests = () => myJoinRequests;
-export const getJoinRequests = () => joinRequests;
 export const getMembers = () => members.filter((m) => !m.withdrawnAt);
 export const getWithdrawnMembers = () => members.filter((m) => m.withdrawnAt);
 export const getDocumentKinds = () => documentKinds.filter((k) => !k.adminOnly || isCircleAdmin());
 export const getDocuments = () => documents;
-export const getDocument = (id: string) => documents.find((d) => d.id === id) ?? documents[0];
+// 知らない番号は undefined（画面は 404 を出す）。
+export const getDocument = (id: string) => documents.find((d) => d.id === id);
 export const getDrafts = () => documents.filter((d) => d.status === "draft").slice(0, 5);
 export const getActivity = () => activity.slice(0, 4);
 export const getEventApplication = () => eventApplication;
@@ -46,15 +40,12 @@ export const getMissingSections = () => [...new Set(eventApplication.missing.map
 // 「確定を取り消す」「書類を消す」を出してよい人（部長・副部長と全体の管理者）。
 export const canManageDocuments = () => isCircleAdmin() || me.superAdmin;
 export const getVersions = () => versions;
-export const getOfficers = () => officers;
-export const getAdvisors = () => advisors;
-export const getCircleAuditLogs = () => auditLogs.filter((l) => l.circle === circle.name);
 export const getAllAuditLogs = () => auditLogs;
 export const getUsers = () => users;
 export const getSettings = () => settings;
 
-// ホームの「やること」。役割ごとに中身が変わる。
-export function getTodos(): Todo[] {
+// ホームの「やること」。役割ごとに中身が変わる。base は今のサークルの URL（/circles/:circle_id）。
+export function getTodos(base: string): Todo[] {
   const todos: Todo[] = [];
   const doc = (id: string | null) => documents.find((d) => d.id === id);
   const short = (d: string) => d.slice(5);
@@ -71,11 +62,11 @@ export function getTodos(): Todo[] {
     }
   }
   if (isCircleAdmin()) {
-    if (joinRequests.length) todos.push({ tone: "info", label: "入部申請", text: `入部申請が ${joinRequests.length} 件あります`, action: "部員の管理へ", href: "/manage/members" });
+    if (joinRequests.length) todos.push({ tone: "info", label: "入部申請", text: `入部申請が ${joinRequests.length} 件あります`, action: "部員の管理へ", href: `${base}/manage/members` });
     const noEntry = getMembers().filter((m) => m.entryForm === "none").length;
-    if (noEntry) todos.push({ tone: "info", label: "入部届", text: `入部届がまだの人が ${noEntry} 人います`, action: "新入部員登録届を作る", href: "/documents/new" });
+    if (noEntry) todos.push({ tone: "info", label: "入部届", text: `入部届がまだの人が ${noEntry} 人います`, action: "新入部員登録届を作る", href: `${base}/documents/new` });
     const noWithdrawal = getWithdrawnMembers().filter((m) => m.withdrawalForm === "none").length;
-    if (noWithdrawal) todos.push({ tone: "info", label: "退部届", text: `退部届がまだの人が ${noWithdrawal} 人います`, action: "退部届を作る", href: "/documents/new" });
+    if (noWithdrawal) todos.push({ tone: "info", label: "退部届", text: `退部届がまだの人が ${noWithdrawal} 人います`, action: "退部届を作る", href: `${base}/documents/new` });
   }
   if (me.superAdmin) {
     const noAdmin = circles.filter((c) => c.status === "no_admin").length;

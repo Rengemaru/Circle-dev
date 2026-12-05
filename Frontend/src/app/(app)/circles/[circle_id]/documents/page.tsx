@@ -1,5 +1,6 @@
-import { Actions, Badge, Button, DataList, Field, Item, Note, PageHeader } from "@/components/ui";
-import { getCircle, getDocuments, getSettings, type Doc } from "@/lib/mock";
+import { Actions, Badge, Button, DataList, Field, Item, MockNote, Note, PageHeader } from "@/components/ui";
+import { CircleName } from "@/components/CircleLinks";
+import { getDocuments, getSettings, type Doc } from "@/lib/mock";
 
 const status = (d: Doc) => (d.status === "confirmed" ? <Badge tone="success">確定</Badge> : <Badge tone="warning">作成中</Badge>);
 const actions = (d: Doc) =>
@@ -17,12 +18,15 @@ const actions = (d: Doc) =>
     </Actions>
   );
 
-export default function DocumentsPage() {
+// 書類の一覧。まだモック（データは src/mock の JSON）。URL だけ決定どおり。
+export default async function DocumentsPage({ params }: { params: Promise<{ circle_id: string }> }) {
+  const base = `/circles/${(await params).circle_id}`;
   const docs = getDocuments();
   return (
     <>
-      <PageHeader title="書類" sub={`${getCircle().name}の書類。行事の申請と報告は、同じ行事名で並びます。`}>
-        <span className="hidden md:block"><Button href="/documents/new">新しく作る</Button></span>
+      <MockNote />
+      <PageHeader title="書類" sub={<><CircleName />の書類。行事の申請と報告は、同じ行事名で並びます。</>}>
+        <span className="hidden md:block"><Button href={`${base}/documents/new`}>新しく作る</Button></span>
       </PageHeader>
       <div className="grid grid-cols-2 gap-2 md:flex md:gap-3">
         <Field label="行事名・書類名で探す" className="col-span-2 md:w-[280px]" />

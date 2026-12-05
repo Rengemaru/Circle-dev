@@ -1,10 +1,11 @@
-import { Button, Card, Field, Note, PageHeader } from "@/components/ui";
+import { Button, Card, Field, MockNote, Note, PageHeader } from "@/components/ui";
 import { getSettings } from "@/lib/mock";
 
 export default function AdminSettingsPage() {
   const s = getSettings();
   return (
     <>
+      <MockNote />
       <PageHeader title="全体の設定" sub="全体の管理" />
       <div className="max-w-[720px] space-y-4">
         <Card title="過去の記録の保存期限">

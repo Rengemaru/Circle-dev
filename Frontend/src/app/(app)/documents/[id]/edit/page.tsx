@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { Badge, Button, Callout, Card, Field, Note, PageHeader, RadioGroup } from "@/components/ui";
+import { notFound } from "next/navigation";
+import { Badge, Button, Callout, Card, Field, MockNote, Note, PageHeader, RadioGroup } from "@/components/ui";
 import { getDocument, getDocuments, getEventApplication, getMembers, getMissingSections, sectionAnchor } from "@/lib/mock";
 
 // モックでは、書類の ID は JSON にあるものだけ。
@@ -10,12 +11,14 @@ export function generateStaticParams() {
 async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const doc = getDocument(id);
+  if (!doc) notFound();
   const form = getEventApplication();
   const members = getMembers();
   const p = form.participants;
   const missing = getMissingSections();
   return (
     <>
+      <MockNote />
       <PageHeader title={doc.title} sub={`${doc.kind} ・ 自動保存ずみ ${form.autosavedAt}（控え。履歴には残りません）`}>
         <span className="hidden items-center gap-2 md:flex">
           <Button variant="link" href={`/documents/${id}/history`}>履歴</Button>

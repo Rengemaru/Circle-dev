@@ -26,6 +26,10 @@ services:
       DATABASE_HOST: db
       DATABASE_USER: ${POSTGRES_USER:-circle}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-circle_dev}
+      # 書き込みを受け付ける送り元（画面の住所）。画面の番号を変えたら、ここも同じ番号になる
+      APP_ORIGINS: http://localhost:${FRONTEND_PORT:-3000}
+      # 画面（frontend）からの中継は backend という名前で届くので、その名前を許す
+      RAILS_DEVELOPMENT_HOSTS: backend
     ports:
       - "${BACKEND_PORT:-3001}:3000"
     volumes:
@@ -41,6 +45,9 @@ services:
       dockerfile: Dockerfile.dev
     # パッケージが足りなければ入れてから、Next.js を立ち上げる
     command: sh -c "npm install --no-audit --no-fund && npm run dev -- -H 0.0.0.0 -p 3000"
+    environment:
+      # 画面と API を同じ住所にする。/api への呼び出しを Next.js が Rails へ中継する（next.config.ts）
+      API_PROXY_TARGET: http://backend:3000
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     volumes:
