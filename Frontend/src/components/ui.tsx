@@ -129,11 +129,6 @@ export function Note({ children }: { children: ReactNode }) {
   return <p className="text-xs text-sub">{children}</p>;
 }
 
-// まだ API につないでいない画面に出す一言（中身が見本だと分かるように）。つないだら消す。
-export function MockNote() {
-  return <p className="rounded-md border border-dashed border-line px-3 py-1.5 text-xs text-sub">この画面の中身は、まだ見本のデータです（API につなぐ前）。ボタンを押しても保存されません。</p>;
-}
-
 // 電話番号を誰がいつ見られるか。初回登録とプロフィールで同じ文を出す。
 export function PhoneNote() {
   return (

@@ -8,7 +8,7 @@
 
 | フォルダ | 中身 |
 | --- | --- |
-| `Frontend/` | 画面（Next.js）。ログイン・プロフィール・入部申請・サークルの管理は API につないである。ホームの中身・書類・全体の管理はまだモックで、データは `Frontend/src/mock` の JSON から読む |
+| `Frontend/` | 画面（Next.js）。すべての画面を API（`/api/v1`）につないである。モックのデータはない |
 | `Backend/` | API（Rails）。書類の PDF は `Backend/app/services/form_pdf/` が、`Backend/form_packages/` の様式から作る |
 | `Docs/` | 大学の様式（原本と背景 PDF） |
 

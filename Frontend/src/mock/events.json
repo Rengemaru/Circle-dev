@@ -1,5 +1,0 @@
-[
-  { "id": "e1", "name": "冬の作品講評会", "start": "2026-12-14", "end": "2026-12-14", "applicationId": "d7", "reportId": null },
-  { "id": "e2", "name": "秋の撮影合宿", "start": "2026-11-22", "end": "2026-11-23", "applicationId": "d1", "reportId": "d2" },
-  { "id": "e3", "name": "学園祭 写真展", "start": "2026-11-01", "end": "2026-11-03", "applicationId": "d3", "reportId": "d4" }
-]
