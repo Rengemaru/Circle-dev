@@ -6,9 +6,9 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim
 
 WORKDIR /rails
 
-# gem のビルドと、PostgreSQL への接続に要るもの
+# gem のビルドと、PostgreSQL への接続に要るもの。fonts-ipaexfont-mincho は書類の PDF に埋め込む日本語フォント（仮。config/application.rb の form_pdf）
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential curl git libpq-dev libvips libyaml-dev pkg-config postgresql-client && \
+    apt-get install --no-install-recommends -y build-essential curl fonts-ipaexfont-mincho git libpq-dev libvips libyaml-dev pkg-config postgresql-client && \
     apt-get clean
 
 ENV BUNDLE_PATH="/usr/local/bundle"

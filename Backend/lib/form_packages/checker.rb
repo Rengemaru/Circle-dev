@@ -10,7 +10,7 @@ require "yaml"
 #   書き方       … 必要な項目がある。知らない言葉（部品・出どころ・動き・計算）がない。項目名が重ならない。id と version がフォルダと合う
 #   食い違い     … 配置データが使う項目が、全部定義ファイルにある（入力欄がどの様式にも使われていなければ注意）
 #   版           … 控えた指紋と同じ（すでにある版が書き換えられていない）
-# 用紙（A4・1ページ）、文字数、試し刷りの検査は、PDF の生成を Rails に移すタスクで足す。
+#   用紙・文字数・試し刷り … PDF を作って確かめる（PdfCheck。ほかの検査に通った版だけ）
 module FormPackages
   class Checker
     Problem = Data.define(:level, :where, :message) do
@@ -31,8 +31,9 @@ module FormPackages
       Rails.root.join("form_packages")
     end
 
-    def initialize(root = self.class.default_root)
+    def initialize(root = self.class.default_root, font_path: Rails.application.config.x.form_pdf_font)
       @root = root.to_s
+      @font_path = font_path
     end
 
     def run
@@ -40,7 +41,11 @@ module FormPackages
       check_root
       versions = load_versions
       @event_names = event_application_names(versions)
-      versions.each { |version| check_version(version) }
+      versions.each do |version|
+        before = @problems.count { |p| p.level == :error }
+        check_version(version)
+        check_pdf(version) if version[:data] && @problems.count { |p| p.level == :error } == before
+      end
       check_fingerprints(versions)
       Result.new(problems: @problems)
     end
@@ -523,6 +528,12 @@ module FormPackages
         outputs = @definition.field_outputs(field).keys
         warning(file, "入力欄「#{field['key']}」が、どの様式にも条件にも使われていない") if (outputs & @used.to_a).empty?
       end
+    end
+
+    # ---- 用紙・文字数・試し刷り ---------------------------------------------------
+
+    def check_pdf(version)
+      PdfCheck.new(version, root:, font_path: @font_path).run.errors.each { |where, message| error(where, message) }
     end
 
     # ---- 版の指紋 -----------------------------------------------------------

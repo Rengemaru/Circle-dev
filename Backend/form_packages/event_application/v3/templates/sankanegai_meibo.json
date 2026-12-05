@@ -1,0 +1,22 @@
+{
+  "_background": "Docs/forms/pdf/③-03_行事・集会等参加願（名簿）.pdf",
+  "_note": "参加者は participants = [{ student_id, name }, ...]（1枚60人）。左列が1〜30人目、右列が31〜60人目。番号（№）は背景に印字済み。61人以上で2枚目以降を出すときは、row_number の枠（罫線の内側）で印字の番号を白で隠し、61〜120 のように通しの番号を書く（v3 で追加）。",
+
+  "leader_name": [
+    { "x": 208, "y": 788, "width": 342, "height": 18, "overflow": "shrink", "valign": "center", "size": 10.01, "min_size": 8, "align": "center" }
+  ],
+  "participants": [
+    { "type": "row_number", "x": 96.2, "y": 745.6, "width": 22.0, "height": 19, "size": 10.01, "overflow": "shrink", "min_size": 8, "align": "center", "valign": "center", "repeat": { "count": 30, "dy": -21.159, "start_index": 0 } },
+    { "type": "row_number", "x": 325.3, "y": 745.6, "width": 22.0, "height": 19, "size": 10.01, "overflow": "shrink", "min_size": 8, "align": "center", "valign": "center", "repeat": { "count": 30, "dy": -21.159, "start_index": 30 } },
+    { "key": "student_id", "x": 121, "y": 745.6, "width": 81, "height": 19, "size": 10.01, "overflow": "shrink", "align": "center", "valign": "center", "repeat": { "count": 30, "dy": -21.159, "start_index": 0 }, "min_size": 8 },
+    { "key": "name", "x": 207, "y": 745.6, "width": 115, "height": 19, "size": 10.01, "overflow": "shrink", "valign": "center", "repeat": { "count": 30, "dy": -21.159, "start_index": 0 }, "min_size": 8, "align": "center" },
+    { "key": "student_id", "x": 350, "y": 745.6, "width": 81, "height": 19, "size": 10.01, "overflow": "shrink", "align": "center", "valign": "center", "repeat": { "count": 30, "dy": -21.159, "start_index": 30 }, "min_size": 8 },
+    { "key": "name", "x": 436, "y": 745.6, "width": 115, "height": 19, "size": 10.01, "overflow": "shrink", "valign": "center", "repeat": { "count": 30, "dy": -21.159, "start_index": 30 }, "min_size": 8, "align": "center" }
+  ],
+  "external_groups": [
+    { "x": 208, "y": 107, "width": 342, "height": 14, "overflow": "shrink", "valign": "center", "size": 10.01, "min_size": 8, "align": "center" }
+  ],
+  "contact_notes": [
+    { "x": 208, "y": 84, "width": 342, "height": 22, "overflow": "shrink", "min_size": 8, "valign": "center", "size": 10.01, "align": "center" }
+  ]
+}

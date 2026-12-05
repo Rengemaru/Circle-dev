@@ -9,7 +9,7 @@
 | フォルダ | 中身 |
 | --- | --- |
 | `Frontend/` | 画面（Next.js）。今はモックで、データは `Frontend/src/mock` の JSON から読む |
-| `Backend/` | API（Rails）。`Backend/spike/` は PDF 出力の検証用 |
+| `Backend/` | API（Rails）。書類の PDF は `Backend/app/services/form_pdf/` が、`Backend/form_packages/` の様式から作る |
 | `Docs/` | 大学の様式（原本と背景 PDF） |
 
 ## 手元で動かす
@@ -110,4 +110,4 @@ docker compose down --volumes
 - `compose.yaml` は開発用です。本番用の構成ではありません。
 - 開発用の DB のパスワードは `.env.example` に書いてあります。手元でしか動かない DB なので、秘密ではありません。本番のパスワードは別に扱います。
 - Docker を使わずに PC で直接動かすこともできます。その場合は、手元の PostgreSQL に今までどおりつながります。
-- PDF 出力の検証用のスクリプトは、別の compose で動かします。使い方は `Backend/spike/compose.yaml` の先頭に書いてあります。
+- 書類の PDF の試し刷りは `docker compose exec backend bin/rails "form_packages:sample[event_application]"` で作れます（`Backend/tmp/form_pdf/` に出ます）。新しい版の配置データを作るときに座標を調べる方眼は `form_packages:grid` です。使い方は `Backend/lib/tasks/form_packages.rake` の先頭に書いてあります。

@@ -1,0 +1,350 @@
+{
+  "_background": "Docs/forms/pdf/③-07_施設・設備使用願.pdf",
+  "_note": "日付・団体名・顧問・使用責任者・使用日時・使用人数は参加願と同じ値（様式では数式で参照）。facility_* はこの書類だけの項目。下端の「使用許可 第◯号」は大学が書く。",
+  "submitted_on": [
+    {
+      "x": 350,
+      "y": 770,
+      "width": 46,
+      "height": 12,
+      "format": "wareki_year",
+      "align": "center",
+      "valign": "center",
+      "size": 10.02
+    },
+    {
+      "x": 409,
+      "y": 770,
+      "width": 49,
+      "height": 12,
+      "format": "month",
+      "align": "center",
+      "valign": "center",
+      "size": 10.02
+    },
+    {
+      "x": 471,
+      "y": 770,
+      "width": 56,
+      "height": 12,
+      "format": "day",
+      "align": "center",
+      "valign": "center",
+      "size": 10.02
+    }
+  ],
+  "circle_name": [
+    {
+      "x": 325.4,
+      "y": 655,
+      "width": 218.3,
+      "height": 13,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 10.02,
+      "min_size": 8,
+      "align": "center"
+    }
+  ],
+  "advisor_name": [
+    {
+      "x": 325.4,
+      "y": 638,
+      "width": 218.3,
+      "height": 13,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 10.02,
+      "min_size": 8,
+      "align": "center"
+    }
+  ],
+  "responsible_faculty": [
+    {
+      "x": 325.4,
+      "y": 621,
+      "width": 65.4,
+      "height": 13,
+      "overflow": "shrink",
+      "align": "center",
+      "valign": "center",
+      "size": 10.02,
+      "min_size": 8
+    }
+  ],
+  "responsible_department": [
+    {
+      "x": 434.6,
+      "y": 621,
+      "width": 87.2,
+      "height": 13,
+      "overflow": "shrink",
+      "align": "center",
+      "valign": "center",
+      "size": 10.02,
+      "min_size": 8
+    }
+  ],
+  "responsible_student_id": [
+    {
+      "x": 325.4,
+      "y": 603.5,
+      "width": 218.3,
+      "height": 13,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 10.02,
+      "min_size": 8,
+      "align": "center"
+    }
+  ],
+  "responsible_name": [
+    {
+      "x": 325.4,
+      "y": 586.5,
+      "width": 218.3,
+      "height": 13,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 10.02,
+      "min_size": 8,
+      "align": "center"
+    }
+  ],
+  "facility_purpose": [
+    {
+      "x": 111,
+      "y": 498,
+      "width": 450.6,
+      "height": 61,
+      "overflow": "shrink",
+      "min_size": 8,
+      "valign": "center",
+      "size": 10.02,
+      "align": "center"
+    }
+  ],
+  "start_at": [
+    {
+      "x": 185,
+      "y": 417,
+      "width": 32,
+      "height": 12,
+      "size": 10.02,
+      "format": "wareki_year",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 230,
+      "y": 417,
+      "width": 31,
+      "height": 12,
+      "size": 10.02,
+      "format": "month",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 274,
+      "y": 417,
+      "width": 31,
+      "height": 12,
+      "size": 10.02,
+      "format": "day",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 346,
+      "y": 417,
+      "width": 24,
+      "height": 12,
+      "size": 10.02,
+      "format": "wday",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 395,
+      "y": 417,
+      "width": 41,
+      "height": 12,
+      "size": 10.02,
+      "format": "hour",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 449,
+      "y": 417,
+      "width": 30,
+      "height": 12,
+      "size": 10.02,
+      "format": "minute",
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "end_at": [
+    {
+      "x": 185,
+      "y": 384,
+      "width": 32,
+      "height": 12,
+      "size": 10.02,
+      "format": "wareki_year",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 230,
+      "y": 384,
+      "width": 31,
+      "height": 12,
+      "size": 10.02,
+      "format": "month",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 274,
+      "y": 384,
+      "width": 31,
+      "height": 12,
+      "size": 10.02,
+      "format": "day",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 346,
+      "y": 384,
+      "width": 24,
+      "height": 12,
+      "size": 10.02,
+      "format": "wday",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 395,
+      "y": 384,
+      "width": 41,
+      "height": 12,
+      "size": 10.02,
+      "format": "hour",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 449,
+      "y": 384,
+      "width": 30,
+      "height": 12,
+      "size": 10.02,
+      "format": "minute",
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "facility_duration_hours": [
+    {
+      "x": 172,
+      "y": 350,
+      "width": 45,
+      "height": 12,
+      "size": 10.02,
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "facility_duration_minutes": [
+    {
+      "x": 281,
+      "y": 350,
+      "width": 46,
+      "height": 12,
+      "size": 10.02,
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "facility_duration_days": [
+    {
+      "x": 412,
+      "y": 350,
+      "width": 46,
+      "height": 12,
+      "size": 10.02,
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "facility_place": [
+    {
+      "x": 111,
+      "y": 318,
+      "width": 450.6,
+      "height": 61,
+      "overflow": "shrink",
+      "min_size": 8,
+      "valign": "center",
+      "size": 10.02,
+      "align": "center"
+    }
+  ],
+  "facility_equipment": [
+    {
+      "x": 131,
+      "y": 253,
+      "width": 215,
+      "height": 62,
+      "overflow": "shrink",
+      "min_size": 8,
+      "valign": "center",
+      "size": 10.02,
+      "align": "center"
+    }
+  ],
+  "facility_equipment_quantity": [
+    {
+      "x": 372,
+      "y": 253,
+      "width": 191,
+      "height": 62,
+      "overflow": "shrink",
+      "min_size": 8,
+      "valign": "center",
+      "size": 10.02,
+      "align": "center"
+    }
+  ],
+  "participant_count": [
+    {
+      "x": 111,
+      "y": 187,
+      "width": 450.6,
+      "height": 62,
+      "format": "people",
+      "mask": true,
+      "_note": "背景の 0 を隠す",
+      "align": "center",
+      "valign": "center",
+      "size": 10.02
+    }
+  ],
+  "facility_remarks": [
+    {
+      "x": 111,
+      "y": 121,
+      "width": 450.6,
+      "height": 63,
+      "overflow": "shrink",
+      "min_size": 8,
+      "size": 10.02,
+      "align": "center",
+      "valign": "center"
+    }
+  ]
+}

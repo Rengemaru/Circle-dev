@@ -20,9 +20,6 @@
 /Backend/config/master.key
 /Backend/config/credentials/*.key
 
-# TASK_00 スパイクの生成物
-/Backend/spike/output/
-
 # ---- Frontend (Next.js) は Frontend/.gitignore を参照 ----
 
 # ---- 開発用の Docker ----
