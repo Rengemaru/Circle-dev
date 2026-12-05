@@ -1,14 +1,6 @@
 # Omakase Ruby styling for Rails
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 
-# PDF の検証スクリプトが出力先に作る作業用のファイルは見ない（コミットされないもの）
-inherit_mode:
-  merge:
-    - Exclude
-AllCops:
-  Exclude:
-    - "spike/output/**/*"
-
 # Overwrite or add rules to create your own house style
 #
 # # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
