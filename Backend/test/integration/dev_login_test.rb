@@ -29,6 +29,19 @@ class DevLoginTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "return_to を送ると、本物と同じ決まりで確かめた戻り先を返す（画面はそこへ進む）" do
+    post "/api/v1/auth/dev_login", params: { email: users(:member).email, return_to: "/circles/abc/home" },
+                                   headers: { "Origin" => ORIGIN }, as: :json
+    assert_equal "/circles/abc/home", json["return_to"]
+
+    post "/api/v1/auth/dev_login", params: { email: users(:member).email, return_to: "//evil.example" },
+                                   headers: { "Origin" => ORIGIN }, as: :json
+    assert_equal "/", json["return_to"]
+
+    post "/api/v1/auth/dev_login", params: { email: users(:member).email }, headers: { "Origin" => ORIGIN }, as: :json
+    assert_equal "/", json["return_to"]
+  end
+
   test "アドレスがないと 422" do
     post "/api/v1/auth/dev_login", params: {}, headers: { "Origin" => ORIGIN }, as: :json
     assert_response :unprocessable_entity

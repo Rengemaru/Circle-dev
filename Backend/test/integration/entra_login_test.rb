@@ -58,6 +58,52 @@ class EntraLoginTest < ActionDispatch::IntegrationTest
     assert_no_match "access-token-must-not-be-saved", session.to_hash.to_s
   end
 
+  test "?return_to= に自分のサイトのパスを付けて始めると、ログイン後にその画面へ戻る" do
+    mock_microsoft(oid: "entra-return-1", email: "h9912351@example.com")
+    get "/api/v1/auth/login", params: { return_to: "/circles/abc/documents?status=draft" }
+    login_through_microsoft
+    assert_redirected_to "/circles/abc/documents?status=draft"
+  end
+
+  test "?return_to= が外の住所・// で始まる・空なら、ログイン後は / に戻る" do
+    [ "https://evil.example/", "//evil.example/x", "" ].each_with_index do |return_to, index|
+      mock_microsoft(oid: "entra-return-bad-#{index}", email: "h99124#{60 + index}@example.com")
+      get "/api/v1/auth/login", params: { return_to: return_to }
+      login_through_microsoft
+      assert_redirected_to "/", "#{return_to.inspect} のとき / に戻らない"
+      delete "/api/v1/session", headers: { "Origin" => ORIGIN }
+    end
+  end
+
+  test "戻り先は1回使ったら消える（次のログインには持ち越さない）" do
+    mock_microsoft(oid: "entra-return-2", email: "h9912352@example.com")
+    get "/api/v1/auth/login", params: { return_to: "/profile" }
+    login_through_microsoft
+    assert_redirected_to "/profile"
+    assert_nil session[:return_to]
+  end
+
+  test "ログインに失敗したら、戻り先を付けてログイン画面へ戻す（やり直しても元の画面へ行ける）" do
+    mock_microsoft(oid: "entra-return-3", email: "h9912353@gmail.example")
+    get "/api/v1/auth/login", params: { return_to: "/circles/abc/home" }
+    login_through_microsoft
+    assert_redirected_to "/login?error=domain_not_allowed&return_to=%2Fcircles%2Fabc%2Fhome"
+  end
+
+  test "Microsoft 側で失敗したときも、戻り先を付けてログイン画面へ戻す" do
+    OmniAuth.config.mock_auth[:entra_id] = :access_denied
+    get "/api/v1/auth/login", params: { return_to: "/profile" }
+    login_through_microsoft
+    assert_redirected_to "/login?error=login_failed&return_to=%2Fprofile"
+  end
+
+  test "ログインに失敗したとき、戻り先が正しくなければ付けない" do
+    mock_microsoft(oid: "entra-return-4", email: "h9912354@gmail.example")
+    get "/api/v1/auth/login", params: { return_to: "https://evil.example/" }
+    login_through_microsoft
+    assert_redirected_to "/login?error=domain_not_allowed"
+  end
+
   test "許していないドメインは入れない" do
     mock_microsoft(oid: "entra-new-3", email: "h9912347@gmail.example")
     assert_no_difference("User.count") { login_through_microsoft }
