@@ -1,8 +1,13 @@
-import { AutoValue, Badge, Button, Card, Field, KeepAfterGraduation, PageHeader, PhoneNote } from "@/components/ui";
-import { getMe } from "@/lib/mock";
+"use client";
+
+import ProfileForm from "@/components/ProfileForm";
+import { LogoutButton } from "@/components/states";
+import { Badge, Button, Card, Note, PageHeader } from "@/components/ui";
+import { rolesText } from "@/lib/format";
+import { useSession } from "@/lib/session";
 
 export default function ProfilePage() {
-  const me = getMe();
+  const { me, reload } = useSession();
   return (
     <>
       <PageHeader title="プロフィールを直す" sub="書類の責任者欄や名簿に自動で入る内容です。">
@@ -10,27 +15,21 @@ export default function ProfilePage() {
       </PageHeader>
       <div className="max-w-[720px] space-y-4">
         <Card>
-          <div className="grid gap-3 md:grid-cols-2 md:gap-4">
-            <AutoValue label="学生番号（メールアドレスから自動で入ります）">{me.studentId}</AutoValue>
-            <AutoValue label="学科（学生番号から自動で入ります）">{me.faculty} {me.department}</AutoValue>
-          </div>
-          <Field label="氏名" value={me.name} />
-          <div className="grid gap-3 md:grid-cols-2 md:gap-4">
-            <Field label="電話番号" value={me.phone} />
-            <Field label="卒業予定の年度" value={`${me.graduationYear} 年度`} />
-          </div>
-          <PhoneNote />
-          <KeepAfterGraduation value={me.keepAfterGraduation} />
-          <div className="flex justify-end"><Button>保存する</Button></div>
+          <ProfileForm me={me} mode="profile" onSaved={reload} />
         </Card>
         <Card title="入っているサークル">
-          {me.memberships.map((m) => (
-            <div key={m.circleId} className="flex items-center justify-between">
-              <span>{m.circle}</span>
-              <Badge tone={m.circleAdmin ? "info" : "neutral"}>{m.role}</Badge>
+          {me.circles.length === 0 && <p className="text-sub">まだどのサークルにも入っていません。</p>}
+          {me.circles.map((c) => (
+            <div key={c.id} className="flex items-center justify-between">
+              <span>{c.name}</span>
+              <Badge tone={c.admin ? "info" : "neutral"}>{rolesText(c.roles)}</Badge>
             </div>
           ))}
-          <Button variant="link" href="/join">ほかのサークルに入部申請する</Button>
+          {me.user.student_id && <Button variant="link" href="/join">ほかのサークルに入部申請する</Button>}
+        </Card>
+        <Card title="ログイン">
+          <Note>{me.user.email} でログインしています。</Note>
+          <LogoutButton />
         </Card>
       </div>
     </>
