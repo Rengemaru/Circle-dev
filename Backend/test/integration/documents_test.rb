@@ -58,7 +58,7 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     assert_equal Documents::Sources.today.iso8601, content["submitted_on"]
     assert_equal 0, content["participant_count"]
     assert_includes document["missing"].map { |item| item["field"] }, "event_name"
-    assert_equal({ "edit" => true, "confirm" => true, "unconfirm" => false, "delete" => false, "revert" => false,
+    assert_equal({ "edit" => true, "confirm" => true, "unconfirm" => false, "delete" => false, "revert" => false, "duplicate" => false,
                    "pdf" => false, "read_only_reason" => nil }, document["permissions"])
 
     # 自動保存：控えができるが、版は増えない

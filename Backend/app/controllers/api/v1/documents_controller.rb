@@ -5,6 +5,7 @@
 #   PUT    /api/v1/documents/:id/autosave       … 自動保存の控えを置く（履歴には載らない）。部員
 #   POST   /api/v1/documents/:id/unconfirm      … 確定を取り消す。管理者
 #   DELETE /api/v1/documents/:id                … 書類を消す。管理者
+#   POST   /api/v1/documents/:id/duplicate      … 複製する（行事の申請だけ）。部員
 #   GET    /api/v1/documents/:id/pdf?version=n  … PDF を出す（確定した版だけ。保存せず、その場で作る）。部員
 #
 # 保存と確定（版を足す）は DocumentVersionsController。
@@ -17,7 +18,7 @@ module Api
 
       STATUSES = %w[draft confirmed].freeze
 
-      before_action :load_document!, only: %i[show destroy autosave unconfirm pdf]
+      before_action :load_document!, only: %i[show destroy autosave unconfirm pdf duplicate]
 
       # 更新が新しい順。status は draft（確定していない）か confirmed（確定ずみ）。
       # q は、書類の題（行事名）と種類の名前の一部。
@@ -126,6 +127,35 @@ module Api
         @document.versions.reset
         resolve_kind!
         render json: { document: document_detail }
+      end
+
+      # 元の書類の最後の版の内容を写した、新しい下書きを作る（版1が「保存」でできる）。行事も新しく1つできる。
+      # 複製できるのは行事の申請だけ（開発者の決定・2026-12-06）。ほかの種類は 422（not_duplicable）。
+      # 定義ファイルは一番新しい版を使う（同じ名前の項目だけ引き継ぐ）。自動で入る項目は、複製した時点の値を取り直す。
+      # 参加者は、いま候補にいる人だけ残す。責任者が在籍中でなければ空にする。
+      # 元の書類が確定ずみでも複製できる。自動保存の控えは写さない。まだ版のない書類は複製できない（409）。
+      def duplicate
+        circle = require_active!(@document.circle)
+        kind = DocumentKind.find(@document.kind)
+        return render_error(:unprocessable_entity, "not_duplicable", "この種類の書類は複製できません") unless kind&.duplicable?
+
+        source = @document
+        latest = source.latest_version
+        return render_error(:conflict, "not_saved", "まだ保存していない書類は複製できません") if latest.nil?
+
+        source_data = Documents::Snapshot.read(@stored_kind, latest)
+        @document = Document.transaction do
+          event = circle.events.create!(created_by: current_user)
+          copy = circle.documents.create!(kind: kind.id, created_by: current_user, event: event)
+          data = Documents::Content.new(kind: kind, circle: circle, user: current_user, document: copy).carry_over(source_data)
+          title = source_data["event_name"].presence || kind.name
+          Documents::Snapshot.write!(copy, kind, data, { number: 1, kind: :save, message: "「#{title}」を複製しました",
+                                                         author: current_user, author_name: current_user.name })
+          record_audit("duplicate_document", circle: circle, target: copy, detail: { kind: kind.id, source_document_id: source.id, title: title })
+          copy
+        end
+        resolve_kind!
+        render json: { document: document_detail }, status: :created
       end
 
       # 確定ずみの書類は、先に確定を取り消してから消す（開発者の決定・2026-12-05）。版と、版の中の人も一緒に消える。

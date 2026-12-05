@@ -68,6 +68,7 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     [ :get, "/api/v1/documents/:confirmed/pdf", nil, :member, 200, {} ],
     [ :get, "/api/v1/documents/:draft/versions/1/diff", nil, :member, 200, {} ],
     [ :post, "/api/v1/documents/:draft/versions/1/revert", nil, :admin, 200, {} ],
+    [ :post, "/api/v1/documents/:draft/duplicate", nil, :member, 201, {} ],
     [ :get, "/api/v1/circles/:alpha/events?reportable=true", nil, :member, 200, {} ]
   ].freeze
 

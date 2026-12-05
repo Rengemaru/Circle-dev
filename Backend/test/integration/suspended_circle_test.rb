@@ -32,6 +32,7 @@ class SuspendedCircleTest < ActionDispatch::IntegrationTest
       [ :post, "/api/v1/documents/#{@confirmed.id}/unconfirm", nil ],
       [ :delete, "/api/v1/documents/#{@draft.id}", nil ],
       [ :post, "/api/v1/documents/#{@draft.id}/versions/1/revert", nil ],
+      [ :post, "/api/v1/documents/#{@draft.id}/duplicate", nil ],
       [ :post, "/api/v1/circles/#{@alpha.id}/documents", { kind: "event_report", event_id: events(:alpha_autumn).id } ],
       [ :post, "/api/v1/join_requests/#{join_requests(:other_to_alpha).id}/accept", nil ],
       [ :post, "/api/v1/join_requests/#{join_requests(:other_to_alpha).id}/reject", nil ],
@@ -60,7 +61,7 @@ class SuspendedCircleTest < ActionDispatch::IntegrationTest
       assert_response :ok, path
     end
     api :get, "/api/v1/documents/#{@draft.id}"
-    assert_equal({ "edit" => false, "confirm" => false, "unconfirm" => false, "delete" => false, "revert" => false,
+    assert_equal({ "edit" => false, "confirm" => false, "unconfirm" => false, "delete" => false, "revert" => false, "duplicate" => false,
                    "pdf" => false, "read_only_reason" => "circle_suspended" },
                  json["document"]["permissions"])
   end

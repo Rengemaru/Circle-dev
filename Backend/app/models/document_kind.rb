@@ -70,6 +70,9 @@ class DocumentKind
   def event_link = data["event"]
   def actions = Array(data["on_confirm"])
 
+  # 複製できるのは行事の申請（作ると行事が1つできる種類）だけ（開発者の決定・2026-12-06）
+  def duplicable? = event_link == "new"
+
   # 古い版（older）の定義ファイルから見て、増えた欄となくなった欄。同じ名前の欄は引き継ぐので出さない
   def field_changes_from(older)
     mine = field_index

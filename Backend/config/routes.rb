@@ -64,6 +64,7 @@ Rails.application.routes.draw do
       get "documents/:id/versions/:number" => "document_versions#show"
       get "documents/:id/versions/:number/diff" => "document_versions#diff"
       post "documents/:id/versions/:number/revert" => "document_versions#revert"
+      post "documents/:id/duplicate" => "documents#duplicate"
     end
   end
 end

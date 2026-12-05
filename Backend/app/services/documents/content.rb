@@ -3,6 +3,7 @@ module Documents
   #
   #   content = Documents::Content.new(kind: DocumentKind.find("event_application"), circle:, user:)
   #   content.initial        … 作るとき。default と auto を埋める
+  #   content.carry_over(元) … 複製のとき。元の内容を写し、いまは選べない人を外す
   #   content.build(入力)    … 自動保存・保存・確定のとき。画面から来た値に、サーバーが決める値を重ねる
   #
   # 画面から受け取るのは入力欄の項目だけ。次の項目は送られてきても捨てて、サーバーが入れ直す：
@@ -21,6 +22,23 @@ module Documents
     end
 
     def initial = build({}, defaults: true)
+
+    # 元の書類の内容を、この種類のこの版の形に写す（同じ名前の項目だけ引き継ぐ）。
+    # 部員を選ぶ欄は、いま候補にいる人だけ残す。部員から1人選ぶ欄は、在籍中でなければ空にする。
+    def carry_over(source)
+      data = build(source)
+      @definition.fields.each do |field|
+        key = field["key"].to_s
+        case field["type"]
+        when "member_list"
+          data[key] = data[key].select { |row| row.is_a?(Hash) && row["user_id"].present? } if data[key].is_a?(Array)
+        when "person"
+          student_id = data["#{key}_student_id"]
+          Array(field["parts"]).each { |part| data["#{key}_#{part}"] = nil } if student_id.present? && member_student_ids.exclude?(student_id)
+        end
+      end
+      build(data)
+    end
 
     # 在籍中の部員の学生番号（部員から1人選ぶ欄の確かめに使う）
     def member_student_ids = members_by_student_id.keys

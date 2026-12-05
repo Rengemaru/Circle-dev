@@ -118,6 +118,7 @@ module DocumentAccess
       unconfirm: active && confirmed && document_admin?,
       delete: active && !confirmed && document_admin?,
       revert: active && !confirmed && document_admin? && @document.versions.any?,
+      duplicate: active && @kind.duplicable? && @document.versions.any?,
       pdf: @document.versions.any?(&:kind_confirm?),
       read_only_reason: reason
     }
