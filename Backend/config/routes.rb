@@ -28,6 +28,7 @@ Rails.application.routes.draw do
       scope "circles/:circle_id" do
         get "" => "circles#show"
         patch "" => "circles#update"
+        get "home" => "homes#show"
         get "join_requests" => "join_requests#index"
         post "join_requests" => "join_requests#create"
         get "blocks" => "blocks#index"

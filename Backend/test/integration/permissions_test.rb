@@ -31,6 +31,9 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     # 入部申請は誰でもできるが、学生番号のない人（全体の管理者の共用アドレスも）は 403
     [ :post, "/api/v1/circles/:gamma/join_requests", nil, :anyone, 201, { super_admin: 403 } ],
 
+    # ホーム
+    [ :get, "/api/v1/circles/:alpha/home", nil, :member, 200, {} ],
+
     # サークルの管理
     [ :get, "/api/v1/circles/:alpha", nil, :member, 200, {} ],
     [ :patch, "/api/v1/circles/:alpha", { room_number: "A-202" }, :admin, 200, {} ],

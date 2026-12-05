@@ -19,7 +19,8 @@ class SuspendedCircleTest < ActionDispatch::IntegrationTest
       "/api/v1/circles/#{@alpha.id}/document_kinds/event_application", "/api/v1/circles/#{@alpha.id}/members/selectable",
       "/api/v1/circles/#{@alpha.id}/documents", "/api/v1/documents/#{@draft.id}", "/api/v1/documents/#{@draft.id}/versions",
       "/api/v1/documents/#{@draft.id}/versions/1", "/api/v1/documents/#{@confirmed.id}/pdf",
-      "/api/v1/documents/#{@draft.id}/versions/1/diff", "/api/v1/circles/#{@alpha.id}/events?reportable=true"
+      "/api/v1/documents/#{@draft.id}/versions/1/diff", "/api/v1/circles/#{@alpha.id}/events?reportable=true",
+      "/api/v1/circles/#{@alpha.id}/home"
     ]
   end
 
