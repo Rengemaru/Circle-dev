@@ -13,6 +13,9 @@ Rails.application.routes.draw do
 
       delete "session" => "sessions#destroy"
 
+      # 保存期限の年数など、ログインした人なら誰でも読める設定（変えるのは /admin/settings）
+      get "settings" => "settings#show"
+
       get "me" => "me#show"
       post "me" => "me#create"
       patch "me" => "me#update"
@@ -77,6 +80,8 @@ Rails.application.routes.draw do
         post "users/:id/resume" => "users#resume"
         post "users/:id/phone_views" => "users#phone_view"
         get "audit_logs" => "audit_logs#index"
+        get "settings" => "settings#show"
+        patch "settings" => "settings#update"
       end
     end
   end

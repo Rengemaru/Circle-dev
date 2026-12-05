@@ -27,6 +27,7 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     [ :patch, "/api/v1/me", { name: "架空 直した" }, :anyone, 200, {} ],
     [ :get, "/api/v1/departments/00", nil, :anyone, 200, {} ],
     [ :get, "/api/v1/circles", nil, :anyone, 200, {} ],
+    [ :get, "/api/v1/settings", nil, :anyone, 200, {} ],
     # 入部申請は誰でもできるが、学生番号のない人（全体の管理者の共用アドレスも）は 403
     [ :post, "/api/v1/circles/:gamma/join_requests", nil, :anyone, 201, { super_admin: 403 } ],
 
@@ -81,7 +82,9 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     [ :post, "/api/v1/admin/users/:unaffiliated_user/suspend", { reason: "架空の理由", operator_name: "架空 操作者" }, :super_admin, 200, {} ],
     [ :post, "/api/v1/admin/users/:suspended_user/resume", { operator_name: "架空 操作者" }, :super_admin, 200, {} ],
     [ :post, "/api/v1/admin/users/:member_user/phone_views", { reason: "架空の理由", operator_name: "架空 操作者" }, :super_admin, 200, {} ],
-    [ :get, "/api/v1/admin/audit_logs", nil, :super_admin, 200, {} ]
+    [ :get, "/api/v1/admin/audit_logs", nil, :super_admin, 200, {} ],
+    [ :get, "/api/v1/admin/settings", nil, :super_admin, 200, {} ],
+    [ :patch, "/api/v1/admin/settings", { retention_years: 6 }, :super_admin, 200, {} ]
   ].freeze
 
   # 表の決まり。role は経路に要る役割、person は呼ぶ人。

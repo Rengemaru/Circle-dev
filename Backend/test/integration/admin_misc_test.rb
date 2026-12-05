@@ -28,4 +28,47 @@ class AdminMiscTest < ActionDispatch::IntegrationTest
     api :get, "/api/v1/admin/audit_logs", from: "きのう"
     assert_response :unprocessable_entity
   end
+
+  test "設定を見る・保存期限の年数を変える。変えたら記録に残る" do
+    api :get, "/api/v1/admin/settings"
+    assert_equal({ "retention_years" => 5 }, json["settings"])
+
+    assert_difference -> { AuditLog.where(action: "update_settings").count } => 1 do
+      api :patch, "/api/v1/admin/settings", retention_years: 7
+    end
+    assert_response :ok
+    assert_equal 7, json.dig("settings", "retention_years")
+    assert_equal 7, Setting.retention_years
+    log = AuditLog.find_by!(action: "update_settings")
+    assert_equal({ "before" => 5, "after" => 7 }, log.detail["retention_years"])
+
+    assert_no_difference -> { AuditLog.count } do
+      api :patch, "/api/v1/admin/settings", retention_years: "7" # 同じ値なら記録を増やさない
+    end
+    assert_response :ok
+  end
+
+  test "保存期限の年数は 1〜100 の整数だけ" do
+    [ 0, 101, "5.5", "abc", nil, true ].each do |value|
+      api :patch, "/api/v1/admin/settings", retention_years: value
+      assert_equal [ 422, [ "invalid" ] ], [ response.status, error_detail_codes ], value.inspect
+    end
+    assert_equal 5, Setting.retention_years
+  end
+
+  test "設定の行がない DB でも、初期値の5年が読める（変えると行ができる）" do
+    Setting.delete_all
+    api :get, "/api/v1/admin/settings"
+    assert_equal 5, json.dig("settings", "retention_years")
+    api :patch, "/api/v1/admin/settings", retention_years: 3
+    assert_equal 3, Setting.retention_years
+  end
+
+  test "誰でも読める設定：部員でも保存期限の年数が読める" do
+    Setting.find_by!(key: "retention_years").update!(value: "6")
+    sign_in_as users(:member)
+    api :get, "/api/v1/settings"
+    assert_response :ok
+    assert_equal({ "retention_years" => 6 }, json["settings"])
+  end
 end
