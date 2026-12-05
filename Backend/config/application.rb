@@ -16,6 +16,10 @@ module CircleApi
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # 書類の PDF に埋め込むフォント（TrueType）。今は仮の IPAex明朝（Debian の fonts-ipaexfont-mincho）。
+    # 本番のフォントに替えるときは、ここ（と Dockerfile・Dockerfile.dev・CI で入れるパッケージ）だけを直す。
+    config.x.form_pdf_font = ENV.fetch("FORM_PDF_FONT", "/usr/share/fonts/opentype/ipaexfont-mincho/ipaexm.ttf")
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files
