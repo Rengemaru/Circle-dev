@@ -55,6 +55,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
 
   create_table "circles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
+    t.string "short_name", limit: 10
     t.string "room_number"
     t.string "status", default: "active", null: false
     t.datetime "created_at", null: false
