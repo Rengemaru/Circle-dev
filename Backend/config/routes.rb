@@ -15,6 +15,37 @@ Rails.application.routes.draw do
 
       get "me" => "me#show"
       post "me" => "me#create"
+      patch "me" => "me#update"
+      get "departments/:code" => "departments#show"
+
+      # 入部申請のためのサークル一覧（誰でも）
+      get "circles" => "circles#index"
+
+      # サークルの中のもの。「どのサークルの話か」を URL で決め、権限を1か所（CircleAuthorization）で確かめる
+      scope "circles/:circle_id" do
+        get "" => "circles#show"
+        patch "" => "circles#update"
+        get "join_requests" => "join_requests#index"
+        post "join_requests" => "join_requests#create"
+        get "blocks" => "blocks#index"
+        post "blocks" => "blocks#create"
+        get "members" => "members#index"
+        post "memberships/mark_submitted" => "memberships#mark_submitted"
+        get "officers" => "officers#index"
+        put "officers" => "officers#update"
+        get "advisors" => "advisors#index"
+        post "advisors" => "advisors#create"
+        get "audit_logs" => "audit_logs#index"
+      end
+
+      # 1つのものへの操作。サークルはそのものから引く（ほかのサークルのものは 404）
+      post "join_requests/:id/accept" => "join_requests#accept"
+      post "join_requests/:id/reject" => "join_requests#reject"
+      delete "join_requests/:id" => "join_requests#destroy"
+      delete "blocks/:id" => "blocks#destroy"
+      post "memberships/:id/withdraw" => "memberships#withdraw"
+      patch "advisors/:id" => "advisors#update"
+      delete "advisors/:id" => "advisors#destroy"
     end
   end
 end

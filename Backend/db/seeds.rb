@@ -30,7 +30,7 @@ if Rails.env.development?
                                                  graduation_year: 2029, keep_after_graduation: false)
   other_member = dev_user.call("x9900104@example.com", name: "架空 他部員", phone: "000-0000-0104",
                                                        graduation_year: 2027, keep_after_graduation: true)
-  dev_user.call("x9900105@example.com", name: "架空 無所属", graduation_year: 2030, keep_after_graduation: true)
+  unaffiliated = dev_user.call("x9900105@example.com", name: "架空 無所属", graduation_year: 2030, keep_after_graduation: true)
   dev_user.call("x9900106@example.com", name: "架空 停止中", graduation_year: 2028, keep_after_graduation: true,
                                         suspended_at: Time.zone.local(2026, 12, 1))
   dev_user.call("shokuin@example.com", name: "架空 職員")
@@ -51,6 +51,14 @@ if Rails.env.development?
   end
   join.call(circle_a, member)
   join.call(circle_b, other_member)
+
+  # サークルの管理の画面を試すためのデータ：顧問1人と、無所属の人からの入部申請1件（申請中）
+  Advisor.find_or_create_by!(circle: circle_a, name: "架空 顧問") do |advisor|
+    advisor.title = "教授"
+    advisor.phone = "000-0000-0100"
+    advisor.position = 1
+  end
+  JoinRequest.find_or_create_by!(circle: circle_a, user: unaffiliated)
 
   puts "開発用の架空の利用者を入れました（利用者 #{User.count} 人、サークル #{Circle.count} つ）"
 end

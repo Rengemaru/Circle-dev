@@ -8,3 +8,13 @@ alpha:
 beta:
   name: 架空サークルB
   status: active
+
+# 部員が1人もいないサークル（入部申請のテストで使う）
+gamma:
+  name: 架空サークルC
+  status: active
+
+# 止まっているサークル
+dormant:
+  name: 架空サークルD
+  status: inactive
