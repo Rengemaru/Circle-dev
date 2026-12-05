@@ -7,4 +7,7 @@
 - 表示を変えたいときは、この folder の JSON を書き換えます。
 - `me.json` の `superAdmin` を false にすると「全体の管理」が消えます。
   `memberships` の `circleAdmin` を false にすると「サークルの管理」が消えます。
+- `superAdmin` は、モックで「全体の管理者として見る」ための切り替えです。本物では、全体の管理者はサーバーの設定で決まります（画面で足す・外すことはしません）。
+- 書類の `status` が `confirmed` の書類は、「確認して確定」の画面が確定ずみの表示になります（PDF を出す、確定を取り消す）。
+- `eventApplication.json` の `missing` が、入力画面の点の印と、確認画面の「入力もれ」の両方に出ます。
 - 「今日」は `meta.json` の `today` で決まります（やることの判定に使います）。
