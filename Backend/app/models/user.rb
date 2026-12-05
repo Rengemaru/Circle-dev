@@ -22,13 +22,19 @@ class User < ApplicationRecord
   validates :student_id, format: { with: STUDENT_ID_FORMAT }, uniqueness: true, allow_nil: true
   validates :graduation_year, numericality: { only_integer: true }, allow_nil: true
 
+  # 学生番号のない人（教職員など）が書くのは氏名だけ。卒業の自動削除の対象にならないので、残すかは聞かない。
   with_options on: :registration do
     validates :name, presence: true
-    validates :keep_after_graduation, inclusion: { in: [ true, false ] }
+    validates :keep_after_graduation, inclusion: { in: [ true, false ] }, if: :student_id?
   end
 
   def registered?
-    name.present? && !keep_after_graduation.nil?
+    name.present? && (student_id.nil? || !keep_after_graduation.nil?)
+  end
+
+  # 全体の管理者かどうか。DB には持たず、設定（SUPER_ADMIN_EMAILS）と毎回比べる。
+  def super_admin?
+    AuthConfig.current.super_admin?(email)
   end
 
   def suspended?

@@ -78,6 +78,20 @@ class UserTest < ActiveSupport::TestCase
     assert user.valid?(:registration)
   end
 
+  test "学生番号のない人の初回登録は氏名だけでよい" do
+    user = build_user(student_id: nil, name: "架空 職員")
+    assert user.valid?(:registration)
+    assert user.registered?
+  end
+
+  test "全体の管理者は設定のアドレスの人だけ（DB に印は持たない）" do
+    assert users(:super_admin).super_admin?
+    assert_not users(:president).super_admin?
+    with_auth_config(super_admin_emails: []) do
+      assert_not users(:super_admin).super_admin?
+    end
+  end
+
   test "登録ずみかどうか" do
     assert users(:president).registered?
     assert_not build_user.registered?

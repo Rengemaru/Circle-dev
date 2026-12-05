@@ -28,5 +28,20 @@ module CircleApi
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # ログイン状態は Rails 標準の暗号化 Cookie で持つ（Notion「認証の設計」2-3）。
+    # API 専用の設定には Cookie とセッションの部品が入っていないので、ここで足す（gem は増えない）。
+    # - JavaScript から読めない（httponly）、ほかのサイトからの送信には付かない（same_site: :lax）
+    # - HTTPS だけ（secure）。開発とテストは http なので本番だけ
+    # - expire_after：ブラウザ側の期限。使うたびに延びる。
+    #   サーバー側でも最後に使った時刻を持って確かめる（ApplicationController）
+    config.session_store :cookie_store,
+      key: "_circle_session",
+      expire_after: 14.days,
+      httponly: true,
+      same_site: :lax,
+      secure: Rails.env.production?
+    config.middleware.use ActionDispatch::Cookies
+    config.middleware.use config.session_store, config.session_options
   end
 end
