@@ -12,7 +12,8 @@ class Circle < ApplicationRecord
   # active：活動中、inactive：止まっている
   enum :status, { active: "active", inactive: "inactive" }, validate: true
 
-  validates :name, presence: true
+  # 同じ名前のサークルは作らない（入部申請の一覧で見分けられなくなるため）
+  validates :name, presence: true, uniqueness: true
   # 略称（部室借用誓約書の本文に使う。空なら団体名）。Notion「書類のまとまりの設計」§6-3
   validates :short_name, length: { maximum: 10 }
 end
