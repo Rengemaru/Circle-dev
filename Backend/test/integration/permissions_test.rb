@@ -80,7 +80,8 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     [ :get, "/api/v1/admin/users", nil, :super_admin, 200, {} ],
     [ :post, "/api/v1/admin/users/:unaffiliated_user/suspend", { reason: "架空の理由", operator_name: "架空 操作者" }, :super_admin, 200, {} ],
     [ :post, "/api/v1/admin/users/:suspended_user/resume", { operator_name: "架空 操作者" }, :super_admin, 200, {} ],
-    [ :post, "/api/v1/admin/users/:member_user/phone_views", { reason: "架空の理由", operator_name: "架空 操作者" }, :super_admin, 200, {} ]
+    [ :post, "/api/v1/admin/users/:member_user/phone_views", { reason: "架空の理由", operator_name: "架空 操作者" }, :super_admin, 200, {} ],
+    [ :get, "/api/v1/admin/audit_logs", nil, :super_admin, 200, {} ]
   ].freeze
 
   # 表の決まり。role は経路に要る役割、person は呼ぶ人。
