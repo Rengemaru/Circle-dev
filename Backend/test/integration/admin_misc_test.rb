@@ -71,4 +71,23 @@ class AdminMiscTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_equal({ "retention_years" => 6 }, json["settings"])
   end
+
+  test "全体の管理者のホーム：管理者がいないサークルを、止まっているものも含めて出す" do
+    api :get, "/api/v1/admin/home"
+    assert_response :ok
+    todo = json["todos"].sole
+    assert_equal "circles_without_admin", todo["type"]
+    expected = [ circles(:beta), circles(:dormant), circles(:gamma) ].sort_by(&:name).map(&:id)
+    assert_equal expected, todo["circles"].map { |row| row["id"] }
+    assert_equal [ 3, "inactive" ], [ todo["count"], todo["circles"].find { |row| row["id"] == circles(:dormant).id }["status"] ]
+  end
+
+  test "全体の管理者のホーム：管理者がいないサークルがなければ、やることは空" do
+    [ circles(:beta), circles(:gamma), circles(:dormant) ].each do |circle|
+      membership = Membership.create!(circle: circle, user: users(:unaffiliated), joined_at: Time.current)
+      Officer.create!(circle: circle, membership: membership, kind: :vice_president, position: 3)
+    end
+    api :get, "/api/v1/admin/home"
+    assert_equal [], json["todos"]
+  end
 end

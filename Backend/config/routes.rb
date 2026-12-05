@@ -71,6 +71,7 @@ Rails.application.routes.draw do
 
       # 全体の管理。全体の管理者（設定 SUPER_ADMIN_EMAILS の人）だけ。Admin::BaseController で確かめる
       namespace :admin do
+        get "home" => "homes#show"
         get "circles" => "circles#index"
         post "circles" => "circles#create"
         patch "circles/:id" => "circles#update"
