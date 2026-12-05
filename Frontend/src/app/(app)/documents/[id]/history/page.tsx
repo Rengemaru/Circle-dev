@@ -14,6 +14,7 @@ import PdfButtons from "@/components/documents/PdfButtons";
 import { ErrorView, Loading } from "@/components/states";
 import { Badge, Button, Callout, Card, Note, PageHeader } from "@/components/ui";
 import { api, query } from "@/lib/api";
+import { useDocumentCircle } from "@/lib/circle";
 import { versionKindLabel, type DiffResult, type DocumentDetail, type VersionSummary } from "@/lib/documents";
 import { formatDateTime } from "@/lib/format";
 import type { Paged } from "@/lib/types";
@@ -22,6 +23,7 @@ import { useApi } from "@/lib/useApi";
 export default function HistoryPage() {
   const { id } = useParams<{ id: string }>();
   const doc = useApi<{ document: DocumentDetail }>(`/documents/${id}`);
+  useDocumentCircle(doc.data?.document.circle_id);
   const versions = useApi<{ versions: VersionSummary[] } & Paged>(`/documents/${id}/versions?per=200`);
   const [picked, setPicked] = useState<number | null>(null);
   const [from, setFrom] = useState<number | null>(null);

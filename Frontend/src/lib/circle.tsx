@@ -3,9 +3,10 @@
 // 今見ているサークル。
 // - URL に :circle_id がある画面（/circles/:circle_id/...）は、その番号のサークル。GET /circles/:circle_id で確かめる
 //   （部員でなければ API が 404 を返す。全体の管理者は、入っていないサークルも開ける）
-// - URL にない画面（プロフィール、メニュー、書類、全体の管理）は、最後に見たサークル。なければ入っているサークルの1つ目
-import { createContext, useContext, useEffect, type ReactNode } from "react";
-import { useParams } from "next/navigation";
+// - 書類の画面（/documents/:id/...）は、書類の circle_id のサークル。書類を読んだ画面が useDocumentCircle で知らせる
+// - URL にない画面（プロフィール、メニュー、全体の管理）は、最後に見たサークル。なければ入っているサークルの1つ目
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useParams, usePathname } from "next/navigation";
 import type { ApiError } from "./api";
 import { getLastCircleId, setLastCircleId } from "./lastCircle";
 import { useSession } from "./session";
@@ -24,6 +25,7 @@ type CurrentCircle = {
 };
 
 const CircleContext = createContext<CurrentCircle | null>(null);
+const DocumentCircleContext = createContext<((value: { path: string; id: string }) => void) | null>(null);
 
 export function useCircle(): CurrentCircle {
   const value = useContext(CircleContext);
@@ -31,10 +33,23 @@ export function useCircle(): CurrentCircle {
   return value;
 }
 
+// 書類の画面から、その書類のサークルを知らせる（ヘッダーのサークルとナビを書類のサークルにする）。
+// 知らせた画面の URL と組で覚えるので、別の画面へ移ると元に戻る。
+export function useDocumentCircle(circleId: string | null | undefined) {
+  const set = useContext(DocumentCircleContext);
+  const pathname = usePathname();
+  useEffect(() => {
+    if (set && circleId) set({ path: pathname, id: circleId });
+  }, [set, circleId, pathname]);
+}
+
 export function CircleProvider({ children }: { children: ReactNode }) {
   const { me } = useSession();
   const params = useParams<{ circle_id?: string }>();
-  const urlId = params.circle_id ?? null;
+  const pathname = usePathname();
+  const [fromDocument, setFromDocument] = useState<{ path: string; id: string } | null>(null);
+  // URL にサークルがあればそれ。なければ、この画面で書類が知らせたサークル。
+  const urlId = params.circle_id ?? (fromDocument?.path === pathname ? fromDocument.id : null);
   const { data, error, loading, reload } = useApi<{ circle: Circle }>(urlId ? `/circles/${urlId}` : null);
 
   const last = getLastCircleId();
@@ -57,5 +72,9 @@ export function CircleProvider({ children }: { children: ReactNode }) {
     reload,
     path: (sub = "") => (id ? `/circles/${id}${sub}` : "/"),
   };
-  return <CircleContext.Provider value={value}>{children}</CircleContext.Provider>;
+  return (
+    <DocumentCircleContext.Provider value={setFromDocument}>
+      <CircleContext.Provider value={value}>{children}</CircleContext.Provider>
+    </DocumentCircleContext.Provider>
+  );
 }
