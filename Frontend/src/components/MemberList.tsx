@@ -1,48 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { api } from "@/lib/api";
+import { formMarkLabel, formatDate, personName, roleLabel } from "@/lib/format";
+import type { FormMark, Member } from "@/lib/types";
 import ConfirmButton from "./ConfirmButton";
-import { Actions, Badge, Button, DataList, Item, Note, type Tone } from "./ui";
-import type { Member } from "@/lib/mock";
+import { Actions, Badge, DataList, Item, Note, type Column, type Tone } from "./ui";
 
-const entry: Record<string, { label: string; tone: Tone }> = {
-  submitted: { label: "提出ずみ", tone: "success" },
-  listed: { label: "届に載せた", tone: "info" },
-  none: { label: "まだ", tone: "warning" },
-};
+const markTone: Record<FormMark, Tone> = { submitted: "success", listed: "info", not_yet: "warning", not_applicable: "neutral" };
 
-// 部員の一覧。チェックで選んで、入部届をまとめて「提出ずみ」にする。
+// 部員（か退部した人）の一覧。チェックで選んで、入部届（か退部届）をまとめて「提出ずみ」にする。
 // 押す前に、対象の人数と名前を確かめる。取り消しの操作はない。
-export default function MemberList({ members: initial }: { members: Member[] }) {
-  const [submitted, setSubmitted] = useState<string[]>([]);
-  const members = initial.map((m) => (submitted.includes(m.id) ? { ...m, entryForm: "submitted" } : m));
-  const [selected, setSelected] = useState<string[]>(initial.filter((m) => m.entryForm !== "submitted").slice(0, 2).map((m) => m.id));
+//   form="entry"      … 在籍中の人の入部届（POST memberships/mark_submitted、form: entry）
+//   form="withdrawal" … 退部した人の退部届（同じ口、form: withdrawal）
+export default function MemberList({ circleId, members, form, extraAction, empty, onChanged }: { circleId: string; members: Member[]; form: "entry" | "withdrawal"; extraAction?: (m: Member) => ReactNode; empty: string; onChanged: () => void }) {
+  const [selected, setSelected] = useState<string[]>([]);
+  const formName = form === "entry" ? "入部届" : "退部届";
+  const mark = (m: Member) => (form === "entry" ? m.entry_form : m.withdrawal_form);
+  const selectable = (m: Member) => mark(m) !== "submitted";
+  const targets = members.filter((m) => selected.includes(m.membership_id) && selectable(m));
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
-  const targets = members.filter((m) => selected.includes(m.id));
-  const check = (m: Member) => (
-    <label className="-m-3 flex size-11 items-center justify-center md:m-0 md:size-auto md:justify-start">
-      <input type="checkbox" checked={selected.includes(m.id)} onChange={() => toggle(m.id)} aria-label={`${m.name}を選ぶ`} className="size-[18px] accent-primary" />
-    </label>
-  );
-  const entryBadge = (m: Member, prefix = "") => <Badge tone={entry[m.entryForm].tone}>{prefix}{entry[m.entryForm].label}</Badge>;
-  const role = (m: Member) => (m.role === "部長" || m.role === "副部長" ? <Badge tone="info">{m.role}</Badge> : m.role);
-  const withdraw = (m: Member) => (m.role === "部長" ? null : <Button variant="link">退部にする</Button>);
+
+  const submit = async () => {
+    await api("POST", `/circles/${circleId}/memberships/mark_submitted`, { form, membership_ids: targets.map((m) => m.membership_id) });
+    setSelected([]);
+    onChanged();
+  };
+
+  const check = (m: Member) =>
+    selectable(m) ? (
+      <label className="-m-3 flex size-11 items-center justify-center md:m-0 md:size-auto md:justify-start">
+        <input type="checkbox" checked={selected.includes(m.membership_id)} onChange={() => toggle(m.membership_id)} aria-label={`${personName(m.user.name)}を選ぶ`} className="size-[18px] accent-primary" />
+      </label>
+    ) : null;
+  const markBadge = (m: Member, prefix = "") => <Badge tone={markTone[mark(m)]}>{prefix}{formMarkLabel[mark(m)]}</Badge>;
+  const roles = (m: Member) => m.roles.map((r) => <Badge key={r} tone={r === "president" || r === "vice_president" ? "info" : "neutral"}>{roleLabel[r]}</Badge>);
+  const meta = (m: Member) => (form === "entry" ? `${m.user.student_id ?? "—"} ・ ${formatDate(m.joined_at)} に入部` : `${m.user.student_id ?? "—"} ・ ${formatDate(m.withdrawn_at)} に退部`);
+
+  const columns: Column<Member>[] = [
+    { header: "", cell: check, width: "w-10" },
+    { header: "氏名", cell: (m) => personName(m.user.name) },
+    { header: "学生番号", cell: (m) => m.user.student_id ?? "—", width: "w-28" },
+    ...(form === "entry"
+      ? [{ header: "役", cell: (m: Member) => <Actions>{roles(m)}</Actions>, width: "w-28" }, { header: "入部した日", cell: (m: Member) => formatDate(m.joined_at), width: "w-32" }]
+      : [{ header: "退部にした日", cell: (m: Member) => formatDate(m.withdrawn_at), width: "w-36" }]),
+    { header: formName, cell: (m) => markBadge(m), width: "w-32" },
+    ...(extraAction ? [{ header: "操作", cell: extraAction, width: "w-36" }] : []),
+  ];
+
   return (
     <>
-      {selected.length > 0 && (
+      {targets.length > 0 && (
         <div className="flex flex-col gap-2 rounded-lg bg-primary-soft px-4 py-2.5 md:flex-row md:items-center md:justify-between">
-          <span className="font-medium">{selected.length} 人を選んでいます</span>
+          <span className="font-medium">{targets.length} 人を選んでいます</span>
           <Actions>
-            <ConfirmButton
-              label="入部届を「提出ずみ」にする"
-              title="入部届を「提出ずみ」にしますか"
-              confirmLabel="提出ずみにする"
-              onConfirm={() => { setSubmitted((s) => [...s, ...selected]); setSelected([]); }}
-            >
+            <ConfirmButton label={`${formName}を「提出ずみ」にする`} title={`${formName}を「提出ずみ」にしますか`} confirmLabel="提出ずみにする" onConfirm={submit}>
               <p className="font-medium">対象 {targets.length} 人</p>
               <ul>
                 {targets.map((m) => (
-                  <li key={m.id}><span className="inline-block w-20 text-sub">{m.studentId}</span>{m.name}</li>
+                  <li key={m.membership_id}><span className="inline-block w-20 text-sub">{m.user.student_id}</span>{personName(m.user.name)}</li>
                 ))}
               </ul>
               <Note>人数と名前を確かめてください。「提出ずみ」にすると、あとから取り消せません。</Note>
@@ -53,17 +69,10 @@ export default function MemberList({ members: initial }: { members: Member[] }) 
       )}
       <DataList
         rows={members}
-        rowKey={(m) => m.id}
-        columns={[
-          { header: "", cell: check, width: "w-10" },
-          { header: "氏名", cell: (m) => m.name },
-          { header: "学生番号", cell: (m) => m.studentId, width: "w-28" },
-          { header: "学科", cell: (m) => m.department, width: "w-40" },
-          { header: "役", cell: role, width: "w-24" },
-          { header: "入部届", cell: (m) => entryBadge(m), width: "w-32" },
-          { header: "操作", cell: withdraw, width: "w-28" },
-        ]}
-        card={(m) => <Item leading={<span className="pt-0.5 pr-1">{check(m)}</span>} title={m.name} badges={<>{m.role && <Badge tone="info">{m.role}</Badge>}{entryBadge(m, "入部届：")}</>} meta={`${m.studentId} ・ ${m.department}`} actions={withdraw(m)} />}
+        rowKey={(m) => m.membership_id}
+        empty={empty}
+        columns={columns}
+        card={(m) => <Item leading={check(m) && <span className="pt-0.5 pr-1">{check(m)}</span>} title={personName(m.user.name)} badges={<>{form === "entry" && roles(m)}{markBadge(m, `${formName}：`)}</>} meta={meta(m)} actions={extraAction?.(m)} />}
       />
     </>
   );
