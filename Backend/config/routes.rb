@@ -33,6 +33,8 @@ Rails.application.routes.draw do
         post "memberships/mark_submitted" => "memberships#mark_submitted"
         get "officers" => "officers#index"
         put "officers" => "officers#update"
+        get "advisors" => "advisors#index"
+        post "advisors" => "advisors#create"
       end
 
       # 1つのものへの操作。サークルはそのものから引く（ほかのサークルのものは 404）
@@ -41,6 +43,8 @@ Rails.application.routes.draw do
       delete "join_requests/:id" => "join_requests#destroy"
       delete "blocks/:id" => "blocks#destroy"
       post "memberships/:id/withdraw" => "memberships#withdraw"
+      patch "advisors/:id" => "advisors#update"
+      delete "advisors/:id" => "advisors#destroy"
     end
   end
 end
