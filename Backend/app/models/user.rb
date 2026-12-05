@@ -32,6 +32,11 @@ class User < ApplicationRecord
     name.present? && (student_id.nil? || !keep_after_graduation.nil?)
   end
 
+  # 全体の管理者かどうか。DB には持たず、設定（SUPER_ADMIN_EMAILS）と毎回比べる。
+  def super_admin?
+    AuthConfig.current.super_admin?(email)
+  end
+
   def suspended?
     suspended_at.present?
   end
