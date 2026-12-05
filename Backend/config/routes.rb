@@ -25,7 +25,14 @@ Rails.application.routes.draw do
       scope "circles/:circle_id" do
         get "" => "circles#show"
         patch "" => "circles#update"
+        get "join_requests" => "join_requests#index"
+        post "join_requests" => "join_requests#create"
       end
+
+      # 1つのものへの操作。サークルはそのものから引く（ほかのサークルのものは 404）
+      post "join_requests/:id/accept" => "join_requests#accept"
+      post "join_requests/:id/reject" => "join_requests#reject"
+      delete "join_requests/:id" => "join_requests#destroy"
     end
   end
 end
