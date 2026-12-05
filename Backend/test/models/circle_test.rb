@@ -13,6 +13,15 @@ class CircleTest < ActiveSupport::TestCase
     assert Circle.new(name: "架空サークルC").valid?
   end
 
+  test "略称は空でもよく、10字まで" do
+    assert Circle.new(name: "架空サークルC", short_name: "").valid?
+    assert Circle.new(name: "架空サークルC", short_name: "架" * 10).valid?
+
+    circle = Circle.new(name: "架空サークルC", short_name: "架" * 11)
+    assert_not circle.valid?
+    assert circle.errors.of_kind?(:short_name, :too_long)
+  end
+
   test "最初は活動中" do
     assert Circle.new(name: "架空サークルC").active?
   end

@@ -1,6 +1,7 @@
 # 架空のサークル
 alpha:
   name: 架空サークルA
+  short_name: 架空A
   room_number: A-101
   status: active
 

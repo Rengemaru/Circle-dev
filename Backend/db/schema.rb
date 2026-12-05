@@ -14,8 +14,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
-  create_table "advisors", force: :cascade do |t|
-    t.bigint "circle_id", null: false
+  create_table "advisors", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "circle_id", null: false
     t.string "name", null: false
     t.string "title"
     t.string "phone"
@@ -25,13 +25,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
     t.index ["circle_id"], name: "index_advisors_on_circle_id"
   end
 
-  create_table "audit_logs", force: :cascade do |t|
-    t.bigint "actor_id"
+  create_table "audit_logs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "actor_id"
     t.string "actor_name"
-    t.bigint "circle_id"
+    t.uuid "circle_id"
     t.string "action", null: false
     t.string "target_type"
-    t.bigint "target_id"
+    t.uuid "target_id"
     t.jsonb "detail", default: {}, null: false
     t.string "operator_name"
     t.datetime "created_at", null: false
@@ -41,10 +41,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
     t.index ["target_type", "target_id"], name: "index_audit_logs_on_target_type_and_target_id"
   end
 
-  create_table "circle_blocks", force: :cascade do |t|
-    t.bigint "circle_id", null: false
-    t.bigint "user_id", null: false
-    t.bigint "blocked_by_id"
+  create_table "circle_blocks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "circle_id", null: false
+    t.uuid "user_id", null: false
+    t.uuid "blocked_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["blocked_by_id"], name: "index_circle_blocks_on_blocked_by_id"
@@ -53,8 +53,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
     t.index ["user_id"], name: "index_circle_blocks_on_user_id"
   end
 
-  create_table "circles", force: :cascade do |t|
+  create_table "circles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
+    t.string "short_name", limit: 10
     t.string "room_number"
     t.string "status", default: "active", null: false
     t.datetime "created_at", null: false
@@ -62,14 +63,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
     t.index ["name"], name: "index_circles_on_name"
   end
 
-  create_table "document_versions", force: :cascade do |t|
-    t.bigint "document_id", null: false
+  create_table "document_versions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "document_id", null: false
     t.integer "number", null: false
     t.string "kind", null: false
     t.jsonb "content", default: {}, null: false
     t.text "message"
     t.string "template_set", null: false
-    t.bigint "author_id"
+    t.uuid "author_id"
     t.string "author_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -78,13 +79,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
     t.index ["document_id"], name: "index_document_versions_on_document_id"
   end
 
-  create_table "documents", force: :cascade do |t|
-    t.bigint "circle_id", null: false
-    t.bigint "created_by_id"
+  create_table "documents", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "circle_id", null: false
+    t.uuid "created_by_id"
     t.string "kind", null: false
-    t.bigint "event_id"
+    t.uuid "event_id"
     t.jsonb "autosave"
-    t.bigint "autosave_author_id"
+    t.uuid "autosave_author_id"
     t.datetime "autosave_at"
     t.datetime "confirmed_at"
     t.datetime "created_at", null: false
@@ -96,9 +97,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
     t.index ["event_id"], name: "index_documents_on_event_id"
   end
 
-  create_table "events", force: :cascade do |t|
-    t.bigint "circle_id", null: false
-    t.bigint "created_by_id"
+  create_table "events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "circle_id", null: false
+    t.uuid "created_by_id"
     t.string "name"
     t.datetime "start_at"
     t.datetime "end_at"
@@ -108,11 +109,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
     t.index ["created_by_id"], name: "index_events_on_created_by_id"
   end
 
-  create_table "join_requests", force: :cascade do |t|
-    t.bigint "circle_id", null: false
-    t.bigint "user_id", null: false
+  create_table "join_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "circle_id", null: false
+    t.uuid "user_id", null: false
     t.string "status", default: "pending", null: false
-    t.bigint "decided_by_id"
+    t.uuid "decided_by_id"
     t.datetime "decided_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -122,9 +123,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
     t.index ["user_id"], name: "index_join_requests_on_user_id"
   end
 
-  create_table "memberships", force: :cascade do |t|
-    t.bigint "circle_id", null: false
-    t.bigint "user_id", null: false
+  create_table "memberships", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "circle_id", null: false
+    t.uuid "user_id", null: false
     t.datetime "joined_at", null: false
     t.datetime "withdrawn_at"
     t.string "entry_form", default: "not_yet", null: false
@@ -136,9 +137,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
     t.index ["user_id"], name: "index_memberships_on_user_id"
   end
 
-  create_table "officers", force: :cascade do |t|
-    t.bigint "circle_id", null: false
-    t.bigint "membership_id", null: false
+  create_table "officers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "circle_id", null: false
+    t.uuid "membership_id", null: false
     t.string "kind", null: false
     t.string "title"
     t.integer "position", default: 0, null: false
@@ -149,7 +150,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
     t.index ["membership_id"], name: "index_officers_on_membership_id"
   end
 
-  create_table "settings", force: :cascade do |t|
+  create_table "settings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "key", null: false
     t.string "value", null: false
     t.datetime "created_at", null: false
@@ -157,7 +158,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
     t.index ["key"], name: "index_settings_on_key", unique: true
   end
 
-  create_table "users", force: :cascade do |t|
+  create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "entra_oid", null: false
     t.string "email", null: false
     t.string "student_id"
@@ -174,11 +175,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000013) do
     t.check_constraint "student_id::text ~ '^[0-9]{7}$'::text", name: "users_student_id_format"
   end
 
-  create_table "version_people", force: :cascade do |t|
-    t.bigint "document_version_id", null: false
+  create_table "version_people", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "document_version_id", null: false
     t.string "list", null: false
     t.integer "position", null: false
-    t.bigint "user_id"
+    t.uuid "user_id"
     t.string "student_id"
     t.string "name"
     t.jsonb "extra", default: {}, null: false
