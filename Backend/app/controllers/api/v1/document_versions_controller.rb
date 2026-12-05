@@ -3,6 +3,7 @@
 #   GET  /api/v1/documents/:id/versions/:number  … その版の内容。部員
 #   POST /api/v1/documents/:id/versions          … 保存（kind: save）か確定（kind: confirm）。部員
 #   GET  /api/v1/documents/:id/versions/:number/diff?from=n … 版 n から見た、その版の違い。部員
+#   POST /api/v1/documents/:id/versions/:number/revert      … その版に戻す（新しい版が1つ増える）。管理者
 #
 # POST で送るもの：
 #   kind          save か confirm
@@ -44,6 +45,37 @@ module Api
         comparison = Documents::Diff.new(*(base ? version_content(base) : [ nil, nil ]), *version_content(version))
         render json: { diff: { from: base && version_json(base), to: version_json(version),
                                changed: comparison.changed_count, sections: comparison.sections } }
+      end
+
+      # その版の内容をそのまま写した保存の版が、1つ増える。履歴は消えない。
+      # 確定ずみの書類は、先に確定を取り消してから戻す（409。開発者の決定・2026-12-06）。
+      # ほかの人の控えがある間は戻せない（409）。自分の控えは消える。
+      # 写すのは内容だけで、定義ファイルの版はその版のまま。古い版の定義ファイルの内容なら、次に開いたときに新しい版へ切り替わる。
+      def revert
+        raise ApiResponses::Forbidden unless document_admin?
+
+        require_active!(@document.circle)
+        source = find_version!(params[:number])
+        result = Document.transaction do
+          @document.lock!
+          @document.versions.reset
+          latest = @document.latest_version
+          next :confirmed if @document.confirmed?
+          next :autosave_conflict if autosave_by_other?
+
+          version = Documents::Snapshot.copy!(@document, source, number: latest.number + 1, kind: :save,
+                                                                 message: params[:message].presence || "版#{source.number}に戻しました",
+                                                                 author: current_user, author_name: current_user.name)
+          @document.update!(autosave: nil, autosave_author: nil, autosave_at: nil, updated_at: Time.current)
+          record_audit("revert_document", circle: @document.circle, target: @document,
+                                          detail: { kind: @document.kind, from_version: latest.number, to_version: source.number, version: version.number })
+          :ok
+        end
+        return render_conflict(result) unless result == :ok
+
+        @document.versions.reset
+        resolve_kind!
+        render json: { document: document_detail }
       end
 
       def create

@@ -12,7 +12,7 @@
 #   add_advisor          顧問を足した              update_advisor       顧問を直した
 #   remove_advisor       顧問を外した
 #   confirm_document     書類を確定した            unconfirm_document   確定を取り消した
-#   delete_document      書類を消した
+#   delete_document      書類を消した              revert_document      過去の版に戻した
 module Auditing
   extend ActiveSupport::Concern
 
