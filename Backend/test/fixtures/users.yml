@@ -42,3 +42,29 @@ staff:
   email: staff.kakuu@example.com
   name: 架空 職員
   keep_after_graduation: false
+
+# どのサークルにも入っていない人
+unaffiliated:
+  entra_oid: 00000000-0000-0000-0000-000000000006
+  email: x9900006@example.com
+  student_id: "9900006"
+  name: 架空 六郎
+  graduation_year: 2029
+  keep_after_graduation: true
+
+# 停止された人
+suspended:
+  entra_oid: 00000000-0000-0000-0000-000000000007
+  email: x9900007@example.com
+  student_id: "9900007"
+  name: 架空 七子
+  graduation_year: 2028
+  keep_after_graduation: true
+  suspended_at: <%= 3.days.ago.to_fs(:db) %>
+
+# 全体の管理者（執行部の共用アドレスの想定）。印は DB に持たず、設定 SUPER_ADMIN_EMAILS で決まる。
+# テストの設定の既定値は kanri@example.com。
+super_admin:
+  entra_oid: 00000000-0000-0000-0000-000000000008
+  email: kanri@example.com
+  name: 架空 執行部
