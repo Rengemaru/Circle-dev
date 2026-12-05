@@ -10,6 +10,7 @@
 # 開発用のログイン口（開発とテストだけ。本番とデモには経路がない）：
 #   POST /api/v1/auth/dev_login … 架空の利用者のアドレスを送ると、その人で入れる。
 #                                 return_to を送ると、同じ決まりで確かめた戻り先を返事に入れる（画面がそこへ進む）
+#   GET  /api/v1/auth/dev_users … 開発用のログイン口で選べる利用者の一覧
 #
 # どちらも SignIn を通る（テナントとドメインの確認、学生番号の取り出し）。
 module Api
@@ -19,6 +20,8 @@ module Api
 
       skip_before_action :authenticate_user!
       skip_before_action :reject_suspended_user!
+
+      DEV_USERS_LIMIT = 100
 
       LOGIN_FORM = <<~HTML.freeze
         <!doctype html>
@@ -70,7 +73,31 @@ module Api
         render_error :forbidden, e.code.to_s, "このアカウントではログインできません"
       end
 
+      # 開発用のログイン口で選べる利用者の一覧（開発とテストだけ。本番とデモには経路がない）。ログインの前に使う。
+      # DB にいる利用者を返す（開発の DB には seeds の架空の利用者だけが入る前提）。電話番号は返さない。
+      # 並びは、全体の管理者、学生番号のある人（学生番号の順）、学生番号のない人（メールアドレスの順）。100人まで。
+      def dev_users
+        users = User.order(Arel.sql("student_id ASC NULLS LAST"), :email).limit(DEV_USERS_LIMIT)
+                    .includes(memberships: %i[circle officers]).to_a
+        users = users.partition(&:super_admin?).flatten
+        render json: { users: users.map { |user| dev_user_json(user) } }
+      end
+
       private
+
+      def dev_user_json(user)
+        {
+          email: user.email,
+          name: user.name,
+          student_id: user.student_id,
+          registered: user.registered?,
+          super_admin: user.super_admin?,
+          suspended: user.suspended?,
+          circles: user.memberships.select(&:active?).map do |membership|
+            { id: membership.circle_id, name: membership.circle.name, roles: membership.officers.map(&:kind) }
+          end
+        }
+      end
 
       # ログイン画面へ戻す。戻り先が正しいときだけ付けて、やり直したときも元の画面へ行けるようにする。
       def redirect_to_login_page(error)

@@ -65,4 +65,26 @@ class DevLoginTest < ActionDispatch::IntegrationTest
   ensure
     Rails.application.reload_routes!
   end
+
+  test "開発用の利用者の一覧：ログインの前に読めて、全体の管理者が先頭。電話番号は返さない" do
+    get "/api/v1/auth/dev_users"
+    assert_response :ok
+    rows = json["users"]
+    assert_equal users(:super_admin).email, rows.first["email"]
+    assert rows.first["super_admin"]
+    president = rows.find { |row| row["email"] == users(:president).email }
+    assert_equal [ { "id" => circles(:alpha).id, "name" => circles(:alpha).name, "roles" => [ "president" ] } ], president["circles"]
+    assert rows.find { |row| row["email"] == users(:suspended).email }["suspended"]
+    assert_not_includes response.body, users(:president).phone
+  end
+
+  test "本番の設定では、開発用の利用者の一覧も経路そのものがない（404）" do
+    with_auth_config(rails_env: "production", mode: "entra") do
+      Rails.application.reload_routes!
+      get "/api/v1/auth/dev_users"
+      assert_response :not_found
+    end
+  ensure
+    Rails.application.reload_routes!
+  end
 end

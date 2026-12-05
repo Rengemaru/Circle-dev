@@ -9,7 +9,10 @@ Rails.application.routes.draw do
       get "auth/login" => "auth#login"
       get "auth/callback" => "auth#callback"
       # 開発とテスト用のログイン口。本番とデモには経路そのものを置かない（config/initializers/auth.rb）
-      post "auth/dev_login" => "auth#dev_login" if Rails.application.config.x.auth.dev_login_enabled?
+      if Rails.application.config.x.auth.dev_login_enabled?
+        post "auth/dev_login" => "auth#dev_login"
+        get "auth/dev_users" => "auth#dev_users" # 開発用のログイン口で選べる利用者の一覧
+      end
 
       delete "session" => "sessions#destroy"
 
