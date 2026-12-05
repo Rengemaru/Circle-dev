@@ -6,9 +6,9 @@ export default function CircleAuditPage() {
     <>
       <PageHeader title="操作の記録" sub={`${getCircle().name}の中で、誰が・いつ・何をしたかの記録です。`} />
       <div className="grid grid-cols-2 gap-2 md:flex md:gap-3">
-        <Field label="期間" value="2026-11-01 〜 2026-12-04" className="md:w-[260px]" />
+        <Field label="期間" value="2026-10-01 〜 2026-12-04" className="col-span-2 md:w-[260px]" />
         <Field label="操作の種類" value="すべて" className="md:w-[200px]" />
-        <Field label="誰が" value="すべて" className="hidden md:block md:w-[180px]" />
+        <Field label="誰が" value="すべて" className="md:w-[180px]" />
       </div>
       <DataList
         rows={getCircleAuditLogs()}

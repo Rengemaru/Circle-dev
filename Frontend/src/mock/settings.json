@@ -1,9 +1,5 @@
 {
   "retentionYears": 5,
   "circleCount": 82,
-  "userCount": 2140,
-  "superAdmins": [
-    { "name": "執行部 管理者", "note": "最初の管理者" },
-    { "name": "執行部 副管理者", "note": "2026-10-01 に追加" }
-  ]
+  "userCount": 2140
 }

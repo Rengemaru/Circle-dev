@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Field, KeepAfterGraduation, Note, PageHeader } from "@/components/ui";
+import { AutoValue, Badge, Button, Card, Field, KeepAfterGraduation, PageHeader, PhoneNote } from "@/components/ui";
 import { getMe } from "@/lib/mock";
 
 export default function ProfilePage() {
@@ -11,18 +11,15 @@ export default function ProfilePage() {
       <div className="max-w-[720px] space-y-4">
         <Card>
           <div className="grid gap-3 md:grid-cols-2 md:gap-4">
-            <Field label="学生番号（変えられません）" value={me.studentId} readOnly />
-            <Field label="氏名" value={me.name} />
+            <AutoValue label="学生番号（メールアドレスから自動で入ります）">{me.studentId}</AutoValue>
+            <AutoValue label="学科（学生番号から自動で入ります）">{me.faculty} {me.department}</AutoValue>
           </div>
-          <div className="rounded-md bg-bg px-3 py-2.5">
-            <span className="mr-2 text-xs text-sub">学科（学生番号から自動で入ります）</span>
-            {me.faculty} {me.department}
-          </div>
+          <Field label="氏名" value={me.name} />
           <div className="grid gap-3 md:grid-cols-2 md:gap-4">
             <Field label="電話番号" value={me.phone} />
             <Field label="卒業予定の年度" value={`${me.graduationYear} 年度`} />
           </div>
-          <Note>電話番号は、書類の責任者・代表者・役員の欄にだけ使います。</Note>
+          <PhoneNote />
           <KeepAfterGraduation value={me.keepAfterGraduation} />
           <div className="flex justify-end"><Button>保存する</Button></div>
         </Card>

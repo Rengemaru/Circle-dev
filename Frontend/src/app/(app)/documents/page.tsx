@@ -6,6 +6,7 @@ const actions = (d: Doc) =>
   d.status === "confirmed" ? (
     <Actions>
       <Button variant="secondary">PDF</Button>
+      <Button variant="link" href={`/documents/${d.id}/confirm`}>内容を見る</Button>
       <Button variant="link">複製</Button>
       <Button variant="link" href={`/documents/${d.id}/history`}>履歴</Button>
     </Actions>
@@ -27,7 +28,7 @@ export default function DocumentsPage() {
         <Field label="行事名・書類名で探す" className="col-span-2 md:w-[280px]" />
         <Field label="書類の種類" value="すべて" className="md:w-[200px]" />
         <Field label="状態" value="すべて" className="md:w-[140px]" />
-        <Field label="作成者" value="すべて" className="hidden md:block md:w-[160px]" />
+        <Field label="作成者" value="すべて" className="col-span-2 md:w-[160px]" />
       </div>
       <DataList
         rows={docs}
@@ -38,7 +39,7 @@ export default function DocumentsPage() {
           { header: "状態", cell: status, width: "w-24" },
           { header: "更新日", cell: (d) => d.updatedAt, width: "w-28" },
           { header: "作成者", cell: (d) => d.author, width: "w-28" },
-          { header: "操作", cell: actions, width: "w-60" },
+          { header: "操作", cell: actions, width: "w-72" },
         ]}
         card={(d) => <Item title={d.title} badges={status(d)} meta={`${d.kind} ・ ${d.updatedAt} ・ ${d.author}`} actions={actions(d)} />}
       />

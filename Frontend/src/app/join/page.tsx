@@ -1,6 +1,9 @@
 import { Badge, Button, Card, DataList, Field, Item, Note, PageHeader } from "@/components/ui";
 import { getCircles, getMe, getMyJoinRequests } from "@/lib/mock";
 
+// 却下の理由はシステムに持たない。聞き先だけを出す。
+const askDirectly = "理由は部長・副部長に直接聞いてください";
+
 export default function JoinPage() {
   const requests = getMyJoinRequests();
   const circles = getCircles().filter((c) => c.status !== "stopped");
@@ -10,6 +13,7 @@ export default function JoinPage() {
     if (!r) return null;
     return r.status === "pending" ? <Badge tone="info">申請中</Badge> : <Badge tone="danger">却下されました</Badge>;
   };
+  const rejectedNote = (id: string) => (status(id)?.status === "rejected" ? <div className="text-xs font-normal text-sub">{askDirectly}</div> : null);
   const action = (id: string) => {
     const r = status(id);
     if (!r) return <Button href="/">申請する</Button>;
@@ -30,11 +34,11 @@ export default function JoinPage() {
               rows={circles}
               rowKey={(c) => c.id}
               columns={[
-                { header: "団体名", cell: (c) => c.name },
+                { header: "団体名", cell: (c) => <>{c.name}{rejectedNote(c.id)}</> },
                 { header: "状態", cell: (c) => state(c.id), width: "w-40" },
                 { header: "", cell: (c) => action(c.id), width: "w-40" },
               ]}
-              card={(c) => <Item title={c.name} badges={state(c.id)} actions={action(c.id)} />}
+              card={(c) => <Item title={c.name} badges={state(c.id)} body={rejectedNote(c.id)} actions={action(c.id)} />}
             />
           </div>
           <Card title="申請の状態" className="self-start md:order-2 order-first">
@@ -43,6 +47,7 @@ export default function JoinPage() {
                 <div>
                   <div className="font-medium">{r.circle}</div>
                   <div className="text-xs text-sub">{r.date} に{r.status === "pending" ? "申請" : `却下（${r.count}回目）`}</div>
+                  {r.status === "rejected" && <div className="text-xs text-sub">{askDirectly}</div>}
                 </div>
                 <Badge tone={r.status === "pending" ? "info" : "danger"}>{r.status === "pending" ? "申請中" : "却下"}</Badge>
               </div>

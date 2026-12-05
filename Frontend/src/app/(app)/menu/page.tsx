@@ -19,7 +19,7 @@ export default function MenuPage() {
         <section key={g.title} className="rounded-[10px] border border-line bg-surface p-2">
           <h2 className="px-3 py-1.5 text-xs text-sub">{g.title}</h2>
           {g.items.map(([label, href]) => (
-            <Link key={href} href={href} className="block rounded-md px-3 py-2">{label}</Link>
+            <Link key={href} href={href} className="flex min-h-11 items-center rounded-md px-3 py-2">{label}</Link>
           ))}
         </section>
       ))}

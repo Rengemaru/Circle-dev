@@ -87,9 +87,9 @@ export function BottomTabsView({ path }: { path: string }) {
     { key: "menu", href: "/menu", label: "メニュー" },
   ];
   return (
-    <nav className="fixed inset-x-0 bottom-0 flex border-t border-line bg-surface px-2 py-2 md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 flex border-t border-line bg-surface px-2 py-1 md:hidden">
       {tabs.map((b) => (
-        <Link key={b.key} href={b.href} className={`flex-1 py-1.5 text-center ${active === b.key ? "text-primary font-medium" : "text-xs text-sub"}`}>
+        <Link key={b.key} href={b.href} className={`flex min-h-11 flex-1 items-center justify-center ${active === b.key ? "text-primary font-medium" : "text-xs text-sub"}`}>
           {b.label}
         </Link>
       ))}

@@ -65,7 +65,7 @@ export default function HomePage() {
 
         <Card title="最近の動き" className="self-start">
           {getActivity().map((a) => (
-            <Link key={a.at} href={`/documents/${a.documentId}/history`} className="block">
+            <Link key={a.at} href={`/documents/${a.documentId}/history`} className="block py-1 md:py-0">
               <div>{a.who} が「{a.title}」を{a.what}</div>
               <div className="text-xs text-sub">{a.at.slice(5)}</div>
             </Link>

@@ -9,7 +9,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const me = getMe();
   const role = { circleAdmin: isCircleAdmin(), superAdmin: me.superAdmin };
   const switcher = (
-    <button type="button" className="flex items-center gap-2 rounded-md border border-line px-3 py-1 md:py-1.5">
+    <button type="button" className="flex min-h-11 items-center gap-2 rounded-md border border-line px-3 py-1 md:min-h-0 md:py-1.5">
       <span className="font-medium">{getCircle().name}</span>
       <span className="text-xs text-sub">切り替え</span>
     </button>
@@ -17,8 +17,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-line bg-surface">
-        <div className="flex items-center gap-6 px-4 py-2.5 md:px-10">
-          <Link href="/" className="text-[15px] font-bold">サークル書類</Link>
+        <div className="flex items-center gap-6 px-4 py-1 md:px-10 md:py-2.5">
+          <Link href="/" className="flex min-h-11 items-center text-[15px] font-bold md:min-h-0">サークル書類</Link>
           <div className="hidden md:block">{switcher}</div>
           <Suspense fallback={<HeaderNavView path="" {...role} />}>
             <HeaderNav {...role} />
