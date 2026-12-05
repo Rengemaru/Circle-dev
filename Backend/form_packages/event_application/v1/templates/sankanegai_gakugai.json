@@ -1,0 +1,451 @@
+{
+  "_background": "Docs/forms/pdf/③-02_行事・集会等参加願（学外）.pdf",
+  "_note": "derive_gakugai.rb で学内の配置から生成した。手で直さず、学内を直してから作り直すこと。",
+  "submitted_on": [
+    {
+      "x": 415.1,
+      "y": 631,
+      "width": 30,
+      "height": 13,
+      "format": "wareki_year",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 460.1,
+      "y": 631,
+      "width": 28,
+      "height": 13,
+      "format": "month",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 502.1,
+      "y": 631,
+      "width": 24,
+      "height": 13,
+      "format": "day",
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "circle_name": [
+    {
+      "x": 67,
+      "y": 539,
+      "width": 192,
+      "height": 51,
+      "size": 12,
+      "overflow": "shrink",
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "advisor_name": [
+    {
+      "x": 349.1,
+      "y": 569,
+      "width": 175,
+      "height": 14,
+      "overflow": "shrink",
+      "valign": "center"
+    }
+  ],
+  "responsible_faculty": [
+    {
+      "x": 344.1,
+      "y": 537,
+      "width": 47,
+      "height": 14,
+      "overflow": "shrink",
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "responsible_department": [
+    {
+      "x": 416.1,
+      "y": 537,
+      "width": 95,
+      "height": 14,
+      "overflow": "shrink",
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "responsible_student_id": [
+    {
+      "x": 349.1,
+      "y": 505,
+      "width": 185,
+      "height": 14,
+      "overflow": "shrink",
+      "valign": "center"
+    }
+  ],
+  "responsible_name": [
+    {
+      "x": 349.1,
+      "y": 473,
+      "width": 175,
+      "height": 14,
+      "overflow": "shrink",
+      "valign": "center"
+    }
+  ],
+  "responsible_phone": [
+    {
+      "x": 355.1,
+      "y": 440.5,
+      "width": 52,
+      "height": 14.6,
+      "format": "phone1",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 419.1,
+      "y": 440.5,
+      "width": 48,
+      "height": 14.6,
+      "format": "phone2",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 479.1,
+      "y": 440.5,
+      "width": 44,
+      "height": 14.6,
+      "format": "phone3",
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "event_kind": [
+    {
+      "_note": "行事なら表題の「集会」を抹消",
+      "type": "strike",
+      "when": "行事",
+      "lines": [
+        [
+          276.6,
+          664.7,
+          313.0,
+          664.7
+        ]
+      ],
+      "gap": 4.5,
+      "line_width": 0.9
+    },
+    {
+      "_note": "行事なら本文の「集会」を抹消",
+      "type": "strike",
+      "when": "行事",
+      "lines": [
+        [
+          156.5,
+          400.6,
+          176.5,
+          400.6
+        ]
+      ]
+    },
+    {
+      "_note": "集会なら表題の「行事」を抹消",
+      "type": "strike",
+      "when": "集会",
+      "lines": [
+        [
+          222.0,
+          664.7,
+          258.4,
+          664.7
+        ]
+      ],
+      "gap": 4.5,
+      "line_width": 0.9
+    },
+    {
+      "_note": "集会なら本文の「行事」を抹消",
+      "type": "strike",
+      "when": "集会",
+      "lines": [
+        [
+          126.5,
+          400.6,
+          146.5,
+          400.6
+        ]
+      ]
+    }
+  ],
+  "organizer": [
+    {
+      "x": 148.1,
+      "y": 339.7,
+      "width": 390,
+      "height": 29,
+      "overflow": "shrink",
+      "min_size": 7,
+      "valign": "center"
+    }
+  ],
+  "event_name": [
+    {
+      "x": 148.1,
+      "y": 307.7,
+      "width": 390,
+      "height": 30,
+      "overflow": "shrink",
+      "min_size": 7,
+      "valign": "center"
+    }
+  ],
+  "purpose": [
+    {
+      "x": 148.1,
+      "y": 273.7,
+      "width": 390,
+      "height": 29,
+      "overflow": "shrink",
+      "min_size": 7,
+      "valign": "center"
+    }
+  ],
+  "venue": [
+    {
+      "x": 148.1,
+      "y": 238.7,
+      "width": 256,
+      "height": 17,
+      "overflow": "shrink",
+      "min_size": 7,
+      "valign": "center"
+    }
+  ],
+  "venue_tel": [
+    {
+      "x": 439.1,
+      "y": 238.7,
+      "width": 99,
+      "height": 17,
+      "overflow": "shrink",
+      "valign": "center"
+    }
+  ],
+  "venue_prefecture": [
+    {
+      "x": 261.1,
+      "y": 220.7,
+      "width": 45,
+      "height": 9.5,
+      "size": 7.5,
+      "overflow": "shrink",
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "venue_city": [
+    {
+      "x": 320.1,
+      "y": 220.7,
+      "width": 46,
+      "height": 9.5,
+      "size": 7.5,
+      "overflow": "shrink",
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "lodging": [
+    {
+      "x": 148.1,
+      "y": 207.7,
+      "width": 256,
+      "height": 29,
+      "overflow": "shrink",
+      "min_size": 7,
+      "valign": "center"
+    }
+  ],
+  "lodging_tel": [
+    {
+      "x": 439.1,
+      "y": 207.7,
+      "width": 99,
+      "height": 29,
+      "overflow": "shrink",
+      "valign": "center"
+    }
+  ],
+  "start_at": [
+    {
+      "x": 194.1,
+      "y": 176.2,
+      "width": 32,
+      "height": 12,
+      "size": 10,
+      "format": "wareki_year",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 239.1,
+      "y": 176.2,
+      "width": 27,
+      "height": 12,
+      "size": 10,
+      "format": "month",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 279.1,
+      "y": 176.2,
+      "width": 27,
+      "height": 12,
+      "size": 10,
+      "format": "day",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 338.1,
+      "y": 176.2,
+      "width": 28,
+      "height": 12,
+      "size": 10,
+      "format": "wday",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 379.1,
+      "y": 176.2,
+      "width": 27,
+      "height": 12,
+      "size": 10,
+      "format": "hour",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 419.1,
+      "y": 176.2,
+      "width": 27,
+      "height": 12,
+      "size": 10,
+      "format": "minute",
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "end_at": [
+    {
+      "x": 274.1,
+      "y": 159.7,
+      "width": 32,
+      "height": 12,
+      "size": 10,
+      "format": "wareki_year",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 319.1,
+      "y": 159.7,
+      "width": 27,
+      "height": 12,
+      "size": 10,
+      "format": "month",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 359.1,
+      "y": 159.7,
+      "width": 27,
+      "height": 12,
+      "size": 10,
+      "format": "day",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 418.1,
+      "y": 159.7,
+      "width": 29,
+      "height": 12,
+      "size": 10,
+      "format": "wday",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 459.1,
+      "y": 159.7,
+      "width": 27,
+      "height": 12,
+      "size": 10,
+      "format": "hour",
+      "align": "center",
+      "valign": "center"
+    },
+    {
+      "x": 499.1,
+      "y": 159.7,
+      "width": 27,
+      "height": 12,
+      "size": 10,
+      "format": "minute",
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "cost_personal": [
+    {
+      "x": 267.1,
+      "y": 142.7,
+      "width": 266,
+      "height": 18,
+      "format": "yen",
+      "align": "right",
+      "valign": "center"
+    }
+  ],
+  "cost_circle": [
+    {
+      "x": 267.1,
+      "y": 121.1,
+      "width": 266,
+      "height": 18,
+      "format": "yen",
+      "align": "right",
+      "valign": "center"
+    }
+  ],
+  "cost_gakuyukai": [
+    {
+      "x": 267.1,
+      "y": 99.5,
+      "width": 266,
+      "height": 18,
+      "format": "yen",
+      "align": "right",
+      "valign": "center"
+    }
+  ],
+  "cost_other": [
+    {
+      "x": 267.1,
+      "y": 78.0,
+      "width": 266,
+      "height": 18,
+      "format": "yen",
+      "align": "right",
+      "valign": "center"
+    }
+  ]
+}

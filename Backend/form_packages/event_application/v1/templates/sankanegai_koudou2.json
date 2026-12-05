@@ -1,0 +1,46 @@
+{
+  "_background": "Docs/forms/pdf/③-05_集会・行事行動予定表(2).pdf",
+  "_note": "行動予定表の別紙。3日目＝上左、4日目＝上右、5日目＝下左、6日目＝下右。上段は最大16行、下段は最大14行。",
+
+  "schedule_day3_date": [
+    { "x": 83, "y": 643, "width": 36, "height": 12, "size": 10, "format": "wareki_year", "align": "center", "valign": "center" },
+    { "x": 131, "y": 643, "width": 31, "height": 12, "size": 10, "format": "month", "align": "center", "valign": "center" },
+    { "x": 174, "y": 643, "width": 31, "height": 12, "size": 10, "format": "day", "align": "center", "valign": "center" },
+    { "x": 237, "y": 643, "width": 32, "height": 12, "size": 10, "format": "wday", "align": "center", "valign": "center" }
+  ],
+  "schedule_day4_date": [
+    { "x": 318, "y": 643, "width": 36, "height": 12, "size": 10, "format": "wareki_year", "align": "center", "valign": "center" },
+    { "x": 366, "y": 643, "width": 31, "height": 12, "size": 10, "format": "month", "align": "center", "valign": "center" },
+    { "x": 409, "y": 643, "width": 31, "height": 12, "size": 10, "format": "day", "align": "center", "valign": "center" },
+    { "x": 472, "y": 643, "width": 32, "height": 12, "size": 10, "format": "wday", "align": "center", "valign": "center" }
+  ],
+  "schedule_day5_date": [
+    { "x": 83, "y": 344, "width": 36, "height": 12, "size": 10, "format": "wareki_year", "align": "center", "valign": "center" },
+    { "x": 131, "y": 344, "width": 31, "height": 12, "size": 10, "format": "month", "align": "center", "valign": "center" },
+    { "x": 174, "y": 344, "width": 31, "height": 12, "size": 10, "format": "day", "align": "center", "valign": "center" },
+    { "x": 237, "y": 344, "width": 32, "height": 12, "size": 10, "format": "wday", "align": "center", "valign": "center" }
+  ],
+  "schedule_day6_date": [
+    { "x": 318, "y": 344, "width": 36, "height": 12, "size": 10, "format": "wareki_year", "align": "center", "valign": "center" },
+    { "x": 366, "y": 344, "width": 31, "height": 12, "size": 10, "format": "month", "align": "center", "valign": "center" },
+    { "x": 409, "y": 344, "width": 31, "height": 12, "size": 10, "format": "day", "align": "center", "valign": "center" },
+    { "x": 472, "y": 344, "width": 32, "height": 12, "size": 10, "format": "wday", "align": "center", "valign": "center" }
+  ],
+
+  "schedule_day3": [
+    { "key": "time", "x": 52, "y": 597, "width": 61, "height": 15, "size": 9.5, "overflow": "shrink", "align": "center", "valign": "center", "repeat": { "count": 16, "dy": -16.5 } },
+    { "key": "plan", "x": 117, "y": 597, "width": 167, "height": 15, "size": 9.5, "overflow": "shrink", "min_size": 6.5, "valign": "center", "repeat": { "count": 16, "dy": -16.5 } }
+  ],
+  "schedule_day4": [
+    { "key": "time", "x": 287, "y": 597, "width": 61, "height": 15, "size": 9.5, "overflow": "shrink", "align": "center", "valign": "center", "repeat": { "count": 16, "dy": -16.5 } },
+    { "key": "plan", "x": 352, "y": 597, "width": 167, "height": 15, "size": 9.5, "overflow": "shrink", "min_size": 6.5, "valign": "center", "repeat": { "count": 16, "dy": -16.5 } }
+  ],
+  "schedule_day5": [
+    { "key": "time", "x": 52, "y": 298, "width": 61, "height": 15, "size": 9.5, "overflow": "shrink", "align": "center", "valign": "center", "repeat": { "count": 14, "dy": -16.5 } },
+    { "key": "plan", "x": 117, "y": 298, "width": 167, "height": 15, "size": 9.5, "overflow": "shrink", "min_size": 6.5, "valign": "center", "repeat": { "count": 14, "dy": -16.5 } }
+  ],
+  "schedule_day6": [
+    { "key": "time", "x": 287, "y": 298, "width": 61, "height": 15, "size": 9.5, "overflow": "shrink", "align": "center", "valign": "center", "repeat": { "count": 14, "dy": -16.5 } },
+    { "key": "plan", "x": 352, "y": 298, "width": 167, "height": 15, "size": 9.5, "overflow": "shrink", "min_size": 6.5, "valign": "center", "repeat": { "count": 14, "dy": -16.5 } }
+  ]
+}
