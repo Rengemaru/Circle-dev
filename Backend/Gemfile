@@ -32,6 +32,10 @@ gem "omniauth-entra-id", "~> 3.1"
 # ログインの開始を POST だけにし、Rails の CSRF の確かめを通す
 gem "omniauth-rails_csrf_protection", "~> 2.0"
 
+# 書類の PDF：大学の様式（背景 PDF）に文字だけのページを重ねる（Notion「再開と出力形式の決定」§3、TASK_10）
+gem "prawn", "~> 2.5"
+gem "combine_pdf", "~> 1.0"
+
 # Use Rack CORS for handling Cross-Origin Resource Sharing (CORS), making cross-origin Ajax possible
 # gem "rack-cors"
 
@@ -47,4 +51,9 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+end
+
+group :test do
+  # PDF から文字と位置を読み出して、配置データどおりかを確かめる（テスト設計 §3-4）
+  gem "pdf-reader", "~> 2.16", require: false
 end
