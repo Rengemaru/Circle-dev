@@ -1,6 +1,7 @@
 import { Suspense } from "react";
-import { Badge, Button, Card, Note, PageHeader } from "@/components/ui";
-import { getDocuments, getVersions, isCircleAdmin } from "@/lib/mock";
+import { notFound } from "next/navigation";
+import { Badge, Button, Card, MockNote, Note, PageHeader } from "@/components/ui";
+import { getDocument, getDocuments, getVersions, isCircleAdmin } from "@/lib/mock";
 
 const lineStyle: Record<string, string> = { "+": "bg-success-soft text-success", "-": "bg-danger-soft text-danger", " ": "" };
 const mark: Record<string, string> = { "+": "＋", "-": "−", " ": "" };
@@ -12,12 +13,14 @@ export function generateStaticParams() {
 
 async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (!getDocument(id)) notFound();
   const h = getVersions();
   const lines = h.diff.sections.flatMap((s) => s.lines);
   const plus = lines.filter((l) => l[0] === "+").length;
   const minus = lines.filter((l) => l[0] === "-").length;
   return (
     <>
+      <MockNote />
       <PageHeader title="履歴" sub={`${h.title} ・ ${h.kind}`}>
         <Button variant="secondary" href={`/documents/${id}/edit`}>書類に戻る</Button>
       </PageHeader>

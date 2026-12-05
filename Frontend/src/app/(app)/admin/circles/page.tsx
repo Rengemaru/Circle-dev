@@ -1,5 +1,5 @@
 import ConfirmButton from "@/components/ConfirmButton";
-import { Actions, Badge, Button, DataList, Field, Item, Note, PageHeader } from "@/components/ui";
+import { Actions, Badge, Button, DataList, Field, Item, MockNote, Note, PageHeader } from "@/components/ui";
 import { getCircles, getSettings } from "@/lib/mock";
 
 type Circle = ReturnType<typeof getCircles>[number];
@@ -27,6 +27,7 @@ const actions = (c: Circle) =>
 export default function CirclesPage() {
   return (
     <>
+      <MockNote />
       <PageHeader title="サークル" sub={`全体の管理 ・ ${getSettings().circleCount} 団体`}>
         <Button>サークルを作る</Button>
       </PageHeader>

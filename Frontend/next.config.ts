@@ -9,6 +9,12 @@ const apiProxyTarget = process.env.API_PROXY_TARGET ?? "http://localhost:3001";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // ログイン後の画面は、本人（GET /me）とサークルの権限を確かめてから中身を出す（src/lib/session.tsx、src/components/gates.tsx）。
+    // 確かめが済むまで中身を描かないので、Next.js の「どの画面も先に描けるか」の自動の検査（開発のときだけ）には合わない。
+    // 検査は、instant を書いた画面だけにする。
+    instantInsights: { validationLevel: "manual-warning" },
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${apiProxyTarget}/api/:path*` }];
   },

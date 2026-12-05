@@ -1,5 +1,5 @@
 import PhoneCell from "@/components/PhoneCell";
-import { Badge, Button, Callout, DataList, Field, Item, PageHeader } from "@/components/ui";
+import { Badge, Button, Callout, DataList, Field, Item, MockNote, PageHeader } from "@/components/ui";
 import { getSettings, getUsers } from "@/lib/mock";
 
 type User = ReturnType<typeof getUsers>[number];
@@ -11,6 +11,7 @@ const circles = (u: User) => (u.circles.length ? u.circles.join("、") : <span c
 export default function UsersPage() {
   return (
     <>
+      <MockNote />
       <PageHeader title="利用者" sub={`全体の管理 ・ ${getSettings().userCount.toLocaleString()} 人`} />
       <Callout tone="primary">電話番号は、緊急のときだけ見られます。見るたびに理由と操作した人の名前を入れ、記録に残します。「隠す」を押すか、画面を開き直すと非表示に戻ります。</Callout>
       <div className="grid grid-cols-2 gap-2 md:flex md:gap-3">

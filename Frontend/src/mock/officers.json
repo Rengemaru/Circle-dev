@@ -1,7 +1,0 @@
-[
-  { "role": "部長", "name": "山田 太郎", "studentId": "5422001", "circleAdmin": true, "changeTo": null },
-  { "role": "副部長", "name": "佐藤 花子", "studentId": "3523007", "circleAdmin": true, "changeTo": { "name": "高橋 次郎", "studentId": "5424014" } },
-  { "role": "会計", "name": "鈴木 五月", "studentId": "5423018", "circleAdmin": false, "changeTo": null },
-  { "role": "その他（渉外）", "name": "伊藤 三奈", "studentId": "3524011", "circleAdmin": false, "changeTo": null },
-  { "role": "その他（未設定）", "name": null, "studentId": null, "circleAdmin": false, "changeTo": null }
-]

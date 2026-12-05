@@ -1,9 +1,11 @@
-import { Badge, Button, PageHeader } from "@/components/ui";
+import { Badge, Button, MockNote, PageHeader } from "@/components/ui";
 import { getDocumentKinds } from "@/lib/mock";
 
+// 新しく作る。まだモック（データは src/mock の JSON）。「作る」は決まった書類の入力画面へ進むだけ。
 export default function NewDocumentPage() {
   return (
     <>
+      <MockNote />
       <PageHeader title="新しく作る" sub="作る書類の種類を選びます。作れない種類は表示されません。" />
       <div className="grid gap-3 md:grid-cols-3 md:gap-5">
         {getDocumentKinds().map((k) => (
