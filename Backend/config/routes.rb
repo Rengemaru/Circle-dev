@@ -1,10 +1,20 @@
 Rails.application.routes.draw do
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
-
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  namespace :api do
+    namespace :v1 do
+      # ログイン。POST /auth/login（開始）と GET /auth/callback の受け取りは OmniAuth が先に受ける。
+      get "auth/login" => "auth#login"
+      get "auth/callback" => "auth#callback"
+      # 開発とテスト用のログイン口。本番とデモには経路そのものを置かない（config/initializers/auth.rb）
+      post "auth/dev_login" => "auth#dev_login" if Rails.application.config.x.auth.dev_login_enabled?
+
+      delete "session" => "sessions#destroy"
+
+      get "me" => "me#show"
+      post "me" => "me#create"
+    end
+  end
 end
