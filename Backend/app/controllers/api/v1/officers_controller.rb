@@ -4,9 +4,12 @@
 #
 # 入れ替えは押した時点で効く（権限は officers の表から毎回引くので、次の操作から切り替わる）。
 # 決まりは OfficerChange にまとめてある（部長・副部長が0人になる入れ替えは 422、など）。
+# 全体の管理者が部員でない人も含めて指定するのは PUT /api/v1/admin/circles/:id/officers。
 module Api
   module V1
     class OfficersController < ApplicationController
+      include OfficerRows
+
       def index
         circle = circle_for_admin!(params[:circle_id])
         render json: { officers: officers_json(circle) }
@@ -22,37 +25,15 @@ module Api
           circle.lock! # 2人が同時に入れ替えても、片方ずつ進むようにする
           next false unless change.valid?
 
-          before = audit_rows(circle)
+          before = officer_audit_rows(circle)
           change.apply!
           circle.officers.reset
-          record_audit("change_officers", circle: circle, target: circle, detail: { before: before, after: audit_rows(circle) })
+          record_audit("change_officers", circle: circle, target: circle, detail: { before: before, after: officer_audit_rows(circle) })
           true
         end
         return render_invalid(change.errors.map(&:to_h)) unless applied
 
         render json: { officers: officers_json(circle) }
-      end
-
-      private
-
-      def officers_json(circle)
-        circle.officers.includes(membership: :user).map do |officer|
-          {
-            id: officer.id,
-            kind: officer.kind,
-            title: officer.title,
-            position: officer.position,
-            membership_id: officer.membership_id,
-            user: user_summary(officer.membership.user)
-          }
-        end
-      end
-
-      def audit_rows(circle)
-        circle.officers.includes(membership: :user).map do |officer|
-          { kind: officer.kind, membership_id: officer.membership_id, user_id: officer.membership.user_id,
-            user_name: officer.membership.user.name }
-        end
       end
     end
   end
