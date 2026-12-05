@@ -30,12 +30,17 @@ Rails.application.routes.draw do
         get "blocks" => "blocks#index"
         post "blocks" => "blocks#create"
         get "members" => "members#index"
+        get "members/selectable" => "members#selectable"
         post "memberships/mark_submitted" => "memberships#mark_submitted"
         get "officers" => "officers#index"
         put "officers" => "officers#update"
         get "advisors" => "advisors#index"
         post "advisors" => "advisors#create"
         get "audit_logs" => "audit_logs#index"
+        get "document_kinds" => "document_kinds#index"
+        get "document_kinds/:kind" => "document_kinds#show"
+        get "documents" => "documents#index"
+        post "documents" => "documents#create"
       end
 
       # 1つのものへの操作。サークルはそのものから引く（ほかのサークルのものは 404）
@@ -46,6 +51,16 @@ Rails.application.routes.draw do
       post "memberships/:id/withdraw" => "memberships#withdraw"
       patch "advisors/:id" => "advisors#update"
       delete "advisors/:id" => "advisors#destroy"
+
+      # 書類。サークルは書類から引く。保存と確定は「版を足す」操作
+      get "documents/:id" => "documents#show"
+      delete "documents/:id" => "documents#destroy"
+      put "documents/:id/autosave" => "documents#autosave"
+      post "documents/:id/unconfirm" => "documents#unconfirm"
+      get "documents/:id/pdf" => "documents#pdf"
+      get "documents/:id/versions" => "document_versions#index"
+      post "documents/:id/versions" => "document_versions#create"
+      get "documents/:id/versions/:number" => "document_versions#show"
     end
   end
 end
