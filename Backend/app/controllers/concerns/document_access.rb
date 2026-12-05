@@ -99,6 +99,10 @@ module DocumentAccess
     }
   end
 
+  def find_version!(number)
+    @document.versions.find { |candidate| candidate.number.to_s == number.to_s } || raise(ApiResponses::NotFound)
+  end
+
   def version_json(version)
     {
       number: version.number,

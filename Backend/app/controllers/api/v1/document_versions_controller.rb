@@ -2,6 +2,7 @@
 #   GET  /api/v1/documents/:id/versions          … 版の一覧（新しい順）。部員
 #   GET  /api/v1/documents/:id/versions/:number  … その版の内容。部員
 #   POST /api/v1/documents/:id/versions          … 保存（kind: save）か確定（kind: confirm）。部員
+#   GET  /api/v1/documents/:id/versions/:number/diff?from=n … 版 n から見た、その版の違い。部員
 #
 # POST で送るもの：
 #   kind          save か confirm
@@ -28,9 +29,21 @@ module Api
 
       # その版を作ったときの定義ファイルの版（template_set）で読む。
       def show
-        version = @document.versions.find { |candidate| candidate.number.to_s == params[:number].to_s } || raise(ApiResponses::NotFound)
-        kind = DocumentKind.find(@document.kind, version.template_set) || raise(ApiResponses::NotFound)
-        render json: { version: version_json(version).merge(content: Documents::Snapshot.read(kind, version)) }
+        version = find_version!(params[:number])
+        render json: { version: version_json(version).merge(content: version_content(version).last) }
+      end
+
+      # 違いは保存せず、その場で作る（Documents::Diff）。書類の内容を全部並べ、行ごとに「そのまま／増えた／消えた」を付ける。
+      # from を付けなければ、1つ前の版と比べる。from=0（か、版1で from なし）は「何もない所から」で、全部が「増えた」になる。
+      def diff
+        version = find_version!(params[:number])
+        from = params[:from].presence || (version.number - 1).to_s
+        return render_invalid([ invalid_detail(:from, :invalid, "from に、比べる元の版の番号を送ってください") ]) unless from.match?(/\A\d+\z/)
+
+        base = from.to_i.zero? ? nil : find_version!(from)
+        comparison = Documents::Diff.new(*(base ? version_content(base) : [ nil, nil ]), *version_content(version))
+        render json: { diff: { from: base && version_json(base), to: version_json(version),
+                               changed: comparison.changed_count, sections: comparison.sections } }
       end
 
       def create
@@ -70,6 +83,12 @@ module Api
       end
 
       private
+
+      # その版を作ったときの定義ファイルの版で読む → [ 種類, 内容 ]
+      def version_content(version)
+        kind = DocumentKind.find(@document.kind, version.template_set) || raise(ApiResponses::NotFound)
+        [ kind, Documents::Snapshot.read(kind, version) ]
+      end
 
       def request_errors
         errors = []

@@ -62,6 +62,7 @@ Rails.application.routes.draw do
       get "documents/:id/versions" => "document_versions#index"
       post "documents/:id/versions" => "document_versions#create"
       get "documents/:id/versions/:number" => "document_versions#show"
+      get "documents/:id/versions/:number/diff" => "document_versions#diff"
     end
   end
 end
