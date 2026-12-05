@@ -1,6 +1,7 @@
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
+require "pdf/reader"
 
 module ActiveSupport
   class TestCase
@@ -36,5 +37,40 @@ module ActionDispatch
     def json
       JSON.parse(response.body)
     end
+  end
+end
+
+# PDF から文字と位置を読み出して確かめる道具（テスト設計 §3-4。画像どうしの見比べはしない）
+module PdfTestHelpers
+  Run = Data.define(:text, :x, :y, :size)
+
+  def pdf_pages(bytes) = PDF::Reader.new(StringIO.new(bytes)).pages
+
+  def text_runs(page)
+    page.runs.map { |run| Run.new(text: run.text.delete("\u200B"), x: run.x, y: run.y, size: run.font_size) }
+  end
+
+  # 配置の枠（左上が x, y）の中で始まる文字を、上の行から順につないで返す（空白は除く）
+  def text_in_box(page, placement, tolerance: 1.0)
+    left = placement["x"] - tolerance
+    right = placement["x"] + placement["width"] + tolerance
+    top = placement["y"] + tolerance
+    bottom = placement["y"] - placement.fetch("height", 0) - tolerance
+    runs_in_box(page, left, right, top, bottom).map(&:text).join.gsub(/\s/, "")
+  end
+
+  def runs_in_box(page, left, right, top, bottom)
+    text_runs(page).select { |run| run.x.between?(left, right) && run.y.between?(bottom, top) }
+                   .sort_by { |run| [ -run.y.round(1), run.x ] }
+  end
+
+  # ページに描いた四角（x, y, 幅, 高さ）の一覧
+  def rectangles(page)
+    page.raw_content.scan(/(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) re/).map { |nums| nums.map(&:to_f) }
+  end
+
+  # ページに引いた線分（[x1, y1, x2, y2]）の一覧（m のすぐ後に l が続くもの）
+  def line_segments(page)
+    page.raw_content.scan(/(-?[\d.]+) (-?[\d.]+) m\s+(-?[\d.]+) (-?[\d.]+) l/).map { |nums| nums.map(&:to_f) }
   end
 end
