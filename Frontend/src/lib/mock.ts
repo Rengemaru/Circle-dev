@@ -1,45 +1,27 @@
-// モックデータの入口。まだ API につないでいない画面（ホームの中身、書類、全体の管理）だけが使う。
-// つないだ画面（入口、プロフィール、サークルの管理、ナビ）は、ここではなく src/lib/api.ts を通して API を読む。
-// 残りの画面をつないだら、この file と src/mock を消す。
+// モックデータの入口。まだ API につないでいない画面（ホームの中身、全体の管理）だけが使う。
+// つないだ画面（入口、プロフィール、サークルの管理、書類、ナビ）は、ここではなく src/lib/api.ts を通して API を読む。
+// ホームと全体の管理をつないだら（TASK_18）、この file と src/mock を消す。
 import meta from "@/mock/meta.json";
 import me from "@/mock/me.json";
 import circles from "@/mock/circles.json";
 import joinRequests from "@/mock/joinRequests.json";
 import members from "@/mock/members.json";
-import documentKinds from "@/mock/documentKinds.json";
 import events from "@/mock/events.json";
 import documents from "@/mock/documents.json";
 import activity from "@/mock/activity.json";
-import eventApplication from "@/mock/eventApplication.json";
-import versions from "@/mock/versions.json";
 import auditLogs from "@/mock/auditLogs.json";
 import users from "@/mock/users.json";
 import settings from "@/mock/settings.json";
 
-export type Member = (typeof members)[number];
-export type Doc = (typeof documents)[number];
 export type Todo = { tone: "warning" | "info"; label: string; text: string; action: string; href: string };
 
-export const getToday = () => meta.today;
-export const getCurrentMembership = () => me.memberships.find((m) => m.circleId === me.currentCircleId)!;
-export const isCircleAdmin = () => getCurrentMembership().circleAdmin;
+const getCurrentMembership = () => me.memberships.find((m) => m.circleId === me.currentCircleId)!;
+const isCircleAdmin = () => getCurrentMembership().circleAdmin;
 export const getCircles = () => circles;
-export const getMembers = () => members.filter((m) => !m.withdrawnAt);
-export const getWithdrawnMembers = () => members.filter((m) => m.withdrawnAt);
-export const getDocumentKinds = () => documentKinds.filter((k) => !k.adminOnly || isCircleAdmin());
-export const getDocuments = () => documents;
-// 知らない番号は undefined（画面は 404 を出す）。
-export const getDocument = (id: string) => documents.find((d) => d.id === id);
+const getMembers = () => members.filter((m) => !m.withdrawnAt);
+const getWithdrawnMembers = () => members.filter((m) => m.withdrawnAt);
 export const getDrafts = () => documents.filter((d) => d.status === "draft").slice(0, 5);
 export const getActivity = () => activity.slice(0, 4);
-export const getEventApplication = () => eventApplication;
-// セクションの名前（「5 行動予定」）から、入力画面の中の場所の名前（「s5」）を作る。
-export const sectionAnchor = (title: string) => `s${title.split(" ")[0]}`;
-// 入力もれのあるセクション。入力画面の点の印と、確認画面の「入力もれ」で同じ判定を使う。
-export const getMissingSections = () => [...new Set(eventApplication.missing.map((m) => m.section))];
-// 「確定を取り消す」「書類を消す」を出してよい人（部長・副部長と全体の管理者）。
-export const canManageDocuments = () => isCircleAdmin() || me.superAdmin;
-export const getVersions = () => versions;
 export const getAllAuditLogs = () => auditLogs;
 export const getUsers = () => users;
 export const getSettings = () => settings;
