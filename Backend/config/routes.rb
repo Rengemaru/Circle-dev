@@ -35,6 +35,7 @@ Rails.application.routes.draw do
         put "officers" => "officers#update"
         get "advisors" => "advisors#index"
         post "advisors" => "advisors#create"
+        get "audit_logs" => "audit_logs#index"
       end
 
       # 1つのものへの操作。サークルはそのものから引く（ほかのサークルのものは 404）
