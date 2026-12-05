@@ -1,0 +1,72 @@
+{
+  "_background": "Docs/forms/pdf/②-2_人員登録（1～60）.pdf",
+  "_note": "members = [{ student_id, name }, ...]。1枚目（1〜60人目）と2枚目（61〜120人目）は同じ様式で、開始番号だけが違う。No. は印字済み。",
+  "members": [
+    {
+      "key": "student_id",
+      "x": 96,
+      "y": 684.0,
+      "width": 88,
+      "height": 18.6,
+      "size": 9.9,
+      "overflow": "shrink",
+      "align": "center",
+      "valign": "center",
+      "repeat": {
+        "count": 30,
+        "dy": -20.18,
+        "start_index": 0
+      },
+      "min_size": 8
+    },
+    {
+      "key": "name",
+      "x": 188,
+      "y": 684.0,
+      "width": 113,
+      "height": 18.6,
+      "size": 9.9,
+      "overflow": "shrink",
+      "valign": "center",
+      "repeat": {
+        "count": 30,
+        "dy": -20.18,
+        "start_index": 0
+      },
+      "min_size": 8
+    },
+    {
+      "key": "student_id",
+      "x": 331,
+      "y": 684.0,
+      "width": 88,
+      "height": 18.6,
+      "size": 9.9,
+      "overflow": "shrink",
+      "align": "center",
+      "valign": "center",
+      "repeat": {
+        "count": 30,
+        "dy": -20.18,
+        "start_index": 30
+      },
+      "min_size": 8
+    },
+    {
+      "key": "name",
+      "x": 423,
+      "y": 684.0,
+      "width": 113,
+      "height": 18.6,
+      "size": 9.9,
+      "overflow": "shrink",
+      "valign": "center",
+      "repeat": {
+        "count": 30,
+        "dy": -20.18,
+        "start_index": 30
+      },
+      "min_size": 8
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "_background": "Docs/forms/pdf/①_新入部員登録届.pdf",
+  "_note": "new_members = [{ student_id, name }, ...]（最大40人。左列1〜20、右列21〜40）。「令和8年度」は様式に印字済み。representative_* は団体の代表者（参加願の使用責任者とは別）。③-14 は同じ様式の旧版なので、新入部員はこちらを使う。",
+  "submitted_on": [
+    {
+      "x": 401,
+      "y": 784,
+      "width": 25,
+      "height": 11,
+      "format": "wareki_year",
+      "align": "center",
+      "valign": "center",
+      "size": 9.36
+    },
+    {
+      "x": 439,
+      "y": 784,
+      "width": 44,
+      "height": 11,
+      "format": "month",
+      "align": "center",
+      "valign": "center",
+      "size": 9.36
+    },
+    {
+      "x": 496,
+      "y": 784,
+      "width": 44,
+      "height": 11,
+      "format": "day",
+      "align": "center",
+      "valign": "center",
+      "size": 9.36
+    }
+  ],
+  "circle_name": [
+    {
+      "x": 346,
+      "y": 670,
+      "width": 205,
+      "height": 12,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 9.36,
+      "min_size": 8
+    }
+  ],
+  "advisor_name": [
+    {
+      "x": 346,
+      "y": 644,
+      "width": 190,
+      "height": 12,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 9.36,
+      "min_size": 8
+    }
+  ],
+  "representative_name": [
+    {
+      "x": 346,
+      "y": 618,
+      "width": 190,
+      "height": 12,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 9.36,
+      "min_size": 8
+    }
+  ],
+  "representative_student_id": [
+    {
+      "x": 346,
+      "y": 592,
+      "width": 205,
+      "height": 12,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 9.36,
+      "min_size": 8
+    }
+  ],
+  "new_members": [
+    {
+      "key": "student_id",
+      "x": 63,
+      "y": 500,
+      "width": 110,
+      "height": 20.5,
+      "size": 9.36,
+      "overflow": "shrink",
+      "align": "center",
+      "valign": "center",
+      "repeat": {
+        "count": 20,
+        "dy": -22.36,
+        "start_index": 0
+      },
+      "min_size": 8
+    },
+    {
+      "key": "name",
+      "x": 177,
+      "y": 500,
+      "width": 109,
+      "height": 20.5,
+      "size": 9.36,
+      "overflow": "shrink",
+      "valign": "center",
+      "repeat": {
+        "count": 20,
+        "dy": -22.36,
+        "start_index": 0
+      },
+      "min_size": 8
+    },
+    {
+      "key": "student_id",
+      "x": 309,
+      "y": 500,
+      "width": 110,
+      "height": 20.5,
+      "size": 9.36,
+      "overflow": "shrink",
+      "align": "center",
+      "valign": "center",
+      "repeat": {
+        "count": 20,
+        "dy": -22.36,
+        "start_index": 20
+      },
+      "min_size": 8
+    },
+    {
+      "key": "name",
+      "x": 423,
+      "y": 500,
+      "width": 128,
+      "height": 20.5,
+      "size": 9.36,
+      "overflow": "shrink",
+      "valign": "center",
+      "repeat": {
+        "count": 20,
+        "dy": -22.36,
+        "start_index": 20
+      },
+      "min_size": 8
+    }
+  ]
+}

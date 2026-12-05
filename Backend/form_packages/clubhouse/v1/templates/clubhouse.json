@@ -1,0 +1,126 @@
+{
+  "_background": "Docs/forms/pdf/⑤_クラブハウス利用申請.pdf",
+  "_note": "clubhouse_fiscal_year は申請年度（令和の年の数字）、clubhouse_room は部室番号、clubhouse_type は '継続' か '新規'（☑ を付ける）。代表者は団体の代表者。",
+  "submitted_on": [
+    {
+      "x": 310,
+      "y": 741,
+      "width": 55,
+      "height": 12,
+      "format": "wareki_year",
+      "align": "center",
+      "valign": "center",
+      "size": 10.92
+    },
+    {
+      "x": 379,
+      "y": 741,
+      "width": 60,
+      "height": 12,
+      "format": "month",
+      "align": "center",
+      "valign": "center",
+      "size": 10.92
+    },
+    {
+      "x": 453,
+      "y": 741,
+      "width": 60,
+      "height": 12,
+      "format": "day",
+      "align": "center",
+      "valign": "center",
+      "size": 10.92
+    }
+  ],
+  "clubhouse_fiscal_year": [
+    {
+      "_note": "原本の申請年度のセルに「8」が残っていて背景に印字されるので白で隠す",
+      "mask": true,
+      "x": 162,
+      "y": 659,
+      "width": 68,
+      "height": 12,
+      "align": "center",
+      "valign": "center",
+      "size": 10.92
+    }
+  ],
+  "clubhouse_room": [
+    {
+      "x": 355,
+      "y": 659,
+      "width": 84,
+      "height": 12,
+      "overflow": "shrink",
+      "align": "center",
+      "valign": "center",
+      "size": 10.92,
+      "min_size": 8
+    }
+  ],
+  "clubhouse_type": [
+    {
+      "type": "check",
+      "when": "継続",
+      "x": 521.5,
+      "y": 660.5,
+      "size": 9
+    },
+    {
+      "type": "check",
+      "when": "新規",
+      "x": 521.5,
+      "y": 643.5,
+      "size": 9
+    }
+  ],
+  "circle_name": [
+    {
+      "x": 134,
+      "y": 634,
+      "width": 400,
+      "height": 28,
+      "size": 10.92,
+      "overflow": "shrink",
+      "valign": "center",
+      "min_size": 8
+    }
+  ],
+  "representative_student_id": [
+    {
+      "x": 245,
+      "y": 602,
+      "width": 290,
+      "height": 28,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 10.92,
+      "min_size": 8
+    }
+  ],
+  "representative_name": [
+    {
+      "x": 245,
+      "y": 570,
+      "width": 290,
+      "height": 28,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 10.92,
+      "min_size": 8
+    }
+  ],
+  "representative_phone": [
+    {
+      "x": 245,
+      "y": 538,
+      "width": 290,
+      "height": 28,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 10.92,
+      "min_size": 8
+    }
+  ]
+}
