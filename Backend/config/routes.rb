@@ -29,6 +29,8 @@ Rails.application.routes.draw do
         post "join_requests" => "join_requests#create"
         get "blocks" => "blocks#index"
         post "blocks" => "blocks#create"
+        get "members" => "members#index"
+        post "memberships/mark_submitted" => "memberships#mark_submitted"
       end
 
       # 1つのものへの操作。サークルはそのものから引く（ほかのサークルのものは 404）
@@ -36,6 +38,7 @@ Rails.application.routes.draw do
       post "join_requests/:id/reject" => "join_requests#reject"
       delete "join_requests/:id" => "join_requests#destroy"
       delete "blocks/:id" => "blocks#destroy"
+      post "memberships/:id/withdraw" => "memberships#withdraw"
     end
   end
 end
