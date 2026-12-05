@@ -37,6 +37,24 @@ module ActionDispatch
     def json
       JSON.parse(response.body)
     end
+
+    # API を呼ぶ。書き込みには送り元（Origin）が要るので、いつも付ける。
+    # 例：api :post, "/api/v1/circles/#{id}/blocks", user_id: user.id
+    def api(method, path, params = nil)
+      if method == :get
+        get path, params: params
+      else
+        send(method, path, params: params, headers: { "Origin" => ORIGIN }, as: :json)
+      end
+    end
+
+    def error_code
+      json.dig("error", "code")
+    end
+
+    def error_detail_codes
+      json.dig("error", "details").map { |detail| detail["code"] }
+    end
   end
 end
 
