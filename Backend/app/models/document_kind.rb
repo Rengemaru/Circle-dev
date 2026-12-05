@@ -70,6 +70,19 @@ class DocumentKind
   def event_link = data["event"]
   def actions = Array(data["on_confirm"])
 
+  # 古い版（older）の定義ファイルから見て、増えた欄となくなった欄。同じ名前の欄は引き継ぐので出さない
+  def field_changes_from(older)
+    mine = field_index
+    theirs = older.field_index
+    { from: older.version, to: version, note: data["note"].to_s,
+      added: (mine.keys - theirs.keys).map { |key| mine[key] }, removed: (theirs.keys - mine.keys).map { |key| theirs[key] } }
+  end
+
+  # 入力欄の頭の名前 → { section:, field:, label: }
+  def field_index
+    fields_with_sections.to_h { |section, field| [ field["key"].to_s, { section: section["title"].to_s, field: field["key"].to_s, label: field["label"].to_s } ] }
+  end
+
   # role は CircleAuthorization#role_in の値（:super_admin / :admin / :member）。
   # 管理者だけが作れる種類は、一般の部員には見せない（API 設計 §4）。
   def visible_to?(role)

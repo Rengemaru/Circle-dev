@@ -71,6 +71,7 @@ module Api
         end
         return render_invalid([ invalid_detail(:event_id, :not_confirmed, "申請が確定している行事を選んでください") ]) if @document.nil?
 
+        resolve_kind!
         render json: { document: document_detail }, status: status
       end
 
@@ -123,6 +124,7 @@ module Api
         return render_error(:conflict, "not_confirmed", "この書類は確定していません") unless result == :ok
 
         @document.versions.reset
+        resolve_kind!
         render json: { document: document_detail }
       end
 

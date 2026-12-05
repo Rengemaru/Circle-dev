@@ -79,6 +79,7 @@ module Api
         return render_invalid(result) if result.is_a?(Array)
 
         @document.versions.reset
+        resolve_kind!
         render json: { document: document_detail }, status: :created
       end
 
