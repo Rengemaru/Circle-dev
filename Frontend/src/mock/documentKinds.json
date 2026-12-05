@@ -1,8 +1,0 @@
-[
-  { "key": "event_application", "name": "行事の申請", "description": "参加願、名簿、行動予定表、予算書、施設・設備使用願をまとめて作ります。", "adminOnly": false },
-  { "key": "event_report", "name": "報告書・会計報告", "description": "確定した行事を選んで、報告書と行事の会計報告を作ります。", "adminOnly": false },
-  { "key": "officers", "name": "役員・人員登録届", "description": "今の役員と部員が自動で入ります。役員が変わるたびに作り直せます。", "adminOnly": true },
-  { "key": "new_members", "name": "新入部員登録届", "description": "入部届がまだの人が、最初から並びます。", "adminOnly": true },
-  { "key": "withdrawals", "name": "退部届", "description": "退部届がまだの人が、最初から並びます。", "adminOnly": true },
-  { "key": "clubhouse", "name": "クラブハウス・誓約書", "description": "クラブハウス使用申請書と部室借用誓約書を作ります。", "adminOnly": true }
-]
