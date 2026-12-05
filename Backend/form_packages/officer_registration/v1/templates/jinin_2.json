@@ -8,7 +8,7 @@
       "y": 684.0,
       "width": 88,
       "height": 18.6,
-      "size": 10,
+      "size": 9.9,
       "overflow": "shrink",
       "align": "center",
       "valign": "center",
@@ -16,7 +16,8 @@
         "count": 30,
         "dy": -20.18,
         "start_index": 60
-      }
+      },
+      "min_size": 8
     },
     {
       "key": "name",
@@ -24,14 +25,15 @@
       "y": 684.0,
       "width": 113,
       "height": 18.6,
-      "size": 10,
+      "size": 9.9,
       "overflow": "shrink",
       "valign": "center",
       "repeat": {
         "count": 30,
         "dy": -20.18,
         "start_index": 60
-      }
+      },
+      "min_size": 8
     },
     {
       "key": "student_id",
@@ -39,7 +41,7 @@
       "y": 684.0,
       "width": 88,
       "height": 18.6,
-      "size": 10,
+      "size": 9.9,
       "overflow": "shrink",
       "align": "center",
       "valign": "center",
@@ -47,7 +49,8 @@
         "count": 30,
         "dy": -20.18,
         "start_index": 90
-      }
+      },
+      "min_size": 8
     },
     {
       "key": "name",
@@ -55,14 +58,15 @@
       "y": 684.0,
       "width": 113,
       "height": 18.6,
-      "size": 10,
+      "size": 9.9,
       "overflow": "shrink",
       "valign": "center",
       "repeat": {
         "count": 30,
         "dy": -20.18,
         "start_index": 90
-      }
+      },
+      "min_size": 8
     }
   ]
 }

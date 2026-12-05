@@ -8,7 +8,9 @@
       "width": 336,
       "height": 14,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.48,
+      "min_size": 8
     }
   ],
   "start_at": [
@@ -17,11 +19,12 @@
       "y": 695.5,
       "width": 125,
       "height": 13,
-      "size": 10,
+      "size": 9.53,
       "format": "wareki_date",
       "suffix": " ～",
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "min_size": 8
     }
   ],
   "end_at": [
@@ -30,10 +33,11 @@
       "y": 695.5,
       "width": 208,
       "height": 13,
-      "size": 10,
+      "size": 9.53,
       "format": "wareki_date",
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "min_size": 8
     }
   ],
   "event_name": [
@@ -43,7 +47,9 @@
       "width": 336,
       "height": 14,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.48,
+      "min_size": 8
     }
   ],
   "venue": [
@@ -53,7 +59,9 @@
       "width": 336,
       "height": 14,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.48,
+      "min_size": 8
     }
   ],
   "participant_count": [
@@ -63,7 +71,8 @@
       "width": 336,
       "height": 14,
       "format": "people",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.48
     }
   ],
   "settlement_transport_amount": [
@@ -76,7 +85,7 @@
       "align": "right",
       "valign": "center",
       "mask": true,
-      "size": 9.5
+      "size": 10.48
     }
   ],
   "settlement_transport_detail": [
@@ -85,9 +94,9 @@
       "y": 478.5,
       "width": 228,
       "height": 80,
-      "size": 9,
+      "size": 10.48,
       "overflow": "shrink",
-      "min_size": 6.5
+      "min_size": 8
     }
   ],
   "settlement_lodging_amount": [
@@ -100,7 +109,7 @@
       "align": "right",
       "valign": "center",
       "mask": true,
-      "size": 9.5
+      "size": 10.48
     }
   ],
   "settlement_lodging_detail": [
@@ -109,9 +118,9 @@
       "y": 391.3,
       "width": 228,
       "height": 80,
-      "size": 9,
+      "size": 10.48,
       "overflow": "shrink",
-      "min_size": 6.5
+      "min_size": 8
     }
   ],
   "settlement_entry_amount": [
@@ -124,7 +133,7 @@
       "align": "right",
       "valign": "center",
       "mask": true,
-      "size": 9.5
+      "size": 10.48
     }
   ],
   "settlement_entry_detail": [
@@ -133,9 +142,9 @@
       "y": 304.0,
       "width": 228,
       "height": 80,
-      "size": 9,
+      "size": 10.48,
       "overflow": "shrink",
-      "min_size": 6.5
+      "min_size": 8
     }
   ],
   "settlement_other_amount": [
@@ -148,7 +157,7 @@
       "align": "right",
       "valign": "center",
       "mask": true,
-      "size": 9.5
+      "size": 10.48
     }
   ],
   "settlement_other_detail": [
@@ -157,9 +166,9 @@
       "y": 216.8,
       "width": 228,
       "height": 80,
-      "size": 9,
+      "size": 10.48,
       "overflow": "shrink",
-      "min_size": 6.5
+      "min_size": 8
     }
   ],
   "settlement_income_amount": [
@@ -172,7 +181,7 @@
       "align": "right",
       "valign": "center",
       "mask": true,
-      "size": 9.5
+      "size": 10.48
     }
   ],
   "settlement_income_detail": [
@@ -181,9 +190,9 @@
       "y": 131,
       "width": 228,
       "height": 35,
-      "size": 9,
+      "size": 10.48,
       "overflow": "shrink",
-      "min_size": 6.5,
+      "min_size": 8,
       "valign": "center"
     }
   ],
@@ -196,7 +205,8 @@
       "format": "yen",
       "mask": true,
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.48
     }
   ]
 }

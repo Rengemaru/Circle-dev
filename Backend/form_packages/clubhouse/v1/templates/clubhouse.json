@@ -9,7 +9,8 @@
       "height": 12,
       "format": "wareki_year",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.92
     },
     {
       "x": 379,
@@ -18,7 +19,8 @@
       "height": 12,
       "format": "month",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.92
     },
     {
       "x": 453,
@@ -27,7 +29,8 @@
       "height": 12,
       "format": "day",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.92
     }
   ],
   "clubhouse_fiscal_year": [
@@ -39,7 +42,8 @@
       "width": 68,
       "height": 12,
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.92
     }
   ],
   "clubhouse_room": [
@@ -50,7 +54,9 @@
       "height": 12,
       "overflow": "shrink",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.92,
+      "min_size": 8
     }
   ],
   "clubhouse_type": [
@@ -75,9 +81,10 @@
       "y": 634,
       "width": 400,
       "height": 28,
-      "size": 12,
+      "size": 10.92,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "min_size": 8
     }
   ],
   "representative_student_id": [
@@ -87,7 +94,9 @@
       "width": 290,
       "height": 28,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.92,
+      "min_size": 8
     }
   ],
   "representative_name": [
@@ -97,7 +106,9 @@
       "width": 290,
       "height": 28,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.92,
+      "min_size": 8
     }
   ],
   "representative_phone": [
@@ -107,7 +118,9 @@
       "width": 290,
       "height": 28,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.92,
+      "min_size": 8
     }
   ]
 }

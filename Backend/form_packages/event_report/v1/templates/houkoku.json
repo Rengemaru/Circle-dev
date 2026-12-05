@@ -9,7 +9,8 @@
       "height": 12,
       "format": "wareki_year",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.74
     },
     {
       "x": 428,
@@ -18,7 +19,8 @@
       "height": 12,
       "format": "month",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.74
     },
     {
       "x": 468,
@@ -27,7 +29,8 @@
       "height": 12,
       "format": "day",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.74
     }
   ],
   "circle_name": [
@@ -37,7 +40,9 @@
       "width": 340,
       "height": 15,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.74,
+      "min_size": 8
     }
   ],
   "start_at": [
@@ -46,7 +51,7 @@
       "y": 596.5,
       "width": 16,
       "height": 11,
-      "size": 9,
+      "size": 9.76,
       "format": "wareki_year",
       "align": "center",
       "valign": "center"
@@ -56,7 +61,7 @@
       "y": 596.5,
       "width": 16,
       "height": 11,
-      "size": 9,
+      "size": 9.76,
       "format": "month",
       "align": "center",
       "valign": "center"
@@ -66,7 +71,7 @@
       "y": 596.5,
       "width": 16,
       "height": 11,
-      "size": 9,
+      "size": 9.76,
       "format": "day",
       "align": "center",
       "valign": "center"
@@ -76,7 +81,7 @@
       "y": 596.5,
       "width": 17,
       "height": 11,
-      "size": 9,
+      "size": 9.76,
       "format": "wday",
       "align": "center",
       "valign": "center"
@@ -88,7 +93,7 @@
       "y": 596.5,
       "width": 16,
       "height": 11,
-      "size": 9,
+      "size": 9.76,
       "format": "wareki_year",
       "align": "center",
       "valign": "center"
@@ -98,7 +103,7 @@
       "y": 596.5,
       "width": 16,
       "height": 11,
-      "size": 9,
+      "size": 9.76,
       "format": "month",
       "align": "center",
       "valign": "center"
@@ -108,7 +113,7 @@
       "y": 596.5,
       "width": 17,
       "height": 11,
-      "size": 9,
+      "size": 9.76,
       "format": "day",
       "align": "center",
       "valign": "center"
@@ -118,7 +123,7 @@
       "y": 596.5,
       "width": 17,
       "height": 11,
-      "size": 9,
+      "size": 9.76,
       "format": "wday",
       "align": "center",
       "valign": "center"
@@ -131,7 +136,9 @@
       "width": 340,
       "height": 14,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.74,
+      "min_size": 8
     }
   ],
   "venue": [
@@ -141,7 +148,9 @@
       "width": 340,
       "height": 14,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.74,
+      "min_size": 8
     }
   ],
   "participant_count": [
@@ -151,7 +160,8 @@
       "width": 340,
       "height": 14,
       "format": "people",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.74
     }
   ],
   "report_result": [
@@ -161,7 +171,8 @@
       "width": 451,
       "height": 272,
       "overflow": "shrink",
-      "min_size": 7
+      "min_size": 8,
+      "size": 10.74
     }
   ],
   "report_other": [
@@ -171,7 +182,8 @@
       "width": 451,
       "height": 59,
       "overflow": "shrink",
-      "min_size": 7
+      "min_size": 8,
+      "size": 10.74
     }
   ],
   "report_attachments": [
@@ -196,10 +208,11 @@
       "y": 81.5,
       "width": 58,
       "height": 12,
-      "size": 9,
+      "size": 10.74,
       "overflow": "shrink",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "min_size": 8
     }
   ]
 }

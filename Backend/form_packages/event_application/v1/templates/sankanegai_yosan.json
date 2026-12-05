@@ -8,7 +8,9 @@
       "width": 354,
       "height": 14,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.72,
+      "min_size": 8
     }
   ],
   "start_at": [
@@ -17,7 +19,7 @@
       "y": 693.5,
       "width": 28,
       "height": 11,
-      "size": 9.5,
+      "size": 9.75,
       "format": "wareki_year",
       "align": "center",
       "valign": "center"
@@ -27,7 +29,7 @@
       "y": 693.5,
       "width": 32,
       "height": 11,
-      "size": 9.5,
+      "size": 9.75,
       "format": "month",
       "align": "center",
       "valign": "center"
@@ -37,7 +39,7 @@
       "y": 693.5,
       "width": 32,
       "height": 11,
-      "size": 9.5,
+      "size": 9.75,
       "format": "day",
       "align": "center",
       "valign": "center"
@@ -49,7 +51,7 @@
       "y": 693.5,
       "width": 28,
       "height": 11,
-      "size": 9.5,
+      "size": 9.75,
       "format": "wareki_year",
       "align": "center",
       "valign": "center"
@@ -59,7 +61,7 @@
       "y": 693.5,
       "width": 32,
       "height": 11,
-      "size": 9.5,
+      "size": 9.75,
       "format": "month",
       "align": "center",
       "valign": "center"
@@ -69,7 +71,7 @@
       "y": 693.5,
       "width": 32,
       "height": 11,
-      "size": 9.5,
+      "size": 9.75,
       "format": "day",
       "align": "center",
       "valign": "center"
@@ -82,7 +84,9 @@
       "width": 354,
       "height": 14,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.72,
+      "min_size": 8
     }
   ],
   "venue": [
@@ -92,7 +96,9 @@
       "width": 354,
       "height": 14,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.72,
+      "min_size": 8
     }
   ],
   "participant_count": [
@@ -105,7 +111,8 @@
       "mask": true,
       "_note": "背景の 0 を隠す",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.72
     }
   ],
   "budget_transport_amount": [
@@ -116,7 +123,8 @@
       "height": 13,
       "format": "number",
       "align": "right",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.72
     }
   ],
   "budget_transport_detail": [
@@ -125,9 +133,9 @@
       "y": 473.5,
       "width": 233,
       "height": 72,
-      "size": 9,
+      "size": 10.72,
       "overflow": "shrink",
-      "min_size": 6.5
+      "min_size": 8
     }
   ],
   "budget_transport_funding": [
@@ -161,7 +169,8 @@
       "height": 13,
       "format": "number",
       "align": "right",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.72
     }
   ],
   "budget_lodging_detail": [
@@ -170,9 +179,9 @@
       "y": 377.0,
       "width": 233,
       "height": 66,
-      "size": 9,
+      "size": 10.72,
       "overflow": "shrink",
-      "min_size": 6.5
+      "min_size": 8
     }
   ],
   "budget_lodging_funding": [
@@ -206,7 +215,8 @@
       "height": 13,
       "format": "number",
       "align": "right",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.72
     }
   ],
   "budget_entry_detail": [
@@ -215,9 +225,9 @@
       "y": 286.5,
       "width": 233,
       "height": 65,
-      "size": 9,
+      "size": 10.72,
       "overflow": "shrink",
-      "min_size": 6.5
+      "min_size": 8
     }
   ],
   "budget_entry_funding": [
@@ -251,7 +261,8 @@
       "height": 13,
       "format": "number",
       "align": "right",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.72
     }
   ],
   "budget_other_detail": [
@@ -260,9 +271,9 @@
       "y": 195.5,
       "width": 233,
       "height": 63,
-      "size": 9,
+      "size": 10.72,
       "overflow": "shrink",
-      "min_size": 6.5
+      "min_size": 8
     }
   ],
   "budget_other_funding": [
@@ -296,7 +307,8 @@
       "height": 13,
       "format": "number",
       "align": "right",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.72
     }
   ],
   "budget_income_detail": [
@@ -305,9 +317,9 @@
       "y": 105.0,
       "width": 233,
       "height": 24,
-      "size": 9,
+      "size": 10.72,
       "overflow": "shrink",
-      "min_size": 6.5,
+      "min_size": 8,
       "valign": "center"
     }
   ],
@@ -321,7 +333,8 @@
       "mask": true,
       "_note": "背景の ¥0 を隠す",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.72
     }
   ]
 }
