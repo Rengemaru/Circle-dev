@@ -176,6 +176,44 @@ class FormPackages::CheckerTest < ActiveSupport::TestCase
     assert_error result, file, "項目「schedule_day1 の plan」が 21 字で、上限（20 字）を超えている"
   end
 
+  test "背景 PDF が1ページでないと落ちる" do
+    result = check_broken do |dir|
+      path = dir.join("clubhouse/v1/templates/seiyakusho.pdf")
+      doubled = CombinePDF.parse(File.binread(path))
+      doubled << CombinePDF.parse(File.binread(path))
+      File.binwrite(path, doubled.to_pdf)
+    end
+
+    assert_error result, "clubhouse/v1/templates/seiyakusho.pdf", "背景 PDF は1ページにする（2 ページある）"
+  end
+
+  test "背景 PDF が A4 縦でないと落ちる" do
+    result = check_broken do |dir|
+      File.binwrite(dir.join("clubhouse/v1/templates/seiyakusho.pdf"), Prawn::Document.new(page_size: "LETTER").render)
+    end
+
+    assert_error result, "clubhouse/v1/templates/seiyakusho.pdf", "背景 PDF は A4 縦にする（612.0 × 792.0 pt"
+  end
+
+  test "上限いっぱいの全角文字が 8pt まで縮めても枠に入らないと落ちる" do
+    result = check_broken do |dir|
+      edit_yaml(dir.join("clubhouse/v1/package.yml")) do |data|
+        data["sections"].flat_map { |section| section["fields"] }.find { |field| field["key"] == "clubhouse_room" }["max_length"] = 300
+      end
+    end
+
+    assert_error result, "clubhouse/v1/templates/clubhouse.json", "項目「clubhouse_room」の上限 300 字（全角）が、8pt まで縮めても枠に入らない"
+  end
+
+  test "試し刷り用データで PDF にできないと落ちる" do
+    result = check_broken do |dir|
+      path = dir.join("clubhouse/v1/sample.json")
+      File.write(path, JSON.pretty_generate(JSON.parse(File.read(path)).merge("submitted_on" => "来週")))
+    end
+
+    assert_error result, "clubhouse/v1/sample.json", "試し刷りで PDF にできない：[clubhouse / 1枚目 / submitted_on] 「来週」を欄の形"
+  end
+
   test "部品が組み立てる項目名" do
     field = { "key" => "budget", "type" => "money_table", "items" => { "transport" => "交通費" }, "funding" => [ "部費" ], "income" => true }
 
