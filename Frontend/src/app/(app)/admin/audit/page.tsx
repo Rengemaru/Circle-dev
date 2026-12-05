@@ -8,7 +8,7 @@ export default function AdminAuditPage() {
     <>
       <PageHeader title="全体の操作の記録" sub="すべてのサークルと、全体の管理者の操作の記録です。" />
       <div className="grid grid-cols-2 gap-2 md:flex md:gap-3">
-        <Field label="期間" value="2026-11-01 〜 2026-12-04" className="hidden md:block md:w-[260px]" />
+        <Field label="期間" value="2026-10-01 〜 2026-12-04" className="col-span-2 md:w-[260px]" />
         <Field label="サークル" value="すべて" className="md:w-[200px]" />
         <Field label="操作の種類" value="すべて" className="md:w-[200px]" />
       </div>

@@ -28,7 +28,7 @@ export default function DocumentsPage() {
         <Field label="行事名・書類名で探す" className="col-span-2 md:w-[280px]" />
         <Field label="書類の種類" value="すべて" className="md:w-[200px]" />
         <Field label="状態" value="すべて" className="md:w-[140px]" />
-        <Field label="作成者" value="すべて" className="hidden md:block md:w-[160px]" />
+        <Field label="作成者" value="すべて" className="col-span-2 md:w-[160px]" />
       </div>
       <DataList
         rows={docs}
