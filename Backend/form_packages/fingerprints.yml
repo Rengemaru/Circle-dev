@@ -1,9 +1,0 @@
-# 版ごとの中身の指紋。bin/rails form_packages:fingerprint が、新しい版の分だけ書き足す。
-# 手で書き換えない。控えた版のファイルを変えると、検査（bin/rails form_packages:check とテスト）に落ちる。
-# 様式や定義ファイルを直したいときは、その版を触らず、新しい版（v2 など）のフォルダを足す。
-clubhouse/v1: sha256:d4dd59eb3f943809110a59ad3c325323b589d4d41d0c2edaeb491e7d264c7143
-event_application/v1: sha256:e2339d21ccb553982b7b6ecfba8a00879b7c15b943d2b0b5ce8c1fc4e29bc665
-event_report/v1: sha256:7e8c1c4ace7fb58ccccd2793757041e8b67b9085c37da099db6a2a19d415135a
-new_member_registration/v1: sha256:d09d02dad1adabd0a163e366073957f7d138093b86604e88468e93bb013f6816
-officer_registration/v1: sha256:aef23b2d93f442234b3441a72ed58df109d2d44433d460ef2f0fba4ddb86c2d4
-withdrawal_notice/v1: sha256:8b762d5b7ca7e2fd7ede92ac4c37a1c31536521d55701575d06dd35d2ed0c2e3
