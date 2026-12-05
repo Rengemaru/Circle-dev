@@ -9,21 +9,27 @@ class CircleTest < ActiveSupport::TestCase
     assert_not Circle.new(name: "").valid?
   end
 
+  test "同じ名前のサークルは作れない" do
+    circle = Circle.new(name: circles(:alpha).name)
+    assert_not circle.valid?
+    assert circle.errors.of_kind?(:name, :taken)
+  end
+
   test "部室番号は空でもよい" do
-    assert Circle.new(name: "架空サークルC").valid?
+    assert Circle.new(name: "架空サークルZ").valid?
   end
 
   test "略称は空でもよく、10字まで" do
-    assert Circle.new(name: "架空サークルC", short_name: "").valid?
-    assert Circle.new(name: "架空サークルC", short_name: "架" * 10).valid?
+    assert Circle.new(name: "架空サークルZ", short_name: "").valid?
+    assert Circle.new(name: "架空サークルZ", short_name: "架" * 10).valid?
 
-    circle = Circle.new(name: "架空サークルC", short_name: "架" * 11)
+    circle = Circle.new(name: "架空サークルZ", short_name: "架" * 11)
     assert_not circle.valid?
     assert circle.errors.of_kind?(:short_name, :too_long)
   end
 
   test "最初は活動中" do
-    assert Circle.new(name: "架空サークルC").active?
+    assert Circle.new(name: "架空サークルZ").active?
   end
 
   test "status に知らない値が入らない" do

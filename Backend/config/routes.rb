@@ -9,9 +9,15 @@ Rails.application.routes.draw do
       get "auth/login" => "auth#login"
       get "auth/callback" => "auth#callback"
       # 開発とテスト用のログイン口。本番とデモには経路そのものを置かない（config/initializers/auth.rb）
-      post "auth/dev_login" => "auth#dev_login" if Rails.application.config.x.auth.dev_login_enabled?
+      if Rails.application.config.x.auth.dev_login_enabled?
+        post "auth/dev_login" => "auth#dev_login"
+        get "auth/dev_users" => "auth#dev_users" # 開発用のログイン口で選べる利用者の一覧
+      end
 
       delete "session" => "sessions#destroy"
+
+      # 保存期限の年数など、ログインした人なら誰でも読める設定（変えるのは /admin/settings）
+      get "settings" => "settings#show"
 
       get "me" => "me#show"
       post "me" => "me#create"
@@ -25,6 +31,7 @@ Rails.application.routes.draw do
       scope "circles/:circle_id" do
         get "" => "circles#show"
         patch "" => "circles#update"
+        get "home" => "homes#show"
         get "join_requests" => "join_requests#index"
         post "join_requests" => "join_requests#create"
         get "blocks" => "blocks#index"
@@ -65,6 +72,22 @@ Rails.application.routes.draw do
       get "documents/:id/versions/:number/diff" => "document_versions#diff"
       post "documents/:id/versions/:number/revert" => "document_versions#revert"
       post "documents/:id/duplicate" => "documents#duplicate"
+
+      # 全体の管理。全体の管理者（設定 SUPER_ADMIN_EMAILS の人）だけ。Admin::BaseController で確かめる
+      namespace :admin do
+        get "home" => "homes#show"
+        get "circles" => "circles#index"
+        post "circles" => "circles#create"
+        patch "circles/:id" => "circles#update"
+        put "circles/:id/officers" => "circles#officers"
+        get "users" => "users#index"
+        post "users/:id/suspend" => "users#suspend"
+        post "users/:id/resume" => "users#resume"
+        post "users/:id/phone_views" => "users#phone_view"
+        get "audit_logs" => "audit_logs#index"
+        get "settings" => "settings#show"
+        patch "settings" => "settings#update"
+      end
     end
   end
 end

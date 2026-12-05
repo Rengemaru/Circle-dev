@@ -11,11 +11,11 @@ require "test_helper"
 #   無所属の人             サークルの中のものは 404
 #   ほかのサークルの部員   サークルの中のものは 404
 #   一般の部員             管理者の操作は 403
-#   部長・副部長           できる
+#   部長・副部長           できる（全体の管理の口は 403）
 #   全体の管理者           できる
 #
 # 1行の形：[ 方法, 住所, 送る中身, 要る役割, できたときの状態, 例外 ]
-#   要る役割 … :anyone（誰でも）、:member（部員）、:admin（管理者）
+#   要る役割 … :anyone（誰でも）、:member（部員）、:admin（管理者）、:super_admin（全体の管理者だけ）
 #   例外     … 表の決まりと違う人だけ { 人: 状態 } で書く
 class PermissionsTest < ActionDispatch::IntegrationTest
   PEOPLE = %i[anonymous suspended unaffiliated other_circle_member member president vice_president super_admin].freeze
@@ -27,8 +27,12 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     [ :patch, "/api/v1/me", { name: "架空 直した" }, :anyone, 200, {} ],
     [ :get, "/api/v1/departments/00", nil, :anyone, 200, {} ],
     [ :get, "/api/v1/circles", nil, :anyone, 200, {} ],
+    [ :get, "/api/v1/settings", nil, :anyone, 200, {} ],
     # 入部申請は誰でもできるが、学生番号のない人（全体の管理者の共用アドレスも）は 403
     [ :post, "/api/v1/circles/:gamma/join_requests", nil, :anyone, 201, { super_admin: 403 } ],
+
+    # ホーム
+    [ :get, "/api/v1/circles/:alpha/home", nil, :member, 200, {} ],
 
     # サークルの管理
     [ :get, "/api/v1/circles/:alpha", nil, :member, 200, {} ],
@@ -69,7 +73,22 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     [ :get, "/api/v1/documents/:draft/versions/1/diff", nil, :member, 200, {} ],
     [ :post, "/api/v1/documents/:draft/versions/1/revert", nil, :admin, 200, {} ],
     [ :post, "/api/v1/documents/:draft/duplicate", nil, :member, 201, {} ],
-    [ :get, "/api/v1/circles/:alpha/events?reportable=true", nil, :member, 200, {} ]
+    [ :get, "/api/v1/circles/:alpha/events?reportable=true", nil, :member, 200, {} ],
+
+    # 全体の管理（強い操作は operator_name つき）
+    [ :get, "/api/v1/admin/circles", nil, :super_admin, 200, {} ],
+    [ :post, "/api/v1/admin/circles", { name: "架空サークルE" }, :super_admin, 201, {} ],
+    [ :patch, "/api/v1/admin/circles/:beta", { status: "inactive", operator_name: "架空 操作者" }, :super_admin, 200, {} ],
+    [ :put, "/api/v1/admin/circles/:gamma/officers", { officers: [ { user_id: :unaffiliated_user, kind: "president" } ], operator_name: "架空 操作者" },
+      :super_admin, 200, {} ],
+    [ :get, "/api/v1/admin/users", nil, :super_admin, 200, {} ],
+    [ :post, "/api/v1/admin/users/:unaffiliated_user/suspend", { reason: "架空の理由", operator_name: "架空 操作者" }, :super_admin, 200, {} ],
+    [ :post, "/api/v1/admin/users/:suspended_user/resume", { operator_name: "架空 操作者" }, :super_admin, 200, {} ],
+    [ :post, "/api/v1/admin/users/:member_user/phone_views", { reason: "架空の理由", operator_name: "架空 操作者" }, :super_admin, 200, {} ],
+    [ :get, "/api/v1/admin/audit_logs", nil, :super_admin, 200, {} ],
+    [ :get, "/api/v1/admin/settings", nil, :super_admin, 200, {} ],
+    [ :patch, "/api/v1/admin/settings", { retention_years: 6 }, :super_admin, 200, {} ],
+    [ :get, "/api/v1/admin/home", nil, :super_admin, 200, {} ]
   ].freeze
 
   # 表の決まり。role は経路に要る役割、person は呼ぶ人。
@@ -79,6 +98,16 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     case person
     when :anonymous then 401
     when :suspended then 403
+    when :super_admin then success
+    else
+      return 403 if role == :super_admin # 全体の管理の口は、全体の管理者のほかは誰でも 403
+
+      expected_for_circle_people(person, role, success)
+    end
+  end
+
+  def self.expected_for_circle_people(person, role, success)
+    case person
     when :unaffiliated, :other_circle_member then role == :anyone ? success : 404
     when :member then role == :admin ? 403 : success
     else success
@@ -131,7 +160,10 @@ class PermissionsTest < ActionDispatch::IntegrationTest
   def ids
     @ids ||= {
       alpha: circles(:alpha).id,
+      beta: circles(:beta).id,
       gamma: circles(:gamma).id,
+      member_user: users(:member).id,
+      suspended_user: users(:suspended).id,
       pending_request: join_requests(:other_to_alpha).id,
       decided_request: join_requests(:member_to_alpha).id,
       block: circle_blocks(:staff_blocked_by_alpha).id,

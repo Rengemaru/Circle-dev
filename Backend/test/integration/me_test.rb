@@ -85,6 +85,8 @@ class MeTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_equal "validation_failed", json.dig("error", "code")
     assert_includes json.dig("error", "details").map { |d| d["field"] }, "name"
+    name = json.dig("error", "details").find { |d| d["field"] == "name" }
+    assert_equal [ "blank", "氏名を入力してください" ], name.values_at("code", "message"), "モデルの決まりの文も日本語"
   end
 
   test "初回登録：学生は卒業後に残すかを選ばないと 422" do
@@ -118,5 +120,37 @@ class MeTest < ActionDispatch::IntegrationTest
       get "/api/v1/me"
       assert_equal false, json.dig("user", "super_admin")
     end
+  end
+
+  test "却下された入部申請も出る（申請した日・却下された日・何回目かつき）。受理されたもの・部員のサークルの分は出ない" do
+    user = users(:unaffiliated)
+    rejected = JoinRequest.create!(circle: circles(:beta), user: user, status: :rejected, decided_by: users(:other_circle_member), decided_at: 1.day.ago,
+                                   created_at: 3.days.ago)
+    JoinRequest.create!(circle: circles(:gamma), user: user, status: :accepted, decided_at: 1.day.ago)
+    sign_in_as user
+    get "/api/v1/me"
+    rows = json["join_requests"]
+    assert_equal [ circles(:beta).id ], rows.map { |r| r["circle_id"] }
+    assert_equal [ rejected.id, "rejected", 1 ], rows.first.values_at("id", "status", "attempt")
+    assert rows.first["decided_at"].present?
+    assert rows.first["created_at"].present?
+  end
+
+  test "却下のあとで申し込み直すと、新しい申請（申請中・2回目）だけが出る" do
+    user = users(:unaffiliated)
+    JoinRequest.create!(circle: circles(:beta), user: user, status: :rejected, decided_at: 2.days.ago, created_at: 3.days.ago)
+    again = JoinRequest.create!(circle: circles(:beta), user: user, status: :pending)
+    sign_in_as user
+    get "/api/v1/me"
+    assert_equal [ [ again.id, "pending", 2, nil ] ], json["join_requests"].map { |r| r.values_at("id", "status", "attempt", "decided_at") }
+  end
+
+  test "ブロック中のサークルへの申請は、本人には申請中のまま見える（ブロックされたことは見せない）" do
+    sign_in_as users(:staff)
+    JoinRequest.create!(circle: circles(:alpha), user: users(:staff), status: :pending)
+    get "/api/v1/me"
+    row = json["join_requests"].find { |r| r["circle_id"] == circles(:alpha).id }
+    assert_equal "pending", row["status"]
+    assert_not_includes response.body, "block"
   end
 end

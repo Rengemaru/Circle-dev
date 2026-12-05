@@ -1,0 +1,99 @@
+# 日本語の文（config/application.rb で既定の言葉を ja にしている）。
+#
+# 使い道は、モデルの入力の決まりに合わなかったときの文（422 の details の message。ApiResponses#render_validation_failed）。
+# message は「項目名＋理由」（例：氏名を入力してください）。画面はこの文をそのまま出せる。
+# details の code（blank、taken など）は英語のまま変わらない。画面で出し分けるときは code を使う。
+#
+# gem（rails-i18n）は入れていない。モデルの決まりに出てくる理由だけを書いた。
+# 決まりを足して、ここにない理由が出たら英語になる（config.i18n.fallbacks）。そのときはここに1行足す。
+ja:
+  errors:
+    format: "%{attribute}%{message}"
+    messages:
+      accepted: "を受け入れてください"
+      blank: "を入力してください"
+      confirmation: "が一致しません"
+      empty: "を入力してください"
+      equal_to: "は%{count}にしてください"
+      even: "は偶数にしてください"
+      exclusion: "は使えません"
+      greater_than: "は%{count}より大きい値にしてください"
+      greater_than_or_equal_to: "は%{count}以上にしてください"
+      in: "は%{count}の範囲にしてください"
+      inclusion: "は一覧から選んでください"
+      invalid: "が正しくありません"
+      less_than: "は%{count}より小さい値にしてください"
+      less_than_or_equal_to: "は%{count}以下にしてください"
+      model_invalid: "入力を確かめてください: %{errors}"
+      not_a_number: "は数字で入力してください"
+      not_an_integer: "は整数で入力してください"
+      odd: "は奇数にしてください"
+      other_than: "は%{count}以外にしてください"
+      present: "は空にしてください"
+      required: "を選んでください"
+      taken: "はすでに使われています"
+      too_long: "は%{count}文字以内で入力してください"
+      too_short: "は%{count}文字以上で入力してください"
+      wrong_length: "は%{count}文字で入力してください"
+  activerecord:
+    errors:
+      messages:
+        record_invalid: "入力を確かめてください: %{errors}"
+        restrict_dependent_destroy:
+          has_one: "%{record}があるため消せません"
+          has_many: "%{record}があるため消せません"
+    models:
+      user: 利用者
+      circle: サークル
+      advisor: 顧問
+      membership: 所属
+      officer: 役員
+      join_request: 入部申請
+      circle_block: ブロック
+      document: 書類
+      document_version: 書類の版
+      event: 行事
+      setting: 設定
+      audit_log: 操作の記録
+    attributes:
+      user:
+        entra_oid: Microsoft の利用者番号
+        email: メールアドレス
+        student_id: 学生番号
+        name: 氏名
+        phone: 電話番号
+        graduation_year: 卒業予定の年度
+        keep_after_graduation: 卒業後にデータを残すか
+      circle:
+        name: 団体名
+        short_name: 略称
+        room_number: 部室番号
+        status: 状態
+      advisor:
+        circle: サークル
+        name: 氏名
+        title: 職名
+        phone: 電話番号
+        position: 並び順
+      membership:
+        circle: サークル
+        user: 利用者
+        joined_at: 入部した日
+        entry_form: 入部届の印
+        withdrawal_form: 退部届の印
+      officer:
+        circle: サークル
+        membership: 役員にする人
+        kind: 役
+        position: 行の位置
+      join_request:
+        status: 状態
+      circle_block:
+        user_id: ブロックする人
+      document:
+        kind: 書類の種類
+      setting:
+        key: 設定の名前
+        value: 設定の値
+      audit_log:
+        action: 操作の種類
