@@ -37,6 +37,8 @@ if Rails.env.development?
 
   circle_a = Circle.find_or_create_by!(name: "架空サークルA") { |circle| circle.room_number = "A-101" }
   circle_b = Circle.find_or_create_by!(name: "架空サークルB")
+  # 全体の管理者のホーム（管理者がいないサークル）と、管理者の指定を試すためのサークル。部員も管理者もいない
+  Circle.find_or_create_by!(name: "架空サークルC")
 
   join = lambda do |circle, user|
     Membership.active.find_or_create_by!(circle: circle, user: user) do |membership|
