@@ -1,0 +1,9 @@
+alpha_accept:
+  actor: president
+  actor_name: 架空 一郎
+  circle: alpha
+  action: accept_join_request
+  target_type: JoinRequest
+  target_id: 1
+  detail:
+    note: 架空の記録

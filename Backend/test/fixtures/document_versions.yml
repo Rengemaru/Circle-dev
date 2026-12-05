@@ -1,0 +1,20 @@
+alpha_camp_application_v1:
+  document: alpha_camp_application
+  number: 1
+  kind: save
+  content:
+    event_name: 架空の夏合宿
+  message: 最初の保存
+  template_set: v1
+  author: president
+  author_name: 架空 一郎
+
+alpha_officer_report_v1:
+  document: alpha_officer_report
+  number: 1
+  kind: confirm
+  content:
+    circle_name: 架空サークルA
+  template_set: v1
+  author: vice_president
+  author_name: 架空 二郎

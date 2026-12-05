@@ -1,0 +1,19 @@
+camp_participant_1:
+  document_version: alpha_camp_application_v1
+  list: participants
+  position: 1
+  user: member
+  student_id: "9900003"
+  name: 架空 三子
+  extra:
+    department: 架空学科
+
+camp_responsible:
+  document_version: alpha_camp_application_v1
+  list: responsible
+  position: 1
+  user: president
+  student_id: "9900001"
+  name: 架空 一郎
+  extra:
+    phone: 000-0000-0001

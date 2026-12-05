@@ -1,0 +1,11 @@
+member_to_alpha:
+  circle: alpha
+  user: member
+  status: accepted
+  decided_by: president
+  decided_at: <%= 30.days.ago.to_fs(:db) %>
+
+other_to_alpha:
+  circle: alpha
+  user: other_circle_member
+  status: pending
