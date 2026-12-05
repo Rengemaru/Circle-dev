@@ -110,4 +110,36 @@ class SuspendedCircleTest < ActionDispatch::IntegrationTest
     api :put, "/api/v1/documents/#{@draft.id}/autosave", content: { event_name: "控え" }
     assert_response :ok
   end
+
+  # 全体の管理の口のうち、止まっているサークルにも効く2つ（例外）。Admin::CirclesController の頭の説明を参照
+  test "例外：全体の管理者は、止まっているサークルの管理者を指定できる（再開の前に決めるため）" do
+    sign_in_as users(:super_admin)
+    api :put, "/api/v1/admin/circles/#{@alpha.id}/officers",
+        officers: [ { user_id: users(:member).id, kind: "president" } ], operator_name: "架空 操作者"
+    assert_response :ok
+    assert_equal [ users(:member).id ], json["officers"].map { |row| row.dig("user", "id") }
+    assert @alpha.reload.inactive?, "指定しても、止まったまま"
+  end
+
+  test "例外：全体の管理者が再開すると、管理者がまた書ける" do
+    sign_in_as users(:super_admin)
+    api :patch, "/api/v1/admin/circles/#{@alpha.id}", status: "active", operator_name: "架空 操作者"
+    assert_response :ok
+    assert_equal "active", json.dig("circle", "status")
+
+    sign_in_as users(:president)
+    api :patch, "/api/v1/circles/#{@alpha.id}", room_number: "A-202"
+    assert_response :ok
+  end
+
+  test "全体の管理者が止めると、そのサークルへの書き込みは次の操作から 403 になる" do
+    @alpha.update!(status: :active)
+    sign_in_as users(:super_admin)
+    api :patch, "/api/v1/admin/circles/#{@alpha.id}", status: "inactive", operator_name: "架空 操作者"
+    assert_response :ok
+
+    sign_in_as users(:member)
+    api :put, "/api/v1/documents/#{@draft.id}/autosave", content: { event_name: "控え" }
+    assert_equal [ 403, "circle_suspended" ], [ response.status, error_code ]
+  end
 end
