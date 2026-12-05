@@ -1,0 +1,149 @@
+module Documents
+  # 書類の記入内容（配置データの項目名 → 値。sample.json と同じ形）を、定義ファイルにしたがって組み立てる。
+  #
+  #   content = Documents::Content.new(kind: DocumentKind.find("event_application"), circle:, user:)
+  #   content.initial        … 作るとき。default と auto を埋める
+  #   content.build(入力)    … 自動保存・保存・確定のとき。画面から来た値に、サーバーが決める値を重ねる
+  #
+  # 画面から受け取るのは入力欄の項目だけ。次の項目は送られてきても捨てて、サーバーが入れ直す：
+  #   - auto の項目と roster（自動で並ぶ一覧）… 保存・確定のたびに、その時点の値を取り直す（開発者の決定・2026-12-05）
+  #   - computed（人数、日数、年度）、予定の「N日目の日付」、お金の合計
+  # 部員を選ぶ欄（member_list）は、学生番号か user_id で候補から引き直し、学生番号の順に並べる。
+  # 候補にいない人の行は user_id が空のまま残し、Validator が 422 にする。
+  # 部員から1人選ぶ欄（person）は、学生番号が在籍中の部員のものかを Validator が確かめる。
+  class Content
+    def initialize(kind:, circle:, user:)
+      @kind = kind
+      @definition = kind.definition
+      @sources = Sources.new(circle:, user:)
+    end
+
+    def initial = build({}, defaults: true)
+
+    # 在籍中の部員の学生番号（部員から1人選ぶ欄の確かめに使う）
+    def member_student_ids = members_by_student_id.keys
+
+    def build(input, defaults: false)
+      input = input.respond_to?(:to_unsafe_h) ? input.to_unsafe_h : input.to_h
+      input = input.deep_stringify_keys
+      data = {}
+      @definition.fields.each { |field| data.merge!(field_values(field, input, defaults)) }
+      @definition.auto.each { |key, source| data.merge!(auto_values(key, source)) }
+      @definition.fields.each { |field| data.merge!(derived_values(field, data)) }
+      @definition.computed.each { |key, spec| data.merge!(Calculations.run(key, spec, data)) }
+      data
+    end
+
+    private
+
+    def field_values(field, input, defaults)
+      key = field["key"].to_s
+      case field["type"]
+      when "person" then person_values(field, key, input, defaults)
+      when "member_list" then { key => member_rows(field, input.key?(key) ? input[key] : default_value(field, defaults)) }
+      when "roster" then { key => Array(@sources.resolve(field["source"])) }
+      when "daily_schedule" then schedule_values(field, key, input)
+      when "money_table" then money_values(field, key, input)
+      when "number" then { key => integer_or_raw(input.key?(key) ? input[key] : default_value(field, defaults)) }
+      when "checkboxes" then { key => input.key?(key) ? input[key] : (default_value(field, defaults) || []) }
+      else { key => input.key?(key) ? input[key] : default_value(field, defaults) }
+      end
+    end
+
+    def default_value(field, defaults)
+      return nil unless defaults && @sources.known?(field["default"])
+
+      @sources.resolve(field["default"])
+    end
+
+    # 学生番号が在籍中の部員のものなら、氏名はその人の登録どおりにする（画面の値を信じない）。
+    # 学部・学科・電話番号は、画面で直した値をそのまま使う。部員でない学生番号は Validator が 422 にする。
+    def person_values(field, key, input, defaults)
+      person = default_value(field, defaults) || {}
+      values = Array(field["parts"]).to_h do |part|
+        name = "#{key}_#{part}"
+        [ name, input.key?(name) ? input[name] : person[part] ]
+      end
+      member = members_by_student_id[values["#{key}_student_id"].to_s]
+      values["#{key}_name"] = member["name"] if member && values.key?("#{key}_name")
+      values
+    end
+
+    def members_by_student_id
+      @members_by_student_id ||= Array(@sources.resolve("circle.members")).index_by { |row| row["student_id"] }
+    end
+
+    # 行は { "student_id" } か { "user_id" } で受け取り、候補から引き直す（氏名は画面の値を信じない）
+    def member_rows(field, rows)
+      return rows unless rows.nil? || rows.is_a?(Array)
+
+      candidates = Array(field["candidates"]).flat_map { |source| Array(@sources.resolve(source)) }
+      by_user = candidates.index_by { |row| row["user_id"] }
+      by_student = candidates.index_by { |row| row["student_id"] }
+      resolved = Array(rows).filter_map do |row|
+        next nil if row.blank?
+        next { "user_id" => nil, "student_id" => nil, "name" => row.to_s } unless row.is_a?(Hash)
+
+        row = row.stringify_keys
+        by_user[row["user_id"]] || by_student[row["student_id"].to_s] ||
+          { "user_id" => nil, "student_id" => row["student_id"]&.to_s, "name" => row["name"]&.to_s }
+      end
+      resolved.uniq { |row| row["user_id"] || row }.sort_by { |row| [ row["user_id"] ? 0 : 1, row["student_id"].to_s ] }
+    end
+
+    def schedule_values(field, key, input)
+      (1..field["max_days"].to_i).to_h do |day|
+        name = "#{key}_day#{day}"
+        rows = input[name]
+        rows = Array(rows).filter_map { |row| schedule_row(row) } if rows.nil? || rows.is_a?(Array)
+        [ name, rows ]
+      end
+    end
+
+    def schedule_row(row)
+      return row unless row.is_a?(Hash)
+
+      row = row.stringify_keys.slice(*FormPackages::Catalog::SCHEDULE_COLUMNS)
+      row.values.all?(&:blank?) ? nil : row
+    end
+
+    def money_values(field, key, input)
+      values = {}
+      Array(field["items"]&.keys).each do |item|
+        values["#{key}_#{item}_amount"] = integer_or_raw(input["#{key}_#{item}_amount"])
+        values["#{key}_#{item}_detail"] = input["#{key}_#{item}_detail"]
+        values["#{key}_#{item}_funding"] = input["#{key}_#{item}_funding"] || [] if field["funding"]
+      end
+      if field["income"]
+        values["#{key}_income_amount"] = integer_or_raw(input["#{key}_income_amount"])
+        values["#{key}_income_detail"] = input["#{key}_income_detail"]
+      end
+      values
+    end
+
+    def auto_values(key, source)
+      value = @sources.resolve(source)
+      return { key => value } unless FormPackages::Catalog::SOURCES[source] == :person
+
+      FormPackages::Catalog::PERSON_PARTS.to_h { |part| [ "#{key}_#{part}", value&.dig(part) ] }
+    end
+
+    # 部品の中で計算するもの：予定の「N日目の日付」と、お金の合計
+    def derived_values(field, data)
+      key = field["key"].to_s
+      case field["type"]
+      when "daily_schedule" then Calculations.schedule_dates(key, field, data)
+      when "money_table" then { "#{key}_total" => Calculations.money_total(key, field, data) }
+      else {}
+      end
+    end
+
+    # 数字の欄は整数にそろえる。数字に読めない値はそのまま残し、Validator が 422 にする
+    def integer_or_raw(value)
+      return nil if value.nil? || value == ""
+      return value if value.is_a?(Integer)
+
+      Integer(value.to_s, 10, exception: false) || value
+    end
+  end
+end
