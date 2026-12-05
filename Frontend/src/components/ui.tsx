@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-type Variant = "primary" | "secondary" | "danger" | "link";
+export type Variant = "primary" | "secondary" | "danger" | "link";
 const buttonStyle: Record<Variant, string> = {
   primary: "px-4 py-2 border bg-primary text-white border-primary",
   secondary: "px-4 py-2 border bg-surface text-ink border-line",
@@ -9,8 +9,12 @@ const buttonStyle: Record<Variant, string> = {
   link: "py-1 text-primary",
 };
 
+// スマホ幅では、押せる範囲の高さを 44px にする（min-h-11）。PC 幅は元の高さのまま。
+export const buttonClass = (variant: Variant = "primary", full = false) =>
+  `inline-flex min-h-11 items-center justify-center rounded-md text-sm font-medium whitespace-nowrap md:min-h-0 ${buttonStyle[variant]} ${full ? "w-full" : "w-fit"}`;
+
 export function Button({ children, variant = "primary", href, full }: { children: ReactNode; variant?: Variant; href?: string; full?: boolean }) {
-  const cls = `inline-flex items-center justify-center rounded-md text-sm font-medium whitespace-nowrap ${buttonStyle[variant]} ${full ? "w-full" : "w-fit"}`;
+  const cls = buttonClass(variant, full);
   if (href) return <Link href={href} className={cls}>{children}</Link>;
   return <button type="button" className={cls}>{children}</button>;
 }
@@ -58,7 +62,7 @@ export function Field({ label, value, className = "", readOnly }: { label: strin
   return (
     <label className={`block ${className}`}>
       <span className="block text-xs text-sub mb-1.5">{label}</span>
-      <input defaultValue={value} readOnly={readOnly} className={`w-full rounded-md border border-line px-3 py-2 text-sm ${readOnly ? "bg-bg text-sub" : "bg-surface"}`} />
+      <input defaultValue={value} readOnly={readOnly} className={`min-h-11 w-full rounded-md border border-line px-3 py-2 text-sm md:min-h-0 ${readOnly ? "bg-bg text-sub" : "bg-surface"}`} />
     </label>
   );
 }
@@ -117,7 +121,7 @@ export function Item({ title, badges, body, meta, actions, leading }: { title: R
       </div>
       {body && <div>{body}</div>}
       {meta && <div className="text-xs text-sub">{meta}</div>}
-      {actions && <div className="flex flex-wrap items-center gap-x-3 gap-y-1">{actions}</div>}
+      {actions && <div className="-mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:mb-0">{actions}</div>}
     </div>
   );
 }
@@ -132,7 +136,7 @@ export function RadioGroup({ label, name, options, value }: { label: string; nam
       <legend className="text-xs text-sub mb-2">{label}</legend>
       <div className="flex gap-5">
         {options.map((o) => (
-          <label key={o} className="flex items-center gap-1.5">
+          <label key={o} className="flex min-h-11 items-center gap-1.5 md:min-h-0">
             <input type="radio" name={name} defaultChecked={o === value} className="size-4 accent-primary" />
             {o}
           </label>
