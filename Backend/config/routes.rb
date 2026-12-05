@@ -27,12 +27,15 @@ Rails.application.routes.draw do
         patch "" => "circles#update"
         get "join_requests" => "join_requests#index"
         post "join_requests" => "join_requests#create"
+        get "blocks" => "blocks#index"
+        post "blocks" => "blocks#create"
       end
 
       # 1つのものへの操作。サークルはそのものから引く（ほかのサークルのものは 404）
       post "join_requests/:id/accept" => "join_requests#accept"
       post "join_requests/:id/reject" => "join_requests#reject"
       delete "join_requests/:id" => "join_requests#destroy"
+      delete "blocks/:id" => "blocks#destroy"
     end
   end
 end
