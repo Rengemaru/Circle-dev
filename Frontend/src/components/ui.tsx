@@ -67,12 +67,32 @@ export function Field({ label, value, className = "", readOnly }: { label: strin
   );
 }
 
+// 自動で入って、本人は変えられない値（学生番号、学科）
+export function AutoValue({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="rounded-md bg-bg px-3 py-2.5">
+      <span className="block text-xs text-sub">{label}</span>
+      {children}
+    </div>
+  );
+}
+
 export function Callout({ children, tone = "warning" }: { children: ReactNode; tone?: "warning" | "primary" }) {
   return <div className={`rounded-lg px-4 py-3 ${tone === "warning" ? "bg-warning-soft" : "bg-primary-soft"}`}>{children}</div>;
 }
 
 export function Note({ children }: { children: ReactNode }) {
   return <p className="text-xs text-sub">{children}</p>;
+}
+
+// 電話番号を誰がいつ見られるか。初回登録とプロフィールで同じ文を出す。
+export function PhoneNote() {
+  return (
+    <Note>
+      電話番号は、書類の責任者・代表者・役員の欄に入ります。書類に入った番号は、同じサークルの部員にも見えます。
+      そのほかに見られるのは、緊急のときの全体の管理者（執行部）だけです。見るたびに、理由と日時が操作の記録に残ります。
+    </Note>
+  );
 }
 
 export type Column<T> = { header: string; cell: (row: T) => ReactNode; width?: string };
@@ -149,7 +169,7 @@ export function RadioGroup({ label, name, options, value }: { label: string; nam
 export function KeepAfterGraduation({ value }: { value: boolean }) {
   const options = [
     { on: true, title: "残す", text: "過去の名簿に、氏名と学生番号がそのまま残ります。" },
-    { on: false, title: "残さない", text: "過去の名簿では「匿名」と表示されます。" },
+    { on: false, title: "残さない", text: "過去の名簿では「匿名」と表示されます。履歴と操作の記録でも匿名になります。" },
   ];
   return (
     <fieldset className="space-y-2.5">
