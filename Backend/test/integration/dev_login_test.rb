@@ -5,6 +5,8 @@ class DevLoginTest < ActionDispatch::IntegrationTest
   test "架空の利用者のアドレスで入ると、その人として扱われる" do
     sign_in_as users(:president)
     assert_equal users(:president).id, json.dig("user", "id")
+    assert_match(/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/, session[:user_id], "ログイン状態に入る利用者の番号は UUID")
+    assert_equal users(:president).id, session[:user_id]
 
     get "/api/v1/me"
     assert_response :ok

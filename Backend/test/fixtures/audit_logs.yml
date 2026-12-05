@@ -4,6 +4,6 @@ alpha_accept:
   circle: alpha
   action: accept_join_request
   target_type: JoinRequest
-  target_id: 1
+  target_id: <%= ActiveRecord::FixtureSet.identify(:member_to_alpha, :uuid) %> # join_requests の member_to_alpha
   detail:
     note: 架空の記録

@@ -5,6 +5,11 @@ class AuditLogTest < ActiveSupport::TestCase
     assert audit_logs(:alpha_accept).valid?
   end
 
+  test "何に対しての記録かを UUID で指せる" do
+    log = audit_logs(:alpha_accept)
+    assert_equal join_requests(:member_to_alpha).id, log.target_id
+  end
+
   test "記録を足せる（全体の操作はサークルが空）" do
     log = AuditLog.new(actor: users(:president), actor_name: "架空 一郎", action: "change_settings",
                        operator_name: "架空 執行部員", detail: { "before" => 5, "after" => 6 })

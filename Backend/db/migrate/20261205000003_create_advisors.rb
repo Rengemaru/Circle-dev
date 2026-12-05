@@ -1,8 +1,8 @@
 # 顧問。ログインしない。サークルごとに複数。
 class CreateAdvisors < ActiveRecord::Migration[8.1]
   def change
-    create_table :advisors do |t|
-      t.references :circle, null: false, foreign_key: true
+    create_table :advisors, id: :uuid do |t|
+      t.references :circle, type: :uuid, null: false, foreign_key: true
       t.string :name, null: false
       t.string :title
       t.string :phone

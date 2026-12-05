@@ -29,6 +29,12 @@ module CircleApi
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # 表の id は全部 UUID（Notion「DB 設計」§3、2026-12-05 TASK_08 の決定）。
+    # bin/rails generate で作る新しい表とひも（references）も UUID になるようにする。
+    config.generators do |g|
+      g.orm :active_record, primary_key_type: :uuid
+    end
+
     # ログイン状態は Rails 標準の暗号化 Cookie で持つ（Notion「認証の設計」2-3）。
     # API 専用の設定には Cookie とセッションの部品が入っていないので、ここで足す（gem は増えない）。
     # - JavaScript から読めない（httponly）、ほかのサイトからの送信には付かない（same_site: :lax）
