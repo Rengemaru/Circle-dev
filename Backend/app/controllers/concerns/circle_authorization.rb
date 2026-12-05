@@ -16,6 +16,10 @@
 #   circle = circle_for_admin!(params[:circle_id])    # 管理者・全体だけ通る
 #   require_admin_of!(join_request.circle)            # /join_requests/:id のように、もの から サークルを引くとき
 #
+# 止まっているサークル（circles.status が inactive）は読むだけ（開発者の決定・2026-12-05）：
+#   書き込みの操作では、権限を確かめた後に require_active!(circle) を呼ぶ → 止まっていれば 403（circle_suspended）
+#   全体の管理者も同じ。直したいときは、全体の管理者が再開してから直す。読む操作と PDF は通す
+#
 # 役割は毎回 DB から引く。役員を入れ替えたら、次の操作から切り替わる。
 module CircleAuthorization
   extend ActiveSupport::Concern
@@ -45,6 +49,12 @@ module CircleAuthorization
     role = role_in(circle)
     raise ApiResponses::NotFound if role.nil?
     raise ApiResponses::Forbidden if role == :member
+
+    circle
+  end
+
+  def require_active!(circle)
+    raise ApiResponses::CircleSuspended unless circle.active?
 
     circle
   end

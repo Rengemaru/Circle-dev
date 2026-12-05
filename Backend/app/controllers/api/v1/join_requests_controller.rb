@@ -31,7 +31,7 @@ module Api
         return render_error(:forbidden, "student_id_required", "学生番号のないアカウントは入部申請できません") if user.student_id.nil?
         return render_error(:forbidden, "not_registered", "先に初回登録をしてください") unless user.registered?
 
-        circle = Circle.active.find_by(id: params[:circle_id]) || raise(ApiResponses::NotFound)
+        circle = require_active!(find_circle!(params[:circle_id]))
         return render_error(:conflict, "already_member", "すでにこのサークルの部員です") if user.memberships.active.exists?(circle_id: circle.id)
         return render_error(:conflict, "already_requested", "すでに申請中です") if user.join_requests.pending.exists?(circle_id: circle.id)
 
@@ -94,6 +94,8 @@ module Api
         require_admin_of!(request.circle)
         # ブロック中の人の申請は、管理者にも「ない」ものとして扱う
         raise ApiResponses::NotFound unless JoinRequest.visible_to_admins.exists?(id: request.id)
+
+        require_active!(request.circle) # 受理・却下・履歴を消す、はどれも書き込み
 
         request
       end

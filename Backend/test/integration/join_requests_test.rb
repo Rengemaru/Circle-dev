@@ -72,14 +72,17 @@ class JoinRequestsTest < ActionDispatch::IntegrationTest
     assert_equal "already_requested", error_code
   end
 
-  test "ないサークルと、止まっているサークルには申請できない（404）" do
+  test "ないサークルには申請できない（404）。止まっているサークルは 403（circle_suspended）" do
     sign_in_as users(:unaffiliated)
     api :post, "/api/v1/circles/#{SecureRandom.uuid}/join_requests"
     assert_response :not_found
     api :post, "/api/v1/circles/not-a-uuid/join_requests"
     assert_response :not_found
-    api :post, "/api/v1/circles/#{circles(:dormant).id}/join_requests"
-    assert_response :not_found
+    assert_no_difference -> { JoinRequest.count } do
+      api :post, "/api/v1/circles/#{circles(:dormant).id}/join_requests"
+    end
+    assert_response :forbidden
+    assert_equal "circle_suspended", error_code
   end
 
   # ---- ブロック中の人の申請 ----

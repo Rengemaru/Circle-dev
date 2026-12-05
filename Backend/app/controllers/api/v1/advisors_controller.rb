@@ -16,7 +16,7 @@ module Api
       end
 
       def create
-        circle = circle_for_admin!(params[:circle_id])
+        circle = require_active!(circle_for_admin!(params[:circle_id]))
         advisor = circle.advisors.new(advisor_params)
         advisor.position = circle.advisors.maximum(:position).to_i + 1 unless params.key?(:position)
         saved = Advisor.transaction do
@@ -54,7 +54,7 @@ module Api
 
       def find_advisor_for_admin!
         advisor = Advisor.find_by(id: params[:id]) || raise(ApiResponses::NotFound)
-        require_admin_of!(advisor.circle)
+        require_active!(require_admin_of!(advisor.circle)) # 直す・外す、はどちらも書き込み
         advisor
       end
 

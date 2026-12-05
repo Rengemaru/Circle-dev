@@ -13,7 +13,7 @@ module Api
       end
 
       def update
-        circle = circle_for_admin!(params[:circle_id])
+        circle = require_active!(circle_for_admin!(params[:circle_id]))
         entries = params.permit(officers: %i[membership_id kind])[:officers]
         return render_invalid([ invalid_detail(:officers, :blank, "officers に役員の並びを送ってください") ]) unless entries.is_a?(Array)
 
