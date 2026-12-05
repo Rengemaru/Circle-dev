@@ -1,0 +1,94 @@
+# 報告書・会計報告（③-09 報告書、③-10 決算書）の定義ファイル。
+# 書き方は「書類のまとまりの設計」（Notion）の §2-4 と §6 を見る。
+# この版のフォルダ（v2）は書き換えない。直したいときは v3 のフォルダを足す。
+id: event_report
+version: 2
+name: 報告書・会計報告
+description: 申請が確定した行事について、行事の後に報告書と会計報告（様式名は決算書）を作る。
+who_can_create: member
+note: Excel のとおり中央寄せ・縦そろえにした。決算書の金額の欄が出なかったのを直した
+event: confirmed
+
+auto:
+  circle_name: circle.name
+
+sections:
+  - title: 行事の内容
+    fields:
+      - key: event_name
+        label: 行事名
+        type: text
+        max_length: 42
+        default: event.event_name
+        required: true
+      - key: start_at
+        label: 開始日時
+        type: datetime
+        default: event.start_at
+        required: true
+      - key: end_at
+        label: 終了日時
+        type: datetime
+        default: event.end_at
+        required: true
+      - key: venue
+        label: 場所
+        type: text
+        max_length: 42
+        default: event.venue
+        required: true
+      - key: participant_count
+        label: 参加人数
+        type: number
+        default: event.participant_count
+        required: true
+
+  - title: 結果
+    fields:
+      - key: report_result
+        label: 成果・結果
+        type: textarea
+        max_length: 1500
+        required: true
+      - key: report_other
+        label: その他の報告
+        type: textarea
+        max_length: 392
+      - key: report_attachments
+        label: 添付書類
+        type: checkboxes
+        options: [プログラム等, 賞状]
+      - key: report_attachments_other
+        label: 添付書類（その他）
+        type: text
+        max_length: 7
+
+  - title: かかった費用
+    fields:
+      - key: settlement
+        label: 会計報告
+        type: money_table
+        items:
+          transport: 交通費
+          lodging: 宿泊費
+          entry: 参加費
+          other: その他
+        income: true
+        max_amount: 9999999
+        max_length: { detail: 280, income_detail: 112 }
+        default: event.budget
+        help: 最初は申請のときの見込み額が入っている
+
+  - title: 提出
+    fields:
+      - key: report_submitted_on
+        label: 報告書の提出日
+        type: date
+        default: today
+        required: true
+
+templates:
+  - file: houkoku
+    title: ③-09 行事・集会等報告書
+  - file: sankanegai_kessan
+    title: ③-10 行事・集会等決算書

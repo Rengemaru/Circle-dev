@@ -1,0 +1,237 @@
+{
+  "_background": "Docs/forms/pdf/③-10_行事・集会等決算書.pdf",
+  "_note": "費目ごとに settlement_<費目>_amount / settlement_<費目>_detail（費目は予算書と同じ）。収入 settlement_income_amount / settlement_income_detail、合計 settlement_total。様式では金額が予算書を参照する数式で 0 が印字されるため、金額と合計の欄は白で隠してから書く。日程の欄は様式では空欄なので「令和◯年◯月◯日～令和◯年◯月◯日」を1行で書く。",
+  "circle_name": [
+    {
+      "x": 165,
+      "y": 719,
+      "width": 336,
+      "height": 14,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 10.48,
+      "min_size": 8,
+      "align": "center"
+    }
+  ],
+  "start_at": [
+    {
+      "x": 165,
+      "y": 695.5,
+      "width": 125,
+      "height": 13,
+      "size": 9.53,
+      "format": "wareki_date",
+      "suffix": " ～",
+      "overflow": "shrink",
+      "valign": "center",
+      "min_size": 8,
+      "align": "center"
+    }
+  ],
+  "end_at": [
+    {
+      "x": 282,
+      "y": 695.5,
+      "width": 208,
+      "height": 13,
+      "size": 9.53,
+      "format": "wareki_date",
+      "overflow": "shrink",
+      "valign": "center",
+      "min_size": 8,
+      "align": "center"
+    }
+  ],
+  "event_name": [
+    {
+      "x": 165,
+      "y": 671,
+      "width": 336,
+      "height": 14,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 10.48,
+      "min_size": 8,
+      "align": "center"
+    }
+  ],
+  "venue": [
+    {
+      "x": 165,
+      "y": 646.5,
+      "width": 336,
+      "height": 14,
+      "overflow": "shrink",
+      "valign": "center",
+      "size": 10.48,
+      "min_size": 8,
+      "align": "center"
+    }
+  ],
+  "participant_count": [
+    {
+      "x": 165,
+      "y": 621.5,
+      "width": 336,
+      "height": 14,
+      "format": "people",
+      "valign": "center",
+      "size": 10.48,
+      "align": "center"
+    }
+  ],
+  "settlement_transport_amount": [
+    {
+      "x": 133,
+      "y": 406.3,
+      "width": 98,
+      "height": 12,
+      "format": "number",
+      "align": "right",
+      "valign": "center",
+      "mask": true,
+      "size": 10.48,
+      "overflow": "shrink",
+      "min_size": 8
+    }
+  ],
+  "settlement_transport_detail": [
+    {
+      "x": 270,
+      "y": 478.5,
+      "width": 228,
+      "height": 80,
+      "size": 10.48,
+      "overflow": "shrink",
+      "min_size": 8,
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "settlement_lodging_amount": [
+    {
+      "x": 133,
+      "y": 319.1,
+      "width": 98,
+      "height": 12,
+      "format": "number",
+      "align": "right",
+      "valign": "center",
+      "mask": true,
+      "size": 10.48,
+      "overflow": "shrink",
+      "min_size": 8
+    }
+  ],
+  "settlement_lodging_detail": [
+    {
+      "x": 270,
+      "y": 391.3,
+      "width": 228,
+      "height": 80,
+      "size": 10.48,
+      "overflow": "shrink",
+      "min_size": 8,
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "settlement_entry_amount": [
+    {
+      "x": 133,
+      "y": 231.9,
+      "width": 98,
+      "height": 12,
+      "format": "number",
+      "align": "right",
+      "valign": "center",
+      "mask": true,
+      "size": 10.48,
+      "overflow": "shrink",
+      "min_size": 8
+    }
+  ],
+  "settlement_entry_detail": [
+    {
+      "x": 270,
+      "y": 304.0,
+      "width": 228,
+      "height": 80,
+      "size": 10.48,
+      "overflow": "shrink",
+      "min_size": 8,
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "settlement_other_amount": [
+    {
+      "x": 133,
+      "y": 144.7,
+      "width": 98,
+      "height": 12,
+      "format": "number",
+      "align": "right",
+      "valign": "center",
+      "mask": true,
+      "size": 10.48,
+      "overflow": "shrink",
+      "min_size": 8
+    }
+  ],
+  "settlement_other_detail": [
+    {
+      "x": 270,
+      "y": 216.8,
+      "width": 228,
+      "height": 80,
+      "size": 10.48,
+      "overflow": "shrink",
+      "min_size": 8,
+      "align": "center",
+      "valign": "center"
+    }
+  ],
+  "settlement_income_amount": [
+    {
+      "x": 133,
+      "y": 106.4,
+      "width": 98,
+      "height": 12,
+      "format": "number",
+      "align": "right",
+      "valign": "center",
+      "mask": true,
+      "size": 10.48,
+      "overflow": "shrink",
+      "min_size": 8
+    }
+  ],
+  "settlement_income_detail": [
+    {
+      "x": 270,
+      "y": 131,
+      "width": 228,
+      "height": 35,
+      "size": 10.48,
+      "overflow": "shrink",
+      "min_size": 8,
+      "valign": "center",
+      "align": "center"
+    }
+  ],
+  "settlement_total": [
+    {
+      "x": 131,
+      "y": 93,
+      "width": 133,
+      "height": 35,
+      "format": "yen",
+      "mask": true,
+      "align": "center",
+      "valign": "center",
+      "size": 10.48
+    }
+  ]
+}
