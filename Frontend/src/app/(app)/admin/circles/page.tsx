@@ -1,3 +1,4 @@
+import ConfirmButton from "@/components/ConfirmButton";
 import { Actions, Badge, Button, DataList, Field, Item, Note, PageHeader } from "@/components/ui";
 import { getCircles, getSettings } from "@/lib/mock";
 
@@ -13,7 +14,13 @@ const actions = (c: Circle) =>
   ) : (
     <Actions>
       <Button variant="link">管理者を指定</Button>
-      <Button variant="link">止める</Button>
+      <ConfirmButton label="止める" variant="link" title={`${c.name}を止めますか`} confirmLabel="止める" confirmVariant="danger">
+        <p>止まっている間は、読むだけになります。</p>
+        <p>書類を見る・PDF を出すことはできます。</p>
+        <p>作る・直す・確定・入部申請・受理はできなくなります。</p>
+        <Field label="操作した人の名前" />
+        <Note>再開できるのは全体の管理者です。止めたことは操作の記録に残ります。</Note>
+      </ConfirmButton>
     </Actions>
   );
 
