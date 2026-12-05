@@ -72,6 +72,10 @@ Rails.application.routes.draw do
         post "circles" => "circles#create"
         patch "circles/:id" => "circles#update"
         put "circles/:id/officers" => "circles#officers"
+        get "users" => "users#index"
+        post "users/:id/suspend" => "users#suspend"
+        post "users/:id/resume" => "users#resume"
+        post "users/:id/phone_views" => "users#phone_view"
       end
     end
   end
