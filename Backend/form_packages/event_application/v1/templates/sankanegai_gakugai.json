@@ -9,7 +9,8 @@
       "height": 13,
       "format": "wareki_year",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05
     },
     {
       "x": 460.1,
@@ -18,7 +19,8 @@
       "height": 13,
       "format": "month",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05
     },
     {
       "x": 502.1,
@@ -27,7 +29,8 @@
       "height": 13,
       "format": "day",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05
     }
   ],
   "circle_name": [
@@ -36,10 +39,11 @@
       "y": 539,
       "width": 192,
       "height": 51,
-      "size": 12,
+      "size": 10.05,
       "overflow": "shrink",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "min_size": 8
     }
   ],
   "advisor_name": [
@@ -49,7 +53,9 @@
       "width": 175,
       "height": 14,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05,
+      "min_size": 8
     }
   ],
   "responsible_faculty": [
@@ -60,7 +66,9 @@
       "height": 14,
       "overflow": "shrink",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05,
+      "min_size": 8
     }
   ],
   "responsible_department": [
@@ -71,7 +79,9 @@
       "height": 14,
       "overflow": "shrink",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05,
+      "min_size": 8
     }
   ],
   "responsible_student_id": [
@@ -81,7 +91,9 @@
       "width": 185,
       "height": 14,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05,
+      "min_size": 8
     }
   ],
   "responsible_name": [
@@ -91,7 +103,9 @@
       "width": 175,
       "height": 14,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05,
+      "min_size": 8
     }
   ],
   "responsible_phone": [
@@ -102,7 +116,8 @@
       "height": 14.6,
       "format": "phone1",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05
     },
     {
       "x": 419.1,
@@ -111,7 +126,8 @@
       "height": 14.6,
       "format": "phone2",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05
     },
     {
       "x": 479.1,
@@ -120,7 +136,8 @@
       "height": 14.6,
       "format": "phone3",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05
     }
   ],
   "event_kind": [
@@ -188,8 +205,9 @@
       "width": 390,
       "height": 29,
       "overflow": "shrink",
-      "min_size": 7,
-      "valign": "center"
+      "min_size": 8,
+      "valign": "center",
+      "size": 10.05
     }
   ],
   "event_name": [
@@ -199,8 +217,9 @@
       "width": 390,
       "height": 30,
       "overflow": "shrink",
-      "min_size": 7,
-      "valign": "center"
+      "min_size": 8,
+      "valign": "center",
+      "size": 10.05
     }
   ],
   "purpose": [
@@ -210,8 +229,9 @@
       "width": 390,
       "height": 29,
       "overflow": "shrink",
-      "min_size": 7,
-      "valign": "center"
+      "min_size": 8,
+      "valign": "center",
+      "size": 10.05
     }
   ],
   "venue": [
@@ -221,8 +241,9 @@
       "width": 256,
       "height": 17,
       "overflow": "shrink",
-      "min_size": 7,
-      "valign": "center"
+      "min_size": 8,
+      "valign": "center",
+      "size": 10.05
     }
   ],
   "venue_tel": [
@@ -232,7 +253,9 @@
       "width": 99,
       "height": 17,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05,
+      "min_size": 8
     }
   ],
   "venue_prefecture": [
@@ -241,10 +264,11 @@
       "y": 220.7,
       "width": 45,
       "height": 9.5,
-      "size": 7.5,
+      "size": 8.23,
       "overflow": "shrink",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "min_size": 8
     }
   ],
   "venue_city": [
@@ -253,10 +277,11 @@
       "y": 220.7,
       "width": 46,
       "height": 9.5,
-      "size": 7.5,
+      "size": 8.23,
       "overflow": "shrink",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "min_size": 8
     }
   ],
   "lodging": [
@@ -266,8 +291,9 @@
       "width": 256,
       "height": 29,
       "overflow": "shrink",
-      "min_size": 7,
-      "valign": "center"
+      "min_size": 8,
+      "valign": "center",
+      "size": 10.05
     }
   ],
   "lodging_tel": [
@@ -277,7 +303,9 @@
       "width": 99,
       "height": 29,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05,
+      "min_size": 8
     }
   ],
   "start_at": [
@@ -286,7 +314,7 @@
       "y": 176.2,
       "width": 32,
       "height": 12,
-      "size": 10,
+      "size": 10.05,
       "format": "wareki_year",
       "align": "center",
       "valign": "center"
@@ -296,7 +324,7 @@
       "y": 176.2,
       "width": 27,
       "height": 12,
-      "size": 10,
+      "size": 10.05,
       "format": "month",
       "align": "center",
       "valign": "center"
@@ -306,7 +334,7 @@
       "y": 176.2,
       "width": 27,
       "height": 12,
-      "size": 10,
+      "size": 10.05,
       "format": "day",
       "align": "center",
       "valign": "center"
@@ -316,7 +344,7 @@
       "y": 176.2,
       "width": 28,
       "height": 12,
-      "size": 10,
+      "size": 10.05,
       "format": "wday",
       "align": "center",
       "valign": "center"
@@ -326,7 +354,7 @@
       "y": 176.2,
       "width": 27,
       "height": 12,
-      "size": 10,
+      "size": 10.05,
       "format": "hour",
       "align": "center",
       "valign": "center"
@@ -336,7 +364,7 @@
       "y": 176.2,
       "width": 27,
       "height": 12,
-      "size": 10,
+      "size": 10.05,
       "format": "minute",
       "align": "center",
       "valign": "center"
@@ -348,7 +376,7 @@
       "y": 159.7,
       "width": 32,
       "height": 12,
-      "size": 10,
+      "size": 10.05,
       "format": "wareki_year",
       "align": "center",
       "valign": "center"
@@ -358,7 +386,7 @@
       "y": 159.7,
       "width": 27,
       "height": 12,
-      "size": 10,
+      "size": 10.05,
       "format": "month",
       "align": "center",
       "valign": "center"
@@ -368,7 +396,7 @@
       "y": 159.7,
       "width": 27,
       "height": 12,
-      "size": 10,
+      "size": 10.05,
       "format": "day",
       "align": "center",
       "valign": "center"
@@ -378,7 +406,7 @@
       "y": 159.7,
       "width": 29,
       "height": 12,
-      "size": 10,
+      "size": 10.05,
       "format": "wday",
       "align": "center",
       "valign": "center"
@@ -388,7 +416,7 @@
       "y": 159.7,
       "width": 27,
       "height": 12,
-      "size": 10,
+      "size": 10.05,
       "format": "hour",
       "align": "center",
       "valign": "center"
@@ -398,7 +426,7 @@
       "y": 159.7,
       "width": 27,
       "height": 12,
-      "size": 10,
+      "size": 10.05,
       "format": "minute",
       "align": "center",
       "valign": "center"
@@ -412,7 +440,8 @@
       "height": 18,
       "format": "yen",
       "align": "right",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05
     }
   ],
   "cost_circle": [
@@ -423,7 +452,8 @@
       "height": 18,
       "format": "yen",
       "align": "right",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05
     }
   ],
   "cost_gakuyukai": [
@@ -434,7 +464,8 @@
       "height": 18,
       "format": "yen",
       "align": "right",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05
     }
   ],
   "cost_other": [
@@ -445,7 +476,8 @@
       "height": 18,
       "format": "yen",
       "align": "right",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.05
     }
   ]
 }

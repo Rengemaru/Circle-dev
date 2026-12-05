@@ -9,7 +9,8 @@
       "height": 12,
       "format": "wareki_year",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.02
     },
     {
       "x": 409,
@@ -18,7 +19,8 @@
       "height": 12,
       "format": "month",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.02
     },
     {
       "x": 471,
@@ -27,7 +29,8 @@
       "height": 12,
       "format": "day",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.02
     }
   ],
   "circle_name": [
@@ -37,7 +40,9 @@
       "width": 226,
       "height": 13,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.02,
+      "min_size": 8
     }
   ],
   "advisor_name": [
@@ -47,7 +52,9 @@
       "width": 225,
       "height": 13,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.02,
+      "min_size": 8
     }
   ],
   "responsible_faculty": [
@@ -58,7 +65,9 @@
       "height": 13,
       "overflow": "shrink",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.02,
+      "min_size": 8
     }
   ],
   "responsible_department": [
@@ -69,7 +78,9 @@
       "height": 13,
       "overflow": "shrink",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.02,
+      "min_size": 8
     }
   ],
   "responsible_student_id": [
@@ -79,7 +90,9 @@
       "width": 226,
       "height": 13,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.02,
+      "min_size": 8
     }
   ],
   "responsible_name": [
@@ -89,7 +102,9 @@
       "width": 225,
       "height": 13,
       "overflow": "shrink",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.02,
+      "min_size": 8
     }
   ],
   "facility_purpose": [
@@ -99,8 +114,9 @@
       "width": 450.6,
       "height": 61,
       "overflow": "shrink",
-      "min_size": 7,
-      "valign": "center"
+      "min_size": 8,
+      "valign": "center",
+      "size": 10.02
     }
   ],
   "start_at": [
@@ -109,7 +125,7 @@
       "y": 417,
       "width": 32,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "format": "wareki_year",
       "align": "center",
       "valign": "center"
@@ -119,7 +135,7 @@
       "y": 417,
       "width": 31,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "format": "month",
       "align": "center",
       "valign": "center"
@@ -129,7 +145,7 @@
       "y": 417,
       "width": 31,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "format": "day",
       "align": "center",
       "valign": "center"
@@ -139,7 +155,7 @@
       "y": 417,
       "width": 24,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "format": "wday",
       "align": "center",
       "valign": "center"
@@ -149,7 +165,7 @@
       "y": 417,
       "width": 41,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "format": "hour",
       "align": "center",
       "valign": "center"
@@ -159,7 +175,7 @@
       "y": 417,
       "width": 30,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "format": "minute",
       "align": "center",
       "valign": "center"
@@ -171,7 +187,7 @@
       "y": 384,
       "width": 32,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "format": "wareki_year",
       "align": "center",
       "valign": "center"
@@ -181,7 +197,7 @@
       "y": 384,
       "width": 31,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "format": "month",
       "align": "center",
       "valign": "center"
@@ -191,7 +207,7 @@
       "y": 384,
       "width": 31,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "format": "day",
       "align": "center",
       "valign": "center"
@@ -201,7 +217,7 @@
       "y": 384,
       "width": 24,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "format": "wday",
       "align": "center",
       "valign": "center"
@@ -211,7 +227,7 @@
       "y": 384,
       "width": 41,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "format": "hour",
       "align": "center",
       "valign": "center"
@@ -221,7 +237,7 @@
       "y": 384,
       "width": 30,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "format": "minute",
       "align": "center",
       "valign": "center"
@@ -233,7 +249,7 @@
       "y": 350,
       "width": 45,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "align": "center",
       "valign": "center"
     }
@@ -244,7 +260,7 @@
       "y": 350,
       "width": 46,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "align": "center",
       "valign": "center"
     }
@@ -255,7 +271,7 @@
       "y": 350,
       "width": 46,
       "height": 12,
-      "size": 10,
+      "size": 10.02,
       "align": "center",
       "valign": "center"
     }
@@ -267,8 +283,9 @@
       "width": 450.6,
       "height": 61,
       "overflow": "shrink",
-      "min_size": 7,
-      "valign": "center"
+      "min_size": 8,
+      "valign": "center",
+      "size": 10.02
     }
   ],
   "facility_equipment": [
@@ -278,8 +295,9 @@
       "width": 215,
       "height": 62,
       "overflow": "shrink",
-      "min_size": 7,
-      "valign": "center"
+      "min_size": 8,
+      "valign": "center",
+      "size": 10.02
     }
   ],
   "facility_equipment_quantity": [
@@ -289,8 +307,9 @@
       "width": 191,
       "height": 62,
       "overflow": "shrink",
-      "min_size": 7,
-      "valign": "center"
+      "min_size": 8,
+      "valign": "center",
+      "size": 10.02
     }
   ],
   "participant_count": [
@@ -303,7 +322,8 @@
       "mask": true,
       "_note": "背景の 0 を隠す",
       "align": "center",
-      "valign": "center"
+      "valign": "center",
+      "size": 10.02
     }
   ],
   "facility_remarks": [
@@ -313,7 +333,8 @@
       "width": 450.6,
       "height": 63,
       "overflow": "shrink",
-      "min_size": 7
+      "min_size": 8,
+      "size": 10.02
     }
   ]
 }
