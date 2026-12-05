@@ -85,6 +85,8 @@ class MeTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_equal "validation_failed", json.dig("error", "code")
     assert_includes json.dig("error", "details").map { |d| d["field"] }, "name"
+    name = json.dig("error", "details").find { |d| d["field"] == "name" }
+    assert_equal [ "blank", "氏名を入力してください" ], name.values_at("code", "message"), "モデルの決まりの文も日本語"
   end
 
   test "初回登録：学生は卒業後に残すかを選ばないと 422" do

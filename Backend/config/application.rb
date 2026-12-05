@@ -33,6 +33,12 @@ module CircleApi
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # 入力エラーの文（422 の details の message）を日本語で返す（config/locales/ja.yml）。
+    # ja.yml にない文は英語（Rails の標準）で返す。gem（rails-i18n）は入れず、使う文だけを書いている。
+    config.i18n.available_locales = %i[ja en]
+    config.i18n.default_locale = :ja
+    config.i18n.fallbacks = [ :en ]
+
     # 表の id は全部 UUID（Notion「DB 設計」§3、2026-12-05 TASK_08 の決定）。
     # bin/rails generate で作る新しい表とひも（references）も UUID になるようにする。
     config.generators do |g|
