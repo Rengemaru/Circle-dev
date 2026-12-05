@@ -41,6 +41,7 @@ Rails.application.routes.draw do
         get "document_kinds/:kind" => "document_kinds#show"
         get "documents" => "documents#index"
         post "documents" => "documents#create"
+        get "events" => "events#index"
       end
 
       # 1つのものへの操作。サークルはそのものから引く（ほかのサークルのものは 404）
@@ -61,6 +62,9 @@ Rails.application.routes.draw do
       get "documents/:id/versions" => "document_versions#index"
       post "documents/:id/versions" => "document_versions#create"
       get "documents/:id/versions/:number" => "document_versions#show"
+      get "documents/:id/versions/:number/diff" => "document_versions#diff"
+      post "documents/:id/versions/:number/revert" => "document_versions#revert"
+      post "documents/:id/duplicate" => "documents#duplicate"
     end
   end
 end

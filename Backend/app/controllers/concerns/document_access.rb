@@ -7,21 +7,42 @@ module DocumentAccess
 
   private
 
-  # 見てよい書類を引く。@document・@kind・@role を入れる。
-  # @kind は、その書類が今使っている版の定義ファイル（最後の版と同じ版。まだ版がなければ一番新しい版）。
+  # 見てよい書類を引く。@document・@kind・@stored_kind・@role を入れる。
   def load_document!
     @document = Document.find_by(id: params[:id]) || raise(ApiResponses::NotFound)
     @role = role_in(@document.circle)
     raise ApiResponses::NotFound if @role.nil?
 
-    @kind = DocumentKind.find(@document.kind, @document.latest_version&.template_set)
+    resolve_kind!
     raise ApiResponses::NotFound unless @kind&.visible_to?(@role)
+  end
+
+  # その書類が今使う定義ファイルを決める（書類のまとまりの設計 §2-6）。確定や取り消しの後にも呼び直す。
+  #   @stored_kind … 最後の版を作ったときの版の定義ファイル（版がまだなければ nil）。最後の版を読むのに使う
+  #   @kind        … 確定ずみなら @stored_kind（作ったときの版のまま）。
+  #                  確定していなければ一番新しい版（新しい版が来ていたら、ここで切り替わる）
+  # 切り替えを DB に書くのは次の保存のとき（新しい版の名前で版ができる）。開いただけでは何も書かない。
+  def resolve_kind!
+    latest = @document.latest_version
+    @stored_kind = latest && DocumentKind.find(@document.kind, latest.template_set)
+    @kind = if latest && @stored_kind.nil? then nil
+    elsif @document.confirmed? && latest then @stored_kind
+    else DocumentKind.find(@document.kind)
+    end
+  end
+
+  # 下書きの定義ファイルが新しい版に切り替わったとき、増えた欄となくなった欄（切り替わっていなければ nil）。
+  # なくなった欄の内容は、履歴の前の版に残っている。
+  def template_change
+    return nil if @document.confirmed? || @stored_kind.nil? || @stored_kind.version == @kind.version
+
+    @kind.field_changes_from(@stored_kind)
   end
 
   def document_admin? = %i[super_admin admin].include?(@role)
 
   def content_builder
-    Documents::Content.new(kind: @kind, circle: @document.circle, user: current_user)
+    Documents::Content.new(kind: @kind, circle: @document.circle, user: current_user, document: @document)
   end
 
   # 書類の今の内容 → [ 記入内容, どこから来たか ]
@@ -30,11 +51,12 @@ module DocumentAccess
   #   版あり   … 最後の版（version）
   #   どれもなし … 作ったばかり。自動で入る内容を埋めたもの（initial）
   # 確定していない間は、自動で入る項目と計算を、その時点の値で入れ直して返す。
+  # 定義ファイルが新しい版に切り替わっていたら、同じ名前の項目だけ引き継ぐ（なくなった欄は落ちる）。
   def current_content
     latest = @document.latest_version
     return [ Documents::Snapshot.read(@kind, latest), "version" ] if @document.confirmed? && latest
     return [ content_builder.build(@document.autosave), "autosave" ] if @document.autosave.present?
-    return [ content_builder.build(Documents::Snapshot.read(@kind, latest)), "version" ] if latest
+    return [ content_builder.build(Documents::Snapshot.read(@stored_kind, latest)), "version" ] if latest
 
     [ content_builder.initial, "initial" ]
   end
@@ -67,6 +89,7 @@ module DocumentAccess
     document_summary(@document, @kind, data["event_name"]).merge(
       version: latest&.number.to_i,
       template_set: @kind.version,
+      template_change: template_change,
       content: data,
       content_source: source,
       autosave: autosave_json,
@@ -94,9 +117,15 @@ module DocumentAccess
       confirm: active && !confirmed,
       unconfirm: active && confirmed && document_admin?,
       delete: active && !confirmed && document_admin?,
+      revert: active && !confirmed && document_admin? && @document.versions.any?,
+      duplicate: active && @kind.duplicable? && @document.versions.any?,
       pdf: @document.versions.any?(&:kind_confirm?),
       read_only_reason: reason
     }
+  end
+
+  def find_version!(number)
+    @document.versions.find { |candidate| candidate.number.to_s == number.to_s } || raise(ApiResponses::NotFound)
   end
 
   def version_json(version)

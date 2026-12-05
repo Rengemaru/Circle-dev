@@ -42,6 +42,12 @@ alpha_confirmed_application_v1:
     start_at: "2026-11-01T10:00"
     end_at: "2026-11-01T15:00"
     submitted_on: "2026-10-20"
+    venue: 架空キャンパス 2号館
+    participant_count: 12
+    budget_transport_amount: 3000
+    budget_transport_detail: 電車
+    budget_income_amount: 500
+    budget_total: 2500
   template_set: v3
   author: member
   author_name: 架空 三子

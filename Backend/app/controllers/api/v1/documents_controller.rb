@@ -1,10 +1,11 @@
 # 書類。
 #   GET    /api/v1/circles/:circle_id/documents … 書類の一覧（q、kind、status、author_id で絞る）。部員
-#   POST   /api/v1/circles/:circle_id/documents … 新しく作る（kind）。自動で入る内容を埋めて返す。部員（種類による）
+#   POST   /api/v1/circles/:circle_id/documents … 新しく作る（kind と、報告書なら event_id）。自動で入る内容を埋めて返す。部員（種類による）
 #   GET    /api/v1/documents/:id                … 今の内容、自動保存の控え、入力もれ、自分にできる操作。部員
 #   PUT    /api/v1/documents/:id/autosave       … 自動保存の控えを置く（履歴には載らない）。部員
 #   POST   /api/v1/documents/:id/unconfirm      … 確定を取り消す。管理者
 #   DELETE /api/v1/documents/:id                … 書類を消す。管理者
+#   POST   /api/v1/documents/:id/duplicate      … 複製する（行事の申請だけ）。部員
 #   GET    /api/v1/documents/:id/pdf?version=n  … PDF を出す（確定した版だけ。保存せず、その場で作る）。部員
 #
 # 保存と確定（版を足す）は DocumentVersionsController。
@@ -17,7 +18,7 @@ module Api
 
       STATUSES = %w[draft confirmed].freeze
 
-      before_action :load_document!, only: %i[show destroy autosave unconfirm pdf]
+      before_action :load_document!, only: %i[show destroy autosave unconfirm pdf duplicate]
 
       # 更新が新しい順。status は draft（確定していない）か confirmed（確定ずみ）。
       # q は、書類の題（行事名）と種類の名前の一部。
@@ -39,7 +40,9 @@ module Api
       end
 
       # 作った時点では版がない（最初の「保存」で版1ができる）。行事の申請は、行事も1つ作る。
-      # 報告書を行事から引き継いで作る流れ（event_id）は、まだ受け付けない（次のタスク）。
+      # 報告書（event: confirmed の種類）は、申請が確定している行事からだけ作れる。event_id を受け取り、
+      # 申請のときの内容（定義ファイルの default: event.◯◯）を初期値に入れる。
+      # その行事の報告書が既にあれば、新しく作らずにそれを返す（200。続きから書ける）。
       def create
         circle = require_active!(circle_for_member!(params[:circle_id]))
         @role = role_in(circle)
@@ -47,11 +50,30 @@ module Api
         return render_invalid([ invalid_detail(:kind, :inclusion, "その書類の種類はありません") ]) if @kind.nil?
         raise ApiResponses::Forbidden unless @kind.visible_to?(@role)
 
+        from_event = @kind.event_link == "confirmed"
+        event = circle.events.find_by(id: params[:event_id].to_s) if from_event
+        return render_invalid([ invalid_detail(:event_id, :blank, "報告する行事を選んでください") ]) if from_event && params[:event_id].blank?
+        return render_invalid([ invalid_detail(:event_id, :inclusion, "その行事はありません") ]) if from_event && event.nil?
+
+        status = :created
         @document = Document.transaction do
+          if event
+            event.lock! # 同じ行事の報告書が、同時に2つできないようにする
+            existing = event.documents.reload && event.report
+          end
+          if existing
+            status = :ok
+            next existing
+          end
+          next nil if from_event && !event.application&.confirmed?
+
           event = circle.events.create!(created_by: current_user) if @kind.event_link == "new"
           circle.documents.create!(kind: @kind.id, created_by: current_user, event: event)
         end
-        render json: { document: document_detail }, status: :created
+        return render_invalid([ invalid_detail(:event_id, :not_confirmed, "申請が確定している行事を選んでください") ]) if @document.nil?
+
+        resolve_kind!
+        render json: { document: document_detail }, status: status
       end
 
       def show
@@ -103,7 +125,37 @@ module Api
         return render_error(:conflict, "not_confirmed", "この書類は確定していません") unless result == :ok
 
         @document.versions.reset
+        resolve_kind!
         render json: { document: document_detail }
+      end
+
+      # 元の書類の最後の版の内容を写した、新しい下書きを作る（版1が「保存」でできる）。行事も新しく1つできる。
+      # 複製できるのは行事の申請だけ（開発者の決定・2026-12-06）。ほかの種類は 422（not_duplicable）。
+      # 定義ファイルは一番新しい版を使う（同じ名前の項目だけ引き継ぐ）。自動で入る項目は、複製した時点の値を取り直す。
+      # 参加者は、いま候補にいる人だけ残す。責任者が在籍中でなければ空にする。
+      # 元の書類が確定ずみでも複製できる。自動保存の控えは写さない。まだ版のない書類は複製できない（409）。
+      def duplicate
+        circle = require_active!(@document.circle)
+        kind = DocumentKind.find(@document.kind)
+        return render_error(:unprocessable_entity, "not_duplicable", "この種類の書類は複製できません") unless kind&.duplicable?
+
+        source = @document
+        latest = source.latest_version
+        return render_error(:conflict, "not_saved", "まだ保存していない書類は複製できません") if latest.nil?
+
+        source_data = Documents::Snapshot.read(@stored_kind, latest)
+        @document = Document.transaction do
+          event = circle.events.create!(created_by: current_user)
+          copy = circle.documents.create!(kind: kind.id, created_by: current_user, event: event)
+          data = Documents::Content.new(kind: kind, circle: circle, user: current_user, document: copy).carry_over(source_data)
+          title = source_data["event_name"].presence || kind.name
+          Documents::Snapshot.write!(copy, kind, data, { number: 1, kind: :save, message: "「#{title}」を複製しました",
+                                                         author: current_user, author_name: current_user.name })
+          record_audit("duplicate_document", circle: circle, target: copy, detail: { kind: kind.id, source_document_id: source.id, title: title })
+          copy
+        end
+        resolve_kind!
+        render json: { document: document_detail }, status: :created
       end
 
       # 確定ずみの書類は、先に確定を取り消してから消す（開発者の決定・2026-12-05）。版と、版の中の人も一緒に消える。

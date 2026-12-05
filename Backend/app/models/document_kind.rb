@@ -31,6 +31,9 @@ class DocumentKind
       cache[[ id, version ]] ||= load(id, version)
     end
 
+    # 行事とのつながり（new / confirmed）がその値の種類の名前
+    def ids_linked(link) = all.select { |kind| kind.event_link == link }.map(&:id)
+
     def latest_version(id)
       numbers = Dir.children(root.join(id)).filter_map { |name| name[/\Av([1-9][0-9]*)\z/, 1]&.to_i }
       numbers.empty? ? nil : "v#{numbers.max}"
@@ -66,6 +69,22 @@ class DocumentKind
   def admin_only? = who_can_create != "member"
   def event_link = data["event"]
   def actions = Array(data["on_confirm"])
+
+  # 複製できるのは行事の申請（作ると行事が1つできる種類）だけ（開発者の決定・2026-12-06）
+  def duplicable? = event_link == "new"
+
+  # 古い版（older）の定義ファイルから見て、増えた欄となくなった欄。同じ名前の欄は引き継ぐので出さない
+  def field_changes_from(older)
+    mine = field_index
+    theirs = older.field_index
+    { from: older.version, to: version, note: data["note"].to_s,
+      added: (mine.keys - theirs.keys).map { |key| mine[key] }, removed: (theirs.keys - mine.keys).map { |key| theirs[key] } }
+  end
+
+  # 入力欄の頭の名前 → { section:, field:, label: }
+  def field_index
+    fields_with_sections.to_h { |section, field| [ field["key"].to_s, { section: section["title"].to_s, field: field["key"].to_s, label: field["label"].to_s } ] }
+  end
 
   # role は CircleAuthorization#role_in の値（:super_admin / :admin / :member）。
   # 管理者だけが作れる種類は、一般の部員には見せない（API 設計 §4）。

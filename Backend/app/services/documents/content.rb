@@ -3,6 +3,7 @@ module Documents
   #
   #   content = Documents::Content.new(kind: DocumentKind.find("event_application"), circle:, user:)
   #   content.initial        … 作るとき。default と auto を埋める
+  #   content.carry_over(元) … 複製のとき。元の内容を写し、いまは選べない人を外す
   #   content.build(入力)    … 自動保存・保存・確定のとき。画面から来た値に、サーバーが決める値を重ねる
   #
   # 画面から受け取るのは入力欄の項目だけ。次の項目は送られてきても捨てて、サーバーが入れ直す：
@@ -11,14 +12,33 @@ module Documents
   # 部員を選ぶ欄（member_list）は、学生番号か user_id で候補から引き直し、学生番号の順に並べる。
   # 候補にいない人の行は user_id が空のまま残し、Validator が 422 にする。
   # 部員から1人選ぶ欄（person）は、学生番号が在籍中の部員のものかを Validator が確かめる。
+  #
+  # document を渡すと、ほかの書類から引く初期値（event.◯◯ ＝ 行事の申請、previous.◯◯ ＝ 前の確定ずみ書類）も入る。
   class Content
-    def initialize(kind:, circle:, user:)
+    def initialize(kind:, circle:, user:, document: nil)
       @kind = kind
       @definition = kind.definition
-      @sources = Sources.new(circle:, user:)
+      @sources = Sources.new(circle:, user:, document:)
     end
 
     def initial = build({}, defaults: true)
+
+    # 元の書類の内容を、この種類のこの版の形に写す（同じ名前の項目だけ引き継ぐ）。
+    # 部員を選ぶ欄は、いま候補にいる人だけ残す。部員から1人選ぶ欄は、在籍中でなければ空にする。
+    def carry_over(source)
+      data = build(source)
+      @definition.fields.each do |field|
+        key = field["key"].to_s
+        case field["type"]
+        when "member_list"
+          data[key] = data[key].select { |row| row.is_a?(Hash) && row["user_id"].present? } if data[key].is_a?(Array)
+        when "person"
+          student_id = data["#{key}_student_id"]
+          Array(field["parts"]).each { |part| data["#{key}_#{part}"] = nil } if student_id.present? && member_student_ids.exclude?(student_id)
+        end
+      end
+      build(data)
+    end
 
     # 在籍中の部員の学生番号（部員から1人選ぶ欄の確かめに使う）
     def member_student_ids = members_by_student_id.keys
@@ -43,7 +63,7 @@ module Documents
       when "member_list" then { key => member_rows(field, input.key?(key) ? input[key] : default_value(field, defaults)) }
       when "roster" then { key => Array(@sources.resolve(field["source"])) }
       when "daily_schedule" then schedule_values(field, key, input)
-      when "money_table" then money_values(field, key, input)
+      when "money_table" then money_values(field, key, defaults ? money_defaults(field, key).merge(input) : input)
       when "number" then { key => integer_or_raw(input.key?(key) ? input[key] : default_value(field, defaults)) }
       when "checkboxes" then { key => input.key?(key) ? input[key] : (default_value(field, defaults) || []) }
       else { key => input.key?(key) ? input[key] : default_value(field, defaults) }
@@ -59,7 +79,7 @@ module Documents
     # 学生番号が在籍中の部員のものなら、氏名はその人の登録どおりにする（画面の値を信じない）。
     # 学部・学科・電話番号は、画面で直した値をそのまま使う。部員でない学生番号は Validator が 422 にする。
     def person_values(field, key, input, defaults)
-      person = default_value(field, defaults) || {}
+      person = default_person(field, defaults)
       values = Array(field["parts"]).to_h do |part|
         name = "#{key}_#{part}"
         [ name, input.key?(name) ? input[name] : person[part] ]
@@ -67,6 +87,27 @@ module Documents
       member = members_by_student_id[values["#{key}_student_id"].to_s]
       values["#{key}_name"] = member["name"] if member && values.key?("#{key}_name")
       values
+    end
+
+    # 初期値が event.◯◯ / previous.◯◯ のときは、元の書類の <項目名>_<part> を写す
+    def default_person(field, defaults)
+      return {} unless defaults
+
+      data, source_key = @sources.record(field["default"])
+      return Array(field["parts"]).to_h { |part| [ part, data["#{source_key}_#{part}"] ] } if data
+
+      value = default_value(field, defaults)
+      value.is_a?(Hash) ? value : {}
+    end
+
+    # お金の表の初期値（event.budget など）：元の書類の同じ費目の金額と内訳、収入を写す
+    def money_defaults(field, key)
+      data, source_key = @sources.record(field["default"])
+      return {} if data.nil?
+
+      names = Array(field["items"]&.keys).flat_map { |item| [ "#{item}_amount", "#{item}_detail", ("#{item}_funding" if field["funding"]) ] }
+      names += %w[income_amount income_detail] if field["income"]
+      names.compact.to_h { |name| [ "#{key}_#{name}", data["#{source_key}_#{name}"] ] }.compact
     end
 
     def members_by_student_id
