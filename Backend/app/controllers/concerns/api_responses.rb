@@ -1,6 +1,7 @@
 # 返事の形をそろえる部品（Notion「API 設計」§1）。
 #
 # - ない／ほかのサークルのもの → 404（あることを知らせない）
+# - 止まっているサークルへの書き込み → 403（code は circle_suspended）
 # - 入力が正しくない → 422。details に項目ごとの理由を入れる
 # - 一覧は page と per で区切り、総件数（total）を付ける
 # - 人を返すときは user_summary を使う（学生番号と氏名だけ。電話番号は返さない。API 設計 §4）
@@ -14,12 +15,18 @@ module ApiResponses
 
   class Forbidden < StandardError; end
 
+  # 止まっているサークルへの書き込み（CircleAuthorization#require_active!）
+  class CircleSuspended < StandardError; end
+
   included do
     rescue_from NotFound, ActiveRecord::RecordNotFound do
       render_error :not_found, "not_found", "見つかりません"
     end
     rescue_from Forbidden do
       render_error :forbidden, "forbidden", "この操作の権限がありません"
+    end
+    rescue_from CircleSuspended do
+      render_error :forbidden, "circle_suspended", "このサークルは止まっているため、読むことしかできません"
     end
   end
 

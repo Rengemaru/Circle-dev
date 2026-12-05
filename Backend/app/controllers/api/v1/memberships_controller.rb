@@ -10,7 +10,7 @@ module Api
       # 退部で部長・副部長が0人になることは止めない（全体の管理者が指定し直す。Officer のコメントを参照）。
       def withdraw
         membership = Membership.find_by(id: params[:id]) || raise(ApiResponses::NotFound)
-        circle = require_admin_of!(membership.circle)
+        circle = require_active!(require_admin_of!(membership.circle))
 
         result = Membership.transaction do
           membership.lock!
@@ -31,7 +31,7 @@ module Api
       # form は entry（入部届）か withdrawal（退部届）。membership_ids は所属の ID の並び。
       # 1つでもこのサークルの所属でないもの、退部届なのに在籍中の人が入っていたら、何も変えずに 422。
       def mark_submitted
-        circle = circle_for_admin!(params[:circle_id])
+        circle = require_active!(circle_for_admin!(params[:circle_id]))
         column = FORMS[params[:form].to_s]
         ids = Array(params[:membership_ids]).map(&:to_s).uniq
         return render_invalid([ invalid_detail(:form, :inclusion, "form は entry か withdrawal にしてください") ]) if column.nil?

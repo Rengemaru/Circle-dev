@@ -22,7 +22,7 @@ module Api
       end
 
       def update
-        circle = circle_for_admin!(params[:circle_id])
+        circle = require_active!(circle_for_admin!(params[:circle_id]))
         circle.assign_attributes(params.permit(:room_number, :short_name))
         changes = circle.changes.transform_values { |before, after| { before: before, after: after } }
         saved = Circle.transaction do

@@ -13,3 +13,16 @@ alpha_officer_report:
   created_by: president
   kind: officer_registration
   confirmed_at: <%= 10.days.ago.to_fs(:db) %>
+
+# 書類の API のテスト用：控えのない下書き（行事の申請、今の版 v3）
+alpha_draft_application:
+  circle: alpha
+  created_by: member
+  kind: event_application
+
+# 書類の API のテスト用：確定ずみの行事の申請（今の版 v3）
+alpha_confirmed_application:
+  circle: alpha
+  created_by: member
+  kind: event_application
+  confirmed_at: <%= 5.days.ago.to_fs(:db) %>

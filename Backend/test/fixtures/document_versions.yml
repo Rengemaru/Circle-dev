@@ -18,3 +18,30 @@ alpha_officer_report_v1:
   template_set: v1
   author: vice_president
   author_name: 架空 二郎
+
+alpha_draft_application_v1:
+  document: alpha_draft_application
+  number: 1
+  kind: save
+  content:
+    event_name: 架空の下書き行事
+  message: 書きかけ
+  template_set: v3
+  author: member
+  author_name: 架空 三子
+
+alpha_confirmed_application_v1:
+  document: alpha_confirmed_application
+  number: 1
+  kind: confirm
+  content:
+    campus: 学内
+    event_kind: 行事
+    event_name: 架空の確定ずみ行事
+    circle_name: 架空サークルA
+    start_at: "2026-11-01T10:00"
+    end_at: "2026-11-01T15:00"
+    submitted_on: "2026-10-20"
+  template_set: v3
+  author: member
+  author_name: 架空 三子

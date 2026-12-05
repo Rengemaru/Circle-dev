@@ -1,0 +1,102 @@
+# 書類の版（保存と確定のたびに1つ増える。書き換えない・消さない）。
+#   GET  /api/v1/documents/:id/versions          … 版の一覧（新しい順）。部員
+#   GET  /api/v1/documents/:id/versions/:number  … その版の内容。部員
+#   POST /api/v1/documents/:id/versions          … 保存（kind: save）か確定（kind: confirm）。部員
+#
+# POST で送るもの：
+#   kind          save か confirm
+#   base_version  自分が見ていた版の番号（まだ版がなければ 0）。その間にほかの人が保存していたら 409（version_conflict）
+#   message       一言メモ（空でもよい）
+#   content       記入内容（項目名 → 値）。送らなければ、今の内容（自分の控え → 最後の版）をそのまま使う
+#
+# 確かめる順：止まっているサークル（403）→ 確定ずみ・ほかの人の控え・版のぶつかり（409）→ 入力の決まりと枠（422）。
+# 入力もれ（必須が空）は、保存はできるが確定はできない（開発者の決定・2026-12-05）。
+# 自動で入る項目と計算は、保存・確定のたびにその時点の値で入れ直す（開発者の決定・2026-12-05）。
+module Api
+  module V1
+    class DocumentVersionsController < ApplicationController
+      include DocumentAccess
+
+      KINDS = %w[save confirm].freeze
+
+      before_action :load_document!
+
+      def index
+        versions, meta = paginate(@document.versions.reorder(number: :desc))
+        render json: { versions: versions.map { |version| version_json(version) }, **meta }
+      end
+
+      # その版を作ったときの定義ファイルの版（template_set）で読む。
+      def show
+        version = @document.versions.find { |candidate| candidate.number.to_s == params[:number].to_s } || raise(ApiResponses::NotFound)
+        kind = DocumentKind.find(@document.kind, version.template_set) || raise(ApiResponses::NotFound)
+        render json: { version: version_json(version).merge(content: Documents::Snapshot.read(kind, version)) }
+      end
+
+      def create
+        require_active!(@document.circle)
+        errors = request_errors
+        return render_invalid(errors) if errors.any?
+
+        confirm = params[:kind] == "confirm"
+        result = Document.transaction do
+          @document.lock!
+          @document.versions.reset
+          latest = @document.latest_version
+          next :confirmed if @document.confirmed?
+          next :autosave_conflict if autosave_by_other?
+          next :version_conflict if params[:base_version].to_i != latest&.number.to_i
+
+          data = params[:content].nil? ? current_content.first : content_builder.build(params[:content])
+          validator = Documents::Validator.new(@kind, data, member_student_ids: content_builder.member_student_ids)
+          details = validator.errors
+          details += validator.missing_errors if confirm
+          next details if details.any?
+
+          annotations = confirm ? Documents::ConfirmActions.apply!(@kind, @document, data) : {}
+          version = Documents::Snapshot.write!(@document, @kind, data,
+                                               { number: latest&.number.to_i + 1, kind: params[:kind], message: params[:message].presence,
+                                                 author: current_user, author_name: current_user.name },
+                                               annotations: annotations)
+          @document.update!(autosave: nil, autosave_author: nil, autosave_at: nil, confirmed_at: confirm ? Time.current : nil)
+          record_confirm(version, annotations) if confirm
+          :ok
+        end
+        return render_conflict(result) if result.is_a?(Symbol) && result != :ok
+        return render_invalid(result) if result.is_a?(Array)
+
+        @document.versions.reset
+        render json: { document: document_detail }, status: :created
+      end
+
+      private
+
+      def request_errors
+        errors = []
+        errors << invalid_detail(:kind, :inclusion, "kind は save か confirm にしてください") unless KINDS.include?(params[:kind].to_s)
+        unless params[:base_version].to_s.match?(/\A\d+\z/)
+          errors << invalid_detail(:base_version, :invalid, "base_version に、見ていた版の番号を送ってください（まだ版がなければ 0）")
+        end
+        unless params[:content].nil? || params[:content].is_a?(ActionController::Parameters)
+          errors << invalid_detail(:content, :invalid, "content は項目名と値の組にしてください")
+        end
+        errors
+      end
+
+      def render_conflict(result)
+        case result
+        when :confirmed then render_error(:conflict, "document_confirmed", "確定ずみの書類は、確定を取り消すまで直せません")
+        when :autosave_conflict then render_error(:conflict, "autosave_conflict", "#{@document.autosave_author&.name || 'ほかの人'}が編集中です")
+        else render_error(:conflict, "version_conflict", "ほかの人が先に保存しました")
+        end
+      end
+
+      def record_confirm(version, annotations)
+        withdrawn = annotations.select { |_user_id, extra| extra["_withdrew"] }.keys
+        record_audit("confirm_document", circle: @document.circle, target: @document,
+                                         detail: { kind: @document.kind, version: version.number, template_set: version.template_set,
+                                                   withdrawn_user_ids: withdrawn }.reject { |_name, value| value == [] })
+      end
+    end
+  end
+end

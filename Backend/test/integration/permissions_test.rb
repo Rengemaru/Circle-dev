@@ -50,7 +50,22 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     [ :post, "/api/v1/circles/:alpha/advisors", { name: "架空 新顧問" }, :admin, 201, {} ],
     [ :patch, "/api/v1/advisors/:advisor", { title: "准教授" }, :admin, 200, {} ],
     [ :delete, "/api/v1/advisors/:advisor", nil, :admin, 204, {} ],
-    [ :get, "/api/v1/circles/:alpha/audit_logs", nil, :admin, 200, {} ]
+    [ :get, "/api/v1/circles/:alpha/audit_logs", nil, :admin, 200, {} ],
+
+    # 書類
+    [ :get, "/api/v1/circles/:alpha/document_kinds", nil, :member, 200, {} ],
+    [ :get, "/api/v1/circles/:alpha/document_kinds/:event_application_kind", nil, :member, 200, {} ],
+    [ :get, "/api/v1/circles/:alpha/members/selectable", nil, :member, 200, {} ],
+    [ :get, "/api/v1/circles/:alpha/documents", nil, :member, 200, {} ],
+    [ :post, "/api/v1/circles/:alpha/documents", { kind: "event_application" }, :member, 201, {} ],
+    [ :get, "/api/v1/documents/:draft", nil, :member, 200, {} ],
+    [ :put, "/api/v1/documents/:draft/autosave", { content: { event_name: "架空の行事（控え）" } }, :member, 200, {} ],
+    [ :get, "/api/v1/documents/:draft/versions", nil, :member, 200, {} ],
+    [ :get, "/api/v1/documents/:draft/versions/1", nil, :member, 200, {} ],
+    [ :post, "/api/v1/documents/:draft/versions", { kind: "save", base_version: 1, content: { event_name: "架空の行事" } }, :member, 201, {} ],
+    [ :post, "/api/v1/documents/:confirmed/unconfirm", nil, :admin, 200, {} ],
+    [ :delete, "/api/v1/documents/:draft", nil, :admin, 204, {} ],
+    [ :get, "/api/v1/documents/:confirmed/pdf", nil, :member, 200, {} ]
   ].freeze
 
   # 表の決まり。role は経路に要る役割、person は呼ぶ人。
@@ -76,14 +91,15 @@ class PermissionsTest < ActionDispatch::IntegrationTest
       test "#{method.upcase} #{path} を #{person} で呼ぶと #{expected}" do
         sign_in_as users(person) unless person == :anonymous
         api method, fill(path), fill(params)
-        assert_response expected, "#{method.upcase} #{path}（#{person}）: #{response.body}"
+        body = response.media_type == "application/pdf" ? "(PDF)" : response.body
+        assert_response expected, "#{method.upcase} #{path}（#{person}）: #{body}"
         assert error_code.present?, "エラーは決まった形で返す" if expected >= 400
       end
     end
   end
 
   test "表には、この API の経路が全部入っている（足し忘れを見つける）" do
-    listed = ROUTES.map { |method, path, *| [ method.to_s.upcase, path.sub(/\?.*/, "").gsub(%r{/:[a-z_]+|/00\b}, "/:x").sub("/api/v1", "") ] }.uniq
+    listed = ROUTES.map { |method, path, *| [ method.to_s.upcase, path.sub(/\?.*/, "").gsub(%r{/:[a-z_]+|/00\b|/1\b}, "/:x").sub("/api/v1", "") ] }.uniq
     actual = Rails.application.routes.routes.filter_map do |route|
       path = route.path.spec.to_s.sub("(.:format)", "")
       next unless path.start_with?("/api/v1/")
@@ -118,7 +134,10 @@ class PermissionsTest < ActionDispatch::IntegrationTest
       member_membership: memberships(:member_alpha).id,
       president_membership: memberships(:president_alpha).id,
       advisor: advisors(:alpha_advisor).id,
-      unaffiliated_user: users(:unaffiliated).id
+      unaffiliated_user: users(:unaffiliated).id,
+      event_application_kind: "event_application",
+      draft: documents(:alpha_draft_application).id,
+      confirmed: documents(:alpha_confirmed_application).id
     }
   end
 end

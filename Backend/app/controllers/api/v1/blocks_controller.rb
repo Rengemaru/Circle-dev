@@ -15,7 +15,7 @@ module Api
       end
 
       def create
-        circle = circle_for_admin!(params[:circle_id])
+        circle = require_active!(circle_for_admin!(params[:circle_id]))
         user = User.find_by(id: params[:user_id])
         return render_invalid([ invalid_detail(:user_id, :not_found, "その利用者は見つかりません") ]) if user.nil?
         return render_invalid([ invalid_detail(:user_id, :is_member, "在籍中の部員はブロックできません") ]) if user.memberships.active.exists?(circle_id: circle.id)
@@ -31,7 +31,7 @@ module Api
 
       def destroy
         block = CircleBlock.find_by(id: params[:id]) || raise(ApiResponses::NotFound)
-        circle = require_admin_of!(block.circle)
+        circle = require_active!(require_admin_of!(block.circle))
         CircleBlock.transaction do
           record_audit("unblock_user", circle: circle, target: block, detail: { user_id: block.user_id, user_name: block.user.name })
           block.destroy!
