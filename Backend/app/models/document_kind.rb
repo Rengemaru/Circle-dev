@@ -31,6 +31,9 @@ class DocumentKind
       cache[[ id, version ]] ||= load(id, version)
     end
 
+    # 行事とのつながり（new / confirmed）がその値の種類の名前
+    def ids_linked(link) = all.select { |kind| kind.event_link == link }.map(&:id)
+
     def latest_version(id)
       numbers = Dir.children(root.join(id)).filter_map { |name| name[/\Av([1-9][0-9]*)\z/, 1]&.to_i }
       numbers.empty? ? nil : "v#{numbers.max}"

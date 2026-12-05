@@ -21,7 +21,7 @@ module DocumentAccess
   def document_admin? = %i[super_admin admin].include?(@role)
 
   def content_builder
-    Documents::Content.new(kind: @kind, circle: @document.circle, user: current_user)
+    Documents::Content.new(kind: @kind, circle: @document.circle, user: current_user, document: @document)
   end
 
   # 書類の今の内容 → [ 記入内容, どこから来たか ]

@@ -25,4 +25,5 @@ alpha_confirmed_application:
   circle: alpha
   created_by: member
   kind: event_application
+  event: alpha_autumn
   confirmed_at: <%= 5.days.ago.to_fs(:db) %>

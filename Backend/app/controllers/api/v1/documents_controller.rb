@@ -1,6 +1,6 @@
 # 書類。
 #   GET    /api/v1/circles/:circle_id/documents … 書類の一覧（q、kind、status、author_id で絞る）。部員
-#   POST   /api/v1/circles/:circle_id/documents … 新しく作る（kind）。自動で入る内容を埋めて返す。部員（種類による）
+#   POST   /api/v1/circles/:circle_id/documents … 新しく作る（kind と、報告書なら event_id）。自動で入る内容を埋めて返す。部員（種類による）
 #   GET    /api/v1/documents/:id                … 今の内容、自動保存の控え、入力もれ、自分にできる操作。部員
 #   PUT    /api/v1/documents/:id/autosave       … 自動保存の控えを置く（履歴には載らない）。部員
 #   POST   /api/v1/documents/:id/unconfirm      … 確定を取り消す。管理者
@@ -39,7 +39,9 @@ module Api
       end
 
       # 作った時点では版がない（最初の「保存」で版1ができる）。行事の申請は、行事も1つ作る。
-      # 報告書を行事から引き継いで作る流れ（event_id）は、まだ受け付けない（次のタスク）。
+      # 報告書（event: confirmed の種類）は、申請が確定している行事からだけ作れる。event_id を受け取り、
+      # 申請のときの内容（定義ファイルの default: event.◯◯）を初期値に入れる。
+      # その行事の報告書が既にあれば、新しく作らずにそれを返す（200。続きから書ける）。
       def create
         circle = require_active!(circle_for_member!(params[:circle_id]))
         @role = role_in(circle)
@@ -47,11 +49,29 @@ module Api
         return render_invalid([ invalid_detail(:kind, :inclusion, "その書類の種類はありません") ]) if @kind.nil?
         raise ApiResponses::Forbidden unless @kind.visible_to?(@role)
 
+        from_event = @kind.event_link == "confirmed"
+        event = circle.events.find_by(id: params[:event_id].to_s) if from_event
+        return render_invalid([ invalid_detail(:event_id, :blank, "報告する行事を選んでください") ]) if from_event && params[:event_id].blank?
+        return render_invalid([ invalid_detail(:event_id, :inclusion, "その行事はありません") ]) if from_event && event.nil?
+
+        status = :created
         @document = Document.transaction do
+          if event
+            event.lock! # 同じ行事の報告書が、同時に2つできないようにする
+            existing = event.documents.reload && event.report
+          end
+          if existing
+            status = :ok
+            next existing
+          end
+          next nil if from_event && !event.application&.confirmed?
+
           event = circle.events.create!(created_by: current_user) if @kind.event_link == "new"
           circle.documents.create!(kind: @kind.id, created_by: current_user, event: event)
         end
-        render json: { document: document_detail }, status: :created
+        return render_invalid([ invalid_detail(:event_id, :not_confirmed, "申請が確定している行事を選んでください") ]) if @document.nil?
+
+        render json: { document: document_detail }, status: status
       end
 
       def show

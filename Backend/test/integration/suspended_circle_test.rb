@@ -18,7 +18,8 @@ class SuspendedCircleTest < ActionDispatch::IntegrationTest
       "/api/v1/circles/#{@alpha.id}/audit_logs", "/api/v1/circles/#{@alpha.id}/document_kinds",
       "/api/v1/circles/#{@alpha.id}/document_kinds/event_application", "/api/v1/circles/#{@alpha.id}/members/selectable",
       "/api/v1/circles/#{@alpha.id}/documents", "/api/v1/documents/#{@draft.id}", "/api/v1/documents/#{@draft.id}/versions",
-      "/api/v1/documents/#{@draft.id}/versions/1", "/api/v1/documents/#{@confirmed.id}/pdf"
+      "/api/v1/documents/#{@draft.id}/versions/1", "/api/v1/documents/#{@confirmed.id}/pdf",
+      "/api/v1/circles/#{@alpha.id}/events?reportable=true"
     ]
   end
 
@@ -30,6 +31,7 @@ class SuspendedCircleTest < ActionDispatch::IntegrationTest
       [ :post, "/api/v1/documents/#{@draft.id}/versions", { kind: "confirm", base_version: 1 } ],
       [ :post, "/api/v1/documents/#{@confirmed.id}/unconfirm", nil ],
       [ :delete, "/api/v1/documents/#{@draft.id}", nil ],
+      [ :post, "/api/v1/circles/#{@alpha.id}/documents", { kind: "event_report", event_id: events(:alpha_autumn).id } ],
       [ :post, "/api/v1/join_requests/#{join_requests(:other_to_alpha).id}/accept", nil ],
       [ :post, "/api/v1/join_requests/#{join_requests(:other_to_alpha).id}/reject", nil ],
       [ :delete, "/api/v1/join_requests/#{join_requests(:member_to_alpha).id}", nil ],
@@ -46,7 +48,7 @@ class SuspendedCircleTest < ActionDispatch::IntegrationTest
   end
 
   def snapshot
-    [ Document.count, DocumentVersion.count, Membership.active.count, Officer.count, Advisor.count, CircleBlock.count, AuditLog.count,
+    [ Document.count, DocumentVersion.count, Event.count, Membership.active.count, Officer.count, Advisor.count, CircleBlock.count, AuditLog.count,
       JoinRequest.pending.count, JoinRequest.count, @alpha.reload.room_number, @draft.reload.autosave, @confirmed.reload.confirmed_at ]
   end
 

@@ -41,6 +41,7 @@ Rails.application.routes.draw do
         get "document_kinds/:kind" => "document_kinds#show"
         get "documents" => "documents#index"
         post "documents" => "documents#create"
+        get "events" => "events#index"
       end
 
       # 1つのものへの操作。サークルはそのものから引く（ほかのサークルのものは 404）

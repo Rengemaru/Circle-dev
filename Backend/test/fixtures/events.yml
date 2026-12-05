@@ -4,3 +4,11 @@ alpha_camp:
   name: 架空の夏合宿
   start_at: 2026-08-01 09:00:00
   end_at: 2026-08-03 17:00:00
+
+# 申請が確定ずみで、報告書がまだの行事（報告書を行事から作るテスト用）
+alpha_autumn:
+  circle: alpha
+  created_by: member
+  name: 架空の確定ずみ行事
+  start_at: 2026-11-01 10:00:00
+  end_at: 2026-11-01 15:00:00

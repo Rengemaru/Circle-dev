@@ -65,7 +65,8 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     [ :post, "/api/v1/documents/:draft/versions", { kind: "save", base_version: 1, content: { event_name: "架空の行事" } }, :member, 201, {} ],
     [ :post, "/api/v1/documents/:confirmed/unconfirm", nil, :admin, 200, {} ],
     [ :delete, "/api/v1/documents/:draft", nil, :admin, 204, {} ],
-    [ :get, "/api/v1/documents/:confirmed/pdf", nil, :member, 200, {} ]
+    [ :get, "/api/v1/documents/:confirmed/pdf", nil, :member, 200, {} ],
+    [ :get, "/api/v1/circles/:alpha/events?reportable=true", nil, :member, 200, {} ]
   ].freeze
 
   # 表の決まり。role は経路に要る役割、person は呼ぶ人。

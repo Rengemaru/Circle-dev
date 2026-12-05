@@ -19,8 +19,8 @@ class DocumentKindsFlowTest < ActionDispatch::IntegrationTest
 
   # 作る → 保存 → 確定 → PDF。返すのは [ 書類の ID, 確定した内容, PDF の文字, 枚数 ]
   # 画面と同じように、作ったときに返ってきた内容（自動で入った値）に、sample.json の値を重ねて送る。
-  def run_flow(kind, content)
-    api :post, "/api/v1/circles/#{@alpha.id}/documents", kind: kind
+  def run_flow(kind, content, **create_params)
+    api :post, "/api/v1/circles/#{@alpha.id}/documents", kind: kind, **create_params
     assert_response :created, response.body
     id = json["document"]["id"]
     content = json["document"]["content"].merge(content)
@@ -35,9 +35,9 @@ class DocumentKindsFlowTest < ActionDispatch::IntegrationTest
     [ id, confirmed, pages.map { |page| text_runs(page).map(&:text).join }.join.gsub(/\s/, ""), pages.size ]
   end
 
-  test "報告書・会計報告：sample.json の内容で通る（行事からの引き継ぎは次のタスク）" do
+  test "報告書・会計報告：申請が確定した行事から作り、sample.json の内容で通る" do
     content = sample("event_report")
-    _id, confirmed, text, pages = run_flow("event_report", content)
+    _id, confirmed, text, pages = run_flow("event_report", content, event_id: events(:alpha_autumn).id)
     assert_equal 2, pages
     assert_equal 3980, confirmed["settlement_total"]
     assert_equal "架空サークルA", confirmed["circle_name"]
