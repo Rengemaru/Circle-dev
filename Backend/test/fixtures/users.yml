@@ -1,0 +1,44 @@
+# すべて架空の利用者。実在の人の名前・学生番号・メールアドレスは使わない。
+# 学生番号は 99 から始まる架空の番号、メールは example.com（実在しないドメイン）。
+president:
+  entra_oid: 00000000-0000-0000-0000-000000000001
+  email: x9900001@example.com
+  student_id: "9900001"
+  name: 架空 一郎
+  phone: 000-0000-0001
+  graduation_year: 2028
+  keep_after_graduation: true
+
+vice_president:
+  entra_oid: 00000000-0000-0000-0000-000000000002
+  email: x9900002@example.com
+  student_id: "9900002"
+  name: 架空 二郎
+  phone: 000-0000-0002
+  graduation_year: 2028
+  keep_after_graduation: true
+
+member:
+  entra_oid: 00000000-0000-0000-0000-000000000003
+  email: x9900003@example.com
+  student_id: "9900003"
+  name: 架空 三子
+  phone: 000-0000-0003
+  graduation_year: 2029
+  keep_after_graduation: false
+
+other_circle_member:
+  entra_oid: 00000000-0000-0000-0000-000000000004
+  email: x9900004@example.com
+  student_id: "9900004"
+  name: 架空 四郎
+  phone: 000-0000-0004
+  graduation_year: 2027
+  keep_after_graduation: true
+
+# 学生番号を取り出せないアドレスの人（教職員など）
+staff:
+  entra_oid: 00000000-0000-0000-0000-000000000005
+  email: staff.kakuu@example.com
+  name: 架空 職員
+  keep_after_graduation: false

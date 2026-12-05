@@ -1,0 +1,18 @@
+alpha_president:
+  circle: alpha
+  membership: president_alpha
+  kind: president
+  position: 1
+
+alpha_vice_president:
+  circle: alpha
+  membership: vice_president_alpha
+  kind: vice_president
+  position: 2
+
+alpha_other:
+  circle: alpha
+  membership: member_alpha
+  kind: other
+  title: 広報
+  position: 6

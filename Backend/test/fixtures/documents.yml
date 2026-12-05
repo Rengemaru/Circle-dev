@@ -1,0 +1,15 @@
+alpha_camp_application:
+  circle: alpha
+  created_by: president
+  kind: event_application
+  event: alpha_camp
+  autosave:
+    event_name: 架空の夏合宿（控え）
+  autosave_author: member
+  autosave_at: <%= 1.hour.ago.to_fs(:db) %>
+
+alpha_officer_report:
+  circle: alpha
+  created_by: president
+  kind: officer_registration
+  confirmed_at: <%= 10.days.ago.to_fs(:db) %>

@@ -1,0 +1,9 @@
+# 架空のサークル
+alpha:
+  name: 架空サークルA
+  room_number: A-101
+  status: active
+
+beta:
+  name: 架空サークルB
+  status: active

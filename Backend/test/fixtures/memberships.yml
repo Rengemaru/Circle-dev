@@ -1,0 +1,36 @@
+president_alpha:
+  circle: alpha
+  user: president
+  joined_at: <%= 400.days.ago.to_fs(:db) %>
+  entry_form: submitted
+  withdrawal_form: not_applicable
+
+vice_president_alpha:
+  circle: alpha
+  user: vice_president
+  joined_at: <%= 400.days.ago.to_fs(:db) %>
+  entry_form: submitted
+  withdrawal_form: not_applicable
+
+member_alpha:
+  circle: alpha
+  user: member
+  joined_at: <%= 30.days.ago.to_fs(:db) %>
+  entry_form: not_yet
+  withdrawal_form: not_applicable
+
+# member が前に一度退部した行（入り直すと新しい行ができる）
+member_alpha_withdrawn:
+  circle: alpha
+  user: member
+  joined_at: <%= 300.days.ago.to_fs(:db) %>
+  withdrawn_at: <%= 200.days.ago.to_fs(:db) %>
+  entry_form: submitted
+  withdrawal_form: submitted
+
+other_circle_member_beta:
+  circle: beta
+  user: other_circle_member
+  joined_at: <%= 100.days.ago.to_fs(:db) %>
+  entry_form: listed
+  withdrawal_form: not_applicable

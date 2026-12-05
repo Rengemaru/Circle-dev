@@ -1,0 +1,4 @@
+staff_blocked_by_alpha:
+  circle: alpha
+  user: staff
+  blocked_by: president
