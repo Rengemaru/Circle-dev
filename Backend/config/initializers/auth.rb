@@ -46,13 +46,19 @@ class AuthConfig
     }
   }.freeze
 
-  REQUIRED_OUTSIDE_DEV = %w[ENTRA_TENANT_ID ENTRA_CLIENT_ID ENTRA_CLIENT_SECRET AUTH_ALLOWED_EMAIL_DOMAIN APP_ORIGINS].freeze
+  # テストでは環境変数を読まず、いつも既定値を使う名前。
+  # APP_ORIGINS は、テストの送り元（Rails のテストの住所 www.example.com）と合っていないと書き込みが全部 403 になる。
+  # compose.yaml の backend には開発用の APP_ORIGINS が入っているので、docker compose run backend bin/rails test でも
+  # 外さずに通るように、テストではここで決まった値にする。
+  TEST_FIXED = %w[APP_ORIGINS].freeze
+
+  REQUIRED_OUTSIDE_DEV =%w[ENTRA_TENANT_ID ENTRA_CLIENT_ID ENTRA_CLIENT_SECRET AUTH_ALLOWED_EMAIL_DOMAIN APP_ORIGINS].freeze
 
   def self.from_env(rails_env, env)
     rails_env = rails_env.to_s
     local = DEV_LOGIN_ENVIRONMENTS.include?(rails_env)
     read = lambda do |name|
-      value = env[name].presence
+      value = env[name].presence unless rails_env == "test" && TEST_FIXED.include?(name)
       next value if value || !local
 
       default = LOCAL_DEFAULTS[name]

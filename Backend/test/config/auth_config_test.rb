@@ -47,6 +47,12 @@ class AuthConfigTest < ActiveSupport::TestCase
     assert AuthConfig.from_env("test", {}).dev_login_enabled?
   end
 
+  test "テストでは APP_ORIGINS の環境変数を読まず、テストの送り元だけを許す（compose の開発用の値が入っていても通る）" do
+    config = AuthConfig.from_env("test", { "APP_ORIGINS" => "http://localhost:3000" })
+    assert_equal [ "http://www.example.com" ], config.app_origins
+    assert_equal [ "http://localhost:3000" ], AuthConfig.from_env("development", { "APP_ORIGINS" => "http://localhost:3000" }).app_origins
+  end
+
   test "開発でも AUTH_MODE=entra にすると開発用のログイン口はなくなる" do
     config = AuthConfig.from_env("development", PRODUCTION_ENV)
     assert_not config.dev_login_enabled?
