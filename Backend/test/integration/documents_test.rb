@@ -63,7 +63,7 @@ class DocumentsTest < ActionDispatch::IntegrationTest
 
     # 自動保存：控えができるが、版は増えない
     assert_no_difference -> { DocumentVersion.count } do
-      api :put, "/api/v1/documents/#{id}/autosave", content: { event_name: "架空の秋の交流会（書きかけ）" }
+      api :put, "/api/v1/documents/#{id}/autosave", base_version: 0, content: { event_name: "架空の秋の交流会（書きかけ）" }
     end
     assert_response :ok
     assert json["autosave"]["mine"]
@@ -241,7 +241,7 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     assert_equal [ "editing_by_other", false ], [ json["document"]["permissions"]["read_only_reason"], json["document"]["autosave"]["mine"] ]
     assert_equal "架空 三子", json["document"]["autosave"]["author"]["name"]
 
-    api :put, "/api/v1/documents/#{camp.id}/autosave", content: { event_name: "横から" }
+    api :put, "/api/v1/documents/#{camp.id}/autosave", base_version: 1, content: { event_name: "横から" }
     assert_response :conflict
     assert_equal "autosave_conflict", error_code
     save_version(camp.id, kind: "save", base_version: 1, content: { event_name: "横から" })
@@ -254,14 +254,14 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     assert_equal "架空の夏合宿（控え）", camp.autosave["event_name"], "引き継ぐと、控えの中身はそのまま"
 
     sign_in_as users(:member)
-    api :put, "/api/v1/documents/#{camp.id}/autosave", content: { event_name: "元の持ち主" }
+    api :put, "/api/v1/documents/#{camp.id}/autosave", base_version: 1, content: { event_name: "元の持ち主" }
     assert_response :conflict
   end
 
   test "確定ずみの書類は、取り消すまで保存も自動保存もできない（409）。消すこともできない" do
     confirmed = documents(:alpha_confirmed_application)
     sign_in_as users(:president)
-    api :put, "/api/v1/documents/#{confirmed.id}/autosave", content: { event_name: "直したい" }
+    api :put, "/api/v1/documents/#{confirmed.id}/autosave", base_version: 1, content: { event_name: "直したい" }
     assert_response :conflict
     assert_equal "document_confirmed", error_code
     save_version(confirmed.id, kind: "save", base_version: 1, content: { event_name: "直したい" })

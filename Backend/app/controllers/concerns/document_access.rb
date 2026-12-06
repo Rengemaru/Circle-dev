@@ -65,6 +65,11 @@ module DocumentAccess
     @document.autosave.present? && @document.autosave_author_id.present? && @document.autosave_author_id != current_user.id
   end
 
+  # 自分の控えが、最後の版より前の版から書き始めたものか（そのままでは保存・確定できない）
+  def autosave_outdated?
+    @document.autosave.present? && @document.autosave_base_version.to_i != @document.latest_version&.number.to_i
+  end
+
   # 一覧に出す形
   def document_summary(document, kind, title)
     {
@@ -101,7 +106,8 @@ module DocumentAccess
   def autosave_json
     return nil if @document.autosave.blank?
 
-    { author: user_summary(@document.autosave_author), at: @document.autosave_at, mine: @document.autosave_author_id == current_user.id }
+    { author: user_summary(@document.autosave_author), at: @document.autosave_at, mine: @document.autosave_author_id == current_user.id,
+      base_version: @document.autosave_base_version.to_i, outdated: autosave_outdated? }
   end
 
   # 自分にできる操作。read_only_reason は、直せないときの理由（画面の案内に使う）

@@ -7,6 +7,7 @@ alpha_camp_application:
     event_name: 架空の夏合宿（控え）
   autosave_author: member
   autosave_at: <%= 1.hour.ago.to_fs(:db) %>
+  autosave_base_version: 1
 
 alpha_officer_report:
   circle: alpha

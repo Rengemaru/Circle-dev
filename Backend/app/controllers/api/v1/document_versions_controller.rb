@@ -8,6 +8,8 @@
 # POST で送るもの：
 #   kind          save か confirm
 #   base_version  自分が見ていた版の番号（まだ版がなければ 0）。その間にほかの人が保存していたら 409（version_conflict）
+#                 自分の控えがあり、その控えを書き始めた版が最後の版と違うときも 409（version_conflict。details の code は outdated）。
+#                 古い版から書いた控えで、後の版を黙って上書きしない。最後の版から書き直した内容で控えを置き直してから保存する。
 #   message       一言メモ（空でもよい）
 #   content       記入内容（項目名 → 値）。送らなければ、今の内容（自分の控え → 最後の版）をそのまま使う
 #
@@ -66,7 +68,7 @@ module Api
           version = Documents::Snapshot.copy!(@document, source, number: latest.number + 1, kind: :save,
                                                                  message: params[:message].presence || "版#{source.number}に戻しました",
                                                                  author: current_user, author_name: current_user.name)
-          @document.update!(autosave: nil, autosave_author: nil, autosave_at: nil, updated_at: Time.current)
+          @document.update!(autosave: nil, autosave_author: nil, autosave_at: nil, autosave_base_version: nil, updated_at: Time.current)
           record_audit("revert_document", circle: @document.circle, target: @document,
                                           detail: { kind: @document.kind, from_version: latest.number, to_version: source.number, version: version.number })
           :ok
@@ -91,6 +93,7 @@ module Api
           next :confirmed if @document.confirmed?
           next :autosave_conflict if autosave_by_other?
           next :version_conflict if params[:base_version].to_i != latest&.number.to_i
+          next :autosave_outdated if autosave_outdated?
 
           data = params[:content].nil? ? current_content.first : content_builder.build(params[:content])
           validator = Documents::Validator.new(@kind, data, member_student_ids: content_builder.member_student_ids)
@@ -103,7 +106,7 @@ module Api
                                                { number: latest&.number.to_i + 1, kind: params[:kind], message: params[:message].presence,
                                                  author: current_user, author_name: current_user.name },
                                                annotations: annotations)
-          @document.update!(autosave: nil, autosave_author: nil, autosave_at: nil, confirmed_at: confirm ? Time.current : nil)
+          @document.update!(autosave: nil, autosave_author: nil, autosave_at: nil, autosave_base_version: nil, confirmed_at: confirm ? Time.current : nil)
           record_confirm(version, annotations) if confirm
           :ok
         end
@@ -139,6 +142,11 @@ module Api
         case result
         when :confirmed then render_error(:conflict, "document_confirmed", "確定ずみの書類は、確定を取り消すまで直せません")
         when :autosave_conflict then render_error(:conflict, "autosave_conflict", "#{@document.autosave_author&.name || 'ほかの人'}が編集中です")
+        when :autosave_outdated
+          render_error(:conflict, "version_conflict",
+                       "この控えは版#{@document.autosave_base_version}から書き始めたものです。その後にほかの人が保存しました",
+                       details: [ { field: "autosave", code: "outdated", message: "控えの元の版が古くなっています",
+                                    base_version: @document.autosave_base_version, latest_version: @document.latest_version&.number.to_i } ])
         else render_error(:conflict, "version_conflict", "ほかの人が先に保存しました")
         end
       end

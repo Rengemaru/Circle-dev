@@ -81,24 +81,33 @@ module Api
       end
 
       # 控えは書類ごとに1つ。ほかの人の控えがあるときは 409。takeover: true を付けると、控えの持ち主が自分に変わる
-      # （content を送らなければ、控えの中身はそのまま引き継ぐ）。確定ずみの書類は、取り消すまで自動保存できない（409）。
+      # （content を送らなければ、控えの中身と元の版はそのまま引き継ぐ）。確定ずみの書類は、取り消すまで自動保存できない（409）。
+      # content を送るときは base_version（その内容をどの版から書き始めたか。まだ版がなければ 0）も送る。
+      # 控えの元の版が最後の版と違うと、その控えでは保存・確定できない（409。古い版の内容で後の版を上書きしない）。
       def autosave
         require_active!(@document.circle)
         content = params[:content]
-        return render_invalid([ invalid_detail(:content, :invalid, "content は項目名と値の組にしてください") ]) unless content.nil? || content.is_a?(ActionController::Parameters)
+        errors = autosave_errors(content)
+        return render_invalid(errors) if errors.any?
 
         takeover = ActiveModel::Type::Boolean.new.cast(params[:takeover])
         result = Document.transaction do
           @document.lock!
+          @document.versions.reset
           next :confirmed if @document.confirmed?
           next :conflict if autosave_by_other? && !takeover
 
+          latest = @document.latest_version&.number.to_i
+          base = content.nil? ? @document.autosave_base_version : params[:base_version].to_i
+          next :base_too_new if base.to_i > latest
+
           content = content.nil? ? (@document.autosave || {}) : content_builder.build(content)
-          @document.update!(autosave: content, autosave_author: current_user, autosave_at: Time.current)
+          @document.update!(autosave: content, autosave_author: current_user, autosave_at: Time.current, autosave_base_version: base || latest)
           :ok
         end
         return render_confirmed if result == :confirmed
         return render_autosave_conflict if result == :conflict
+        return render_invalid([ invalid_detail(:base_version, :invalid, "base_version が、最後の版より新しくなっています") ]) if result == :base_too_new
 
         render json: { autosave: autosave_json }
       end
@@ -195,6 +204,13 @@ module Api
       end
 
       private
+
+      def autosave_errors(content)
+        return [ invalid_detail(:content, :invalid, "content は項目名と値の組にしてください") ] unless content.nil? || content.is_a?(ActionController::Parameters)
+        return [] if content.nil? || params[:base_version].to_s.match?(/\A\d+\z/)
+
+        [ invalid_detail(:base_version, :invalid, "base_version に、書き始めた版の番号を送ってください（まだ版がなければ 0）") ]
+      end
 
       def render_confirmed(message = "確定ずみの書類は、確定を取り消すまで直せません")
         render_error :conflict, "document_confirmed", message
