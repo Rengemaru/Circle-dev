@@ -115,7 +115,7 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  setup { Department.table = { "00" => { "faculty" => "架空学部", "department" => "架空学科" } } }
+  setup { Department.table = { "00" => { "faculty" => "架空学部", "department" => "架空学科", "faculty_short" => "架空", "department_short" => "架空" } } }
   teardown { Department.table = nil }
 
   ROUTES.each do |method, path, params, role, success, exceptions|

@@ -10,7 +10,7 @@ class DocumentPersonTest < ActionDispatch::IntegrationTest
   include DocumentApiHelpers
 
   setup do
-    Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科" } }
+    Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科", "faculty_short" => "架空", "department_short" => "架空" } }
     sign_in_as users(:member) # 作った人（member、9900003）が責任者の初期値
     @document = create_application
     @id = @document["id"]
@@ -29,11 +29,11 @@ class DocumentPersonTest < ActionDispatch::IntegrationTest
   end
 
   test "初期値は作った人。ほかの部員を選んで自動保存すると、その人の登録の学部・学科・電話番号が入る" do
-    assert_equal [ "架空学部", "架空学科", "9900003", "架空 三子", "000-0000-0003" ], responsible(@document["content"])
+    assert_equal [ "架空", "架空", "9900003", "架空 三子", "000-0000-0003" ], responsible(@document["content"])
 
     api :put, "/api/v1/documents/#{@id}/autosave", base_version: 0, content: pick("9900001", "違う名前")
     assert_response :ok
-    assert_equal [ "架空学部", "架空学科", "9900001", "架空 一郎", "000-0000-0001" ], responsible(json["content"])
+    assert_equal [ "架空", "架空", "9900001", "架空 一郎", "000-0000-0001" ], responsible(json["content"])
     api :get, "/api/v1/documents/#{@id}"
     assert_equal "000-0000-0001", json["document"]["content"]["responsible_phone"]
   end
@@ -51,7 +51,7 @@ class DocumentPersonTest < ActionDispatch::IntegrationTest
   test "保存のときも埋める（控えを使わず content を送ったとき）" do
     save_version(@id, kind: "save", base_version: 0, content: application_content.merge(pick("9900002", "架空 二郎")))
     assert_response :created
-    assert_equal [ "架空学部", "架空学科", "9900002", "架空 二郎", "000-0000-0002" ], responsible(json["document"]["content"])
+    assert_equal [ "架空", "架空", "9900002", "架空 二郎", "000-0000-0002" ], responsible(json["document"]["content"])
 
     # 版1から別の人に選び直して保存
     save_version(@id, kind: "save", base_version: 1, content: application_content.merge(pick("9900001", "架空 一郎", phone: "000-0000-0002")))

@@ -7,7 +7,7 @@ class DocumentKindsFlowTest < ActionDispatch::IntegrationTest
   include PdfTestHelpers
 
   setup do
-    Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科" } }
+    Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科", "faculty_short" => "架空", "department_short" => "架空" } }
     @alpha = circles(:alpha)
     sign_in_as users(:president)
   end

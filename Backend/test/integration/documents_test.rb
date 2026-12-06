@@ -5,7 +5,7 @@ class DocumentsTest < ActionDispatch::IntegrationTest
   include PdfTestHelpers
 
   setup do
-    Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科" } }
+    Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科", "faculty_short" => "架空", "department_short" => "架空" } }
     @alpha = circles(:alpha)
   end
   teardown { Department.table = nil }
@@ -53,7 +53,7 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     content = document["content"]
     assert_equal "架空サークルA", content["circle_name"]
     assert_equal "架空 顧問", content["advisor_name"]
-    assert_equal [ "架空学部", "架空学科", "9900003", "架空 三子", "000-0000-0003" ],
+    assert_equal [ "架空", "架空", "9900003", "架空 三子", "000-0000-0003" ],
                  content.values_at("responsible_faculty", "responsible_department", "responsible_student_id", "responsible_name", "responsible_phone")
     assert_equal Documents::Sources.today.iso8601, content["submitted_on"]
     assert_equal 0, content["participant_count"]

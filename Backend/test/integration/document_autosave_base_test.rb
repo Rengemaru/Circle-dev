@@ -9,7 +9,7 @@ class DocumentAutosaveBaseTest < ActionDispatch::IntegrationTest
   include DocumentApiHelpers
 
   setup do
-    Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科" } }
+    Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科", "faculty_short" => "架空", "department_short" => "架空" } }
     sign_in_as users(:president)
     @id = saved_application # 版1
   end
