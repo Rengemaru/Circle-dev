@@ -106,6 +106,7 @@ export type AdminCircle = Circle & {
   member_count: number;
   has_admin: boolean;
   admins: { kind: RoleKind; user: UserSummary }[];
+  officers: Officer[]; // 役員の並び全部（会計・その他も。並び順）
   created_at: string;
 };
 export type AdminUser = {
