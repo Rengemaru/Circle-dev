@@ -83,6 +83,7 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     [ :put, "/api/v1/admin/circles/:gamma/officers", { officers: [ { user_id: :unaffiliated_user, kind: "president" } ], operator_name: "架空 操作者" },
       :super_admin, 200, {} ],
     [ :get, "/api/v1/admin/users", nil, :super_admin, 200, {} ],
+    [ :get, "/api/v1/admin/users?assignable=true", nil, :super_admin, 200, {} ],
     [ :post, "/api/v1/admin/users/:unaffiliated_user/suspend", { reason: "架空の理由", operator_name: "架空 操作者" }, :super_admin, 200, {} ],
     [ :post, "/api/v1/admin/users/:suspended_user/resume", { operator_name: "架空 操作者" }, :super_admin, 200, {} ],
     [ :post, "/api/v1/admin/users/:member_user/phone_views", { reason: "架空の理由", operator_name: "架空 操作者" }, :super_admin, 200, {} ],

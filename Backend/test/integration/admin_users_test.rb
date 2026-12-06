@@ -31,6 +31,21 @@ class AdminUsersTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "assignable=true で、管理者に指定できる人（学生番号があり停止されていない人）だけに絞れる" do
+    api :get, "/api/v1/admin/users", assignable: "true"
+    assert_response :ok
+    ids = json["users"].map { |row| row["id"] }
+    assert_includes ids, users(:unaffiliated).id
+    [ :suspended, :super_admin, :staff ].each { |person| assert_not_includes ids, users(person).id, "#{person} は選べない" }
+    assert(json["users"].all? { |row| row["student_id"].present? && !row["suspended"] })
+    assert_equal ids.size, json["total"], "数も絞った後の数"
+
+    api :get, "/api/v1/admin/users", assignable: "true", q: "七子"
+    assert_equal [], json["users"], "停止中の人は q で探しても出ない"
+    api :get, "/api/v1/admin/users", assignable: "false"
+    assert_includes json["users"].map { |row| row["id"] }, users(:suspended).id, "false なら絞らない"
+  end
+
   test "停止すると、その人は次の操作から 403。理由と名前が記録に残る（電話番号は書かない）" do
     target = users(:member)
     api :post, "/api/v1/admin/users/#{target.id}/suspend", reason: "架空の迷惑行為", operator_name: OPERATOR

@@ -1,5 +1,6 @@
 # 全体の管理：利用者。全体の管理者だけ。
-#   GET  /api/v1/admin/users                 … 利用者の一覧。q（氏名・学生番号・メールアドレスの一部）、status（active・suspended・all）
+#   GET  /api/v1/admin/users                 … 利用者の一覧。q（氏名・学生番号・メールアドレスの一部）、status（active・suspended・all）、
+#                                              assignable=true（管理者に指定できる人＝学生番号があり、停止されていない人だけ）
 #   POST /api/v1/admin/users/:id/suspend     … 停止する（reason と operator_name）
 #   POST /api/v1/admin/users/:id/resume      … 再開する（operator_name）
 #   POST /api/v1/admin/users/:id/phone_views … 電話番号を見る（reason と operator_name）。見たことが操作の記録に残る
@@ -21,6 +22,8 @@ module Api
           scope = User.order(Arel.sql("student_id ASC NULLS LAST"), :email, :id)
           scope = scope.where(suspended_at: nil) if status == "active"
           scope = scope.where.not(suspended_at: nil) if status == "suspended"
+          # 管理者の指定で選べる人（CirclesController#officers の user_errors と同じ決まり）
+          scope = scope.where.not(student_id: nil).where(suspended_at: nil) if ActiveModel::Type::Boolean.new.cast(params[:assignable])
           q = params[:q].to_s.strip
           if q.present?
             pattern = "%#{User.sanitize_sql_like(q)}%"
