@@ -7,6 +7,7 @@
 //   操作の失敗 … <FormError error={error} />（ボタンの近くに出す。入力欄ごとの理由は fieldErrors で欄の下に出す）
 import type { ReactNode } from "react";
 import { api, detailMessage, type ApiError } from "@/lib/api";
+import AutoFieldErrors from "./documents/AutoFieldErrors";
 import { Button, buttonClass } from "./ui";
 
 export function Loading({ label = "読み込んでいます…" }: { label?: string }) {
@@ -85,17 +86,22 @@ export function ErrorView({ error, retry }: { error: ApiError; retry?: () => voi
 }
 
 // 操作（保存・受理など）の失敗。入力欄に結び付かない理由も並べる。
+// 自動で入る欄の理由（details の auto: true。書類の確定など）は、直し方と一緒に AutoFieldErrors で別に出す。
 export function FormError({ error, fields = [] }: { error: ApiError | null | undefined; fields?: string[] }) {
   if (!error) return null;
-  const others = error.details.filter((d) => !fields.includes(d.field));
+  const others = error.details.filter((d) => !fields.includes(d.field) && !d.auto);
+  const autos = error.details.filter((d) => d.auto);
   return (
-    <div role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-danger">
-      <p>{error.message}</p>
-      {others.length > 0 && (
-        <ul className="mt-1 list-disc pl-5">
-          {others.map((d) => <li key={d.field + d.code}>{detailMessage(d)}</li>)}
-        </ul>
-      )}
-    </div>
+    <>
+      <div role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-danger">
+        <p>{error.message}</p>
+        {others.length > 0 && (
+          <ul className="mt-1 list-disc pl-5">
+            {others.map((d, i) => <li key={`${d.field}${d.code}${i}`}>{detailMessage(d)}</li>)}
+          </ul>
+        )}
+      </div>
+      {autos.length > 0 && <div className="mt-2"><AutoFieldErrors details={autos} /></div>}
+    </>
   );
 }

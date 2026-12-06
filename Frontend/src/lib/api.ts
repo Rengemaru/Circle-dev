@@ -7,7 +7,8 @@
 // - 失敗は全部 ApiError にそろえる。API のエラーの形は { error: { code, message, details } }。
 //   通信そのものの失敗（サーバーに届かない）は status 0・code "network" にする。
 
-export type ApiErrorDetail = { field: string; code: string; message: string };
+// 書類の 422 では、表の何行目・どの列か（row・column）と、自動で入る欄の印（auto と、値の出どころ source。例 circle.name）が付くことがある
+export type ApiErrorDetail = { field: string; code: string; message: string; row?: number; column?: string; auto?: boolean; source?: string };
 
 export class ApiError extends Error {
   constructor(

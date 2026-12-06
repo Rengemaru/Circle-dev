@@ -14,9 +14,11 @@
 //   「ほかの人が先に保存しました」と、その人が変えた所を出す。黙って上書きはしない。
 // - 入力もれはその場で数え、セクションに点の印を付ける（保存はできるが、確定はできない）。
 // - 422 の項目ごとの理由（枠に入らないも含む）は、その欄の下に出す。
+//   自動で入る欄（details に auto: true）は部員が直せないので、欄の下ではなく上にまとめて、直し方と一緒に出す（AutoFieldErrors）。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import ConfirmButton from "@/components/ConfirmButton";
+import AutoFieldErrors from "@/components/documents/AutoFieldErrors";
 import FieldInput from "@/components/documents/FieldInput";
 import { ConfirmedNotice, SuspendedNotice, TemplateChangeNotice, autosaveWho } from "@/components/documents/DocumentNotices";
 import DiffView from "@/components/documents/DiffView";
@@ -208,7 +210,8 @@ function Editor({ document, definition, reload }: { document: DocumentDetail; de
   const missing = useMemo(() => missingOf(definition, values), [definition, values]);
   const missingNames = useMemo(() => new Set(missing.map((m) => m.field)), [missing]);
   const missingSections = new Set(missing.map((m) => m.section));
-  const errors = saveError?.details ?? [];
+  const allErrors = saveError?.details ?? [];
+  const errors = allErrors.filter((e) => !e.auto); // 自動で入る欄の分は AutoFieldErrors に出す
   const sections = definition.sections.map((s, i) => ({ ...s, index: i })).filter((s) => matches(s.when, values));
   const allFields = definition.sections.flatMap((s) => s.fields);
   const unowned = errors.filter((e) => !allFields.some((f) => fieldOwns(f, e.field))).map((e) => e.field);
@@ -316,7 +319,8 @@ function Editor({ document, definition, reload }: { document: DocumentDetail; de
           </div>
         </Callout>
       )}
-      {saveError && (
+      <AutoFieldErrors details={allErrors} />
+      {saveError && (errors.length > 0 || allErrors.length === 0) && (
         <div role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-danger">
           <p>{saveError.message || "保存できませんでした"}。赤い欄を直してください。</p>
           <ul className="mt-1 list-disc pl-5 text-sm">
