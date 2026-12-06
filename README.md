@@ -54,7 +54,7 @@ cp .env.example .env
 
 ## よく使うコマンド
 
-3つを立ち上げたまま、別の画面で実行します。
+`docker compose up` で立ち上げたまま、別の画面で実行します。
 
 | やりたいこと | コマンド |
 | --- | --- |
@@ -65,6 +65,7 @@ cp .env.example .env
 | フロントエンドの型チェック | `docker compose exec frontend npx tsc --noEmit` |
 | フロントエンドの lint | `docker compose exec frontend npx eslint src` |
 | ログを見る | `docker compose logs -f backend` |
+| 定期の処理の一覧（消さない） | `docker compose exec backend bin/rails cleanup:graduates` / `cleanup:expired` |
 
 ## 自動の確認（CI）
 
@@ -137,6 +138,34 @@ CI で失敗したときは、Actions の実行の画面の「Artifacts」から
 - 画面は開発用のサーバー（`next dev`）で動かします。最初の1回は画面を作るので時間がかかります。
 - Playwright の版を上げるときは、`Frontend/package.json` の `@playwright/test` と、`compose.yaml` の `e2e` のイメージの版を必ず同じにします。
 - 止めるときは `docker compose -p circle-e2e down`、全部消すときは `docker compose -p circle-e2e down --volumes` です。
+
+## 定期の処理（保存期限と卒業）
+
+毎日 4:00（日本時間）に、次の2つを続けて動かします。中身は `Backend/app/jobs/daily_cleanup_job.rb` と `Backend/app/services/cleanup/`、予定は `Backend/config/recurring.yml` です。
+
+| 処理 | 消すもの |
+| --- | --- |
+| 卒業 | 卒業予定の年度が終わって1か月後（年度 2026 なら 2027年5月1日から）の人。学生番号のない人（全体の管理者の共用アドレス・教職員）と、卒業予定の年度が空の人は消さない |
+| 保存期限 | 最後の版から年数（設定 `retention_years`、今は5年）がたった書類、書類の残らない行事、年数がたった操作の記録 |
+
+- 動かすのは `compose.yaml` の `jobs`（Solid Queue の `bin/jobs`）です。`docker compose up` で一緒に立ち上がります。予定は別の DB（`circle_api_development_queue`）に置きます。
+- **開発では「一覧だけ」で動き、何も消しません**（`CLEANUP_DRY_RUN=1`）。何を消すことになるかは `Backend/log/development.log` の `[cleanup]` の行に出ます。
+- 手で一覧を見る・消す命令：
+
+| やりたいこと | コマンド |
+| --- | --- |
+| 卒業で消える人の一覧 | `docker compose exec backend bin/rails cleanup:graduates` |
+| 保存期限で消える書類などの一覧 | `docker compose exec backend bin/rails cleanup:expired` |
+| ある日に動いたとしての一覧 | `docker compose exec backend bin/rails cleanup:graduates AS_OF=2029-05-01` |
+| 本当に消す（元に戻せない） | 後ろに `EXECUTE=1` を付ける |
+
+- 本当に消して試すときは、ふだんの DB ではなく、自分専用のプロジェクトで動かします。毎分動かす例：
+
+```bash
+CLEANUP_DRY_RUN=0 CLEANUP_SCHEDULE="* * * * * Asia/Tokyo" docker compose -p circle-try up -d
+```
+
+- 本当に消したときは、消す前に件数を、消した後に結果を、操作の記録に残します（`purge_graduates_start`・`purge_graduates_finish`・`purge_expired_start`・`purge_expired_finish`。「誰が」は「定期の処理」）。1人・書類1つごとにまとめて消すので、途中で失敗しても、その1件は元のまま残ります。
 
 ## gem やパッケージを足したとき
 
