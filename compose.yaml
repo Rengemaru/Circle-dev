@@ -26,8 +26,9 @@ services:
       DATABASE_HOST: db
       DATABASE_USER: ${POSTGRES_USER:-circle}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-circle_dev}
-      # 書き込みを受け付ける送り元（画面の住所）。画面の番号を変えたら、ここも同じ番号になる
-      APP_ORIGINS: http://localhost:${FRONTEND_PORT:-3000}
+      # 書き込みを受け付ける送り元（画面の住所）。画面の番号を変えたら、ここも同じ番号になる。
+      # 2つ目は通しのテスト（下の e2e）の住所。e2e は画面のコンテナの中から http://localhost:3000 で開く
+      APP_ORIGINS: http://localhost:${FRONTEND_PORT:-3000},http://localhost:3000
       # 画面（frontend）からの中継は backend という名前で届くので、その名前を許す
       RAILS_DEVELOPMENT_HOSTS: backend
     ports:
@@ -55,6 +56,26 @@ services:
       # PC 側の node_modules と .next は使わない（OS が違うと動かないため）
       - node_modules:/app/node_modules
       - next_cache:/app/.next
+
+  # 通しのテスト（Playwright）。ふだんの docker compose up では動かない（profiles）。動かし方は README.md の「通しのテスト」
+  e2e:
+    profiles: [e2e]
+    # Microsoft 公式のイメージ（Chromium 入り）。版は Frontend/package.json の @playwright/test と同じにする
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
+    working_dir: /app
+    command: npx playwright test
+    # 画面のコンテナと同じ住所で動く。画面を http://localhost:3000 で開けるので、PC から開くのと同じに扱われる
+    network_mode: "service:frontend"
+    init: true
+    shm_size: 1gb
+    environment:
+      CI: ${CI:-}
+    volumes:
+      - ./Frontend:/app
+      # 画面のコンテナが入れたパッケージ（@playwright/test を含む）をそのまま使う
+      - node_modules:/app/node_modules
+    depends_on:
+      - frontend
 
 volumes:
   db_data:
