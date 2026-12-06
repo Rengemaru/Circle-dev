@@ -102,7 +102,7 @@ module Api
           base = content.nil? ? @document.autosave_base_version : params[:base_version].to_i
           next :base_too_new if base.to_i > latest
 
-          content = content.nil? ? (@document.autosave || {}) : content_builder.build(content)
+          content = content.nil? ? (@document.autosave || {}) : content_builder.build(content, previous: current_content.first)
           @document.update!(autosave: content, autosave_author: current_user, autosave_at: Time.current, autosave_base_version: base || latest)
           :ok
         end
@@ -110,7 +110,7 @@ module Api
         return render_autosave_conflict if result == :conflict
         return render_invalid([ invalid_detail(:base_version, :invalid, "base_version が、最後の版より新しくなっています") ]) if result == :base_too_new
 
-        render json: { autosave: autosave_json }
+        render json: { autosave: autosave_json, content: @document.autosave }
       end
 
       # 自分の自動保存の控えを消す（「最新の版を読み込む」など）。ほかの人の控えは消せない（409。引き継いでから消す）。

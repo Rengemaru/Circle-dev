@@ -96,7 +96,8 @@ module Api
           next :version_conflict if params[:base_version].to_i != latest&.number.to_i
           next :autosave_outdated if autosave_outdated?
 
-          data = params[:content].nil? ? current_content.first : content_builder.build(params[:content])
+          previous = current_content.first
+          data = params[:content].nil? ? previous : content_builder.build(params[:content], previous: previous)
           validator = Documents::Validator.new(@kind, data, member_student_ids: content_builder.member_student_ids)
           details = validator.errors
           details += validator.missing_errors if confirm

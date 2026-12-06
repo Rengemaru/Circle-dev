@@ -12,9 +12,14 @@ module Documents
   # 部員を選ぶ欄（member_list）は、学生番号か user_id で候補から引き直し、学生番号の順に並べる。
   # 候補にいない人の行は user_id が空のまま残し、Validator が 422 にする。
   # 部員から1人選ぶ欄（person）は、学生番号が在籍中の部員のものかを Validator が確かめる。
+  # 前の内容（previous）を渡すと、学生番号が変わった person 欄の学部・学科・電話番号を、選んだ部員の登録の値で入れ直す
+  # （開発者の決定・2026-12-06 TASK_19。変わっていなければ、画面で直した値をそのまま使う）。
   #
   # document を渡すと、ほかの書類から引く初期値（event.◯◯ ＝ 行事の申請、previous.◯◯ ＝ 前の確定ずみ書類）も入る。
   class Content
+    # 部員を選び直したときに、その人の登録から入れ直す部品（person 欄の parts のうち）
+    REGISTERED_PARTS = %w[faculty department phone].freeze
+
     def initialize(kind:, circle:, user:, document: nil)
       @kind = kind
       @definition = kind.definition
@@ -43,11 +48,12 @@ module Documents
     # 在籍中の部員の学生番号（部員から1人選ぶ欄の確かめに使う）
     def member_student_ids = members_by_student_id.keys
 
-    def build(input, defaults: false)
+    # previous … 前の内容（控え → 最後の版 → 作ったときの内容）。自動保存・保存・確定のときに渡す
+    def build(input, defaults: false, previous: nil)
       input = input.respond_to?(:to_unsafe_h) ? input.to_unsafe_h : input.to_h
       input = input.deep_stringify_keys
       data = {}
-      @definition.fields.each { |field| data.merge!(field_values(field, input, defaults)) }
+      @definition.fields.each { |field| data.merge!(field_values(field, input, defaults, previous)) }
       @definition.auto.each { |key, source| data.merge!(auto_values(key, source)) }
       @definition.fields.each { |field| data.merge!(derived_values(field, data)) }
       @definition.computed.each { |key, spec| data.merge!(Calculations.run(key, spec, data)) }
@@ -56,10 +62,10 @@ module Documents
 
     private
 
-    def field_values(field, input, defaults)
+    def field_values(field, input, defaults, previous)
       key = field["key"].to_s
       case field["type"]
-      when "person" then person_values(field, key, input, defaults)
+      when "person" then person_values(field, key, input, defaults, previous)
       when "member_list" then { key => member_rows(field, input.key?(key) ? input[key] : default_value(field, defaults)) }
       when "roster" then { key => Array(@sources.resolve(field["source"])) }
       when "daily_schedule" then schedule_values(field, key, input)
@@ -77,15 +83,27 @@ module Documents
     end
 
     # 学生番号が在籍中の部員のものなら、氏名はその人の登録どおりにする（画面の値を信じない）。
-    # 学部・学科・電話番号は、画面で直した値をそのまま使う。部員でない学生番号は Validator が 422 にする。
-    def person_values(field, key, input, defaults)
+    # 学部・学科・電話番号は、画面で直した値をそのまま使う。ただし前の内容から学生番号が変わったとき（ほかの人を選んだとき）は、
+    # 選んだ部員の登録の値で入れ直す（電話番号は書類の内容の中にだけ入る。API 設計 §4）。
+    # 部員でない学生番号は Validator が 422 にする。
+    def person_values(field, key, input, defaults, previous)
       person = default_person(field, defaults)
       values = Array(field["parts"]).to_h do |part|
         name = "#{key}_#{part}"
         [ name, input.key?(name) ? input[name] : person[part] ]
       end
-      member = members_by_student_id[values["#{key}_student_id"].to_s]
-      values["#{key}_name"] = member["name"] if member && values.key?("#{key}_name")
+      student_id = values["#{key}_student_id"].to_s
+      member = members_by_student_id[student_id]
+      return values if member.nil?
+
+      values["#{key}_name"] = member["name"] if values.key?("#{key}_name")
+      if previous && previous["#{key}_student_id"].to_s != student_id
+        registered = @sources.person(User.find_by(id: member["user_id"])) || {}
+        values.each_key do |name|
+          part = name.delete_prefix("#{key}_")
+          values[name] = registered[part] if REGISTERED_PARTS.include?(part)
+        end
+      end
       values
     end
 
