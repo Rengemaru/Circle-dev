@@ -37,10 +37,10 @@ test("流れ2：部員が行事の申請を書いて保存し、確定すると 
   await field(page, "場所").fill("架空キャンパス 1号館 101教室");
   await choice(page, "日帰り").check();
   await choice(page, "使わない").check();
-  // 使用責任者は自分（部員）が最初から入る。学部は、開発用の対応表の架空の名前（架空開発学部）が様式の枠に入らず
-  // 保存が 422 になるので、短く書き直す（見つけた不具合。Notion の TASK_21「実施結果」）
-  await expect(field(page, "使用責任者の学部")).toHaveValue("架空開発学部");
-  await field(page, "使用責任者の学部").fill("架空学部");
+  // 使用責任者は自分（部員）が最初から入る。学部・学科は対応表の書類用の短い名前（「学部」「学科」を付けない。TASK_22）で、
+  // 直さずにそのまま保存・確定できる
+  await expect(field(page, "使用責任者の学部")).toHaveValue("架空開発");
+  await expect(field(page, "使用責任者の学科")).toHaveValue("架空テスト");
   await waitAutosaved(page);
 
   // 保存：版 1 ができる
