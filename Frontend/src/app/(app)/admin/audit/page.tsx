@@ -7,7 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ErrorView, Loading } from "@/components/states";
 import { Badge, Button, DataList, Item, Note, PageHeader, SelectField, TextField } from "@/components/ui";
 import { fieldErrors, query } from "@/lib/api";
-import { adminAuditActions, auditActionLabel, auditActions, auditTarget } from "@/lib/auditText";
+import { adminAuditActions, auditActionLabel, auditActions, auditTarget, systemAuditActions } from "@/lib/auditText";
 import { formatDateTime } from "@/lib/format";
 import type { AdminAuditLog, AdminCircle, AuditActor, Paged } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -36,7 +36,7 @@ export default function AdminAuditPage() {
     ...(circles.data?.circles ?? []).map((c) => ({ value: c.id, label: c.name })),
   ];
   const actorOptions = [{ value: "", label: "すべて" }, ...(actors.data?.actors ?? []).map((a) => ({ value: a.id, label: `${a.name ?? "（名前なし）"}（${a.count} 件）` }))];
-  const actionOptions = [{ value: "", label: "すべて" }, ...Object.entries({ ...adminAuditActions, ...auditActions }).map(([value, label]) => ({ value, label }))];
+  const actionOptions = [{ value: "", label: "すべて" }, ...Object.entries({ ...adminAuditActions, ...auditActions, ...systemAuditActions }).map(([value, label]) => ({ value, label }))];
   const who = (l: AdminAuditLog) => `${l.actor_name ?? "—"}${l.operator_name ? `（${l.operator_name}）` : ""}`;
   const scope = (l: AdminAuditLog) => l.circle_name ?? <span className="text-xs text-sub">全体</span>;
   const filtered = Object.values(filter).some(Boolean);

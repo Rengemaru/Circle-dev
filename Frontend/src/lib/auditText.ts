@@ -1,5 +1,6 @@
 // 操作の記録を、画面に出す言葉にする。
-// action の名前の一覧の正は Backend/app/controllers/concerns/auditing.rb。知らない名前は、そのまま出す。
+// action の名前の一覧の正は Backend/app/models/audit_log.rb（AuditLog::ACTIONS）。
+// そこにある名前は、すべてここに日本語の名前を付ける（Backend の test/models/audit_log_test.rb が確かめる）。
 import { roleLabel } from "./format";
 import type { AuditLog, RoleKind } from "./types";
 
@@ -35,9 +36,20 @@ export const adminAuditActions: Record<string, string> = {
   update_settings: "設定を変えた",
 };
 
-export const auditActionLabel = (action: string) => auditActions[action] ?? adminAuditActions[action] ?? action;
+// 定期の処理（毎日 4:00）の記録。全体の操作の記録にだけ出る。
+export const systemAuditActions: Record<string, string> = {
+  purge_graduates_start: "卒業した人を消し始めた",
+  purge_graduates_finish: "卒業した人を消し終えた",
+  purge_expired_start: "保存期限を過ぎたものを消し始めた",
+  purge_expired_finish: "保存期限を過ぎたものを消し終えた",
+};
+
+// 名前が見つからないとき（Backend に足して、ここに足し忘れたとき）も英語の名前だけを出さない
+export const auditActionLabel = (action: string) =>
+  auditActions[action] ?? adminAuditActions[action] ?? systemAuditActions[action] ?? `その他の操作（${action}）`;
 
 const text = (value: unknown) => (typeof value === "string" || typeof value === "number" ? String(value) : "");
+const count = (value: unknown) => (typeof value === "number" ? String(value) : "0");
 const fieldLabel: Record<string, string> = { room_number: "部室番号", short_name: "略称", name: "氏名", title: "職名", phone: "電話番号", position: "並び順" };
 
 // 「対象」の欄。detail の中身は操作ごとに違う。
@@ -70,6 +82,21 @@ export function auditTarget(log: AuditLog): string {
       return `${text(d.user_name)}${d.student_id ? `（${text(d.student_id)}）` : ""}${d.reason ? ` ・ 理由：${text(d.reason)}` : ""}`;
     case "resume_user":
       return `${text(d.user_name)}${d.student_id ? `（${text(d.student_id)}）` : ""}`;
+    case "purge_graduates_start":
+      return `${count(d.users)} 人（名前を残す ${count(d.keep)} 人・匿名にする ${count(d.anonymize)} 人）`;
+    case "purge_graduates_finish": {
+      const lost = Array.isArray(d.circles_without_admin) ? d.circles_without_admin.length : 0;
+      return [
+        `${count(d.planned)} 人のうち ${count(d.deleted)} 人を消した（匿名 ${count(d.anonymized)} 人）`,
+        Number(d.failed) > 0 ? `失敗 ${count(d.failed)} 件` : "",
+        lost ? `部長・副部長がいなくなったサークル ${lost} 件` : "",
+      ].filter(Boolean).join(" ・ ");
+    }
+    case "purge_expired_start":
+    case "purge_expired_finish": {
+      const failed = log.action === "purge_expired_finish" && Number(d.failed) > 0 ? ` ・ 失敗 ${count(d.failed)} 件` : "";
+      return `保存期限 ${text(d.retention_years)} 年 ・ 書類 ${count(d.documents)}・行事 ${count(d.events)}・記録 ${count(d.audit_logs)}${failed}`;
+    }
     case "update_settings": {
       const years = (d.retention_years ?? {}) as { before?: unknown; after?: unknown };
       return `保存期限：${text(years.before)} 年 → ${text(years.after)} 年`;
