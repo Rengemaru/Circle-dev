@@ -74,10 +74,11 @@ module Documents
     def self.today = Time.find_zone!(DATE_ZONE).today
 
     # 部員から1人選ぶ欄に入れる形。学部・学科は学生番号の最初の2桁から引く（対応表になければ空）。
+    # 書類に書くので、対応表の短い名前（「学部」「学科」を付けない。TASK_22）を入れる。
     def person(user)
       return nil if user.nil?
 
-      department = Department.find(user.student_id.to_s[0, 2])
+      department = Department.on_form(user.student_id.to_s[0, 2])
       {
         "faculty" => department&.dig(:faculty),
         "department" => department&.dig(:department),

@@ -17,6 +17,8 @@ class Officer < ApplicationRecord
   scope :admins, -> { where(kind: ADMIN_KINDS) }
 
   validates :position, numericality: { only_integer: true }
+  # 役員届に自動で入る役名なので、欄に入る長さに止める（InputLimits。TASK_22）
+  validates :title, length: { maximum: InputLimits::OFFICER_TITLE }
   validate :membership_must_be_active_in_same_circle
 
   def admin?

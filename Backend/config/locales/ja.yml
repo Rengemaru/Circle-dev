@@ -35,6 +35,8 @@ ja:
       too_long: "は%{count}文字以内で入力してください"
       too_short: "は%{count}文字以上で入力してください"
       wrong_length: "は%{count}文字で入力してください"
+      # 電話番号の形（InputLimits::PHONE_FORMAT）
+      phone_format: "は半角数字をハイフンで3つに区切って入力してください（例：090-1234-5678）"
   activerecord:
     errors:
       messages:
@@ -85,6 +87,7 @@ ja:
         circle: サークル
         membership: 役員にする人
         kind: 役
+        title: 役名
         position: 行の位置
       join_request:
         status: 状態

@@ -5,7 +5,7 @@ require "support/document_api_helpers"
 class DocumentHistoryTest < ActionDispatch::IntegrationTest
   include DocumentApiHelpers
 
-  setup { Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科" } } }
+  setup { Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科", "faculty_short" => "架空", "department_short" => "架空" } } }
   teardown { Department.table = nil }
 
   def changed_content

@@ -7,7 +7,7 @@ class TemplateSwitchTest < ActionDispatch::IntegrationTest
   include DocumentApiHelpers
 
   setup do
-    Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科" } }
+    Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科", "faculty_short" => "架空", "department_short" => "架空" } }
     @alpha = circles(:alpha)
   end
   teardown { Department.table = nil }

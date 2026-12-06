@@ -5,7 +5,7 @@ require "support/document_api_helpers"
 class DocumentDuplicateTest < ActionDispatch::IntegrationTest
   include DocumentApiHelpers
 
-  setup { Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科" } } }
+  setup { Department.table = { "99" => { "faculty" => "架空学部", "department" => "架空学科", "faculty_short" => "架空", "department_short" => "架空" } } }
   teardown { Department.table = nil }
 
   test "行事の申請を複製すると、内容を写した下書きと、新しい行事ができる。元の書類は変わらない" do

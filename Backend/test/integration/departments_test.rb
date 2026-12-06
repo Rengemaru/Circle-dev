@@ -5,7 +5,7 @@ class DepartmentsTest < ActionDispatch::IntegrationTest
   teardown { Department.table = nil }
 
   test "学生番号の最初の2桁から学部・学科を引ける" do
-    Department.table = { "35" => { "faculty" => "架空学部", "department" => "架空学科" } }
+    Department.table = { "35" => { "faculty" => "架空学部", "department" => "架空学科", "faculty_short" => "架空", "department_short" => "架空" } }
     sign_in_as users(:unaffiliated)
     get "/api/v1/departments/35"
     assert_response :ok
@@ -13,7 +13,7 @@ class DepartmentsTest < ActionDispatch::IntegrationTest
   end
 
   test "対応表にない番号と、2桁の数字でないものは 404" do
-    Department.table = { "35" => { "faculty" => "架空学部", "department" => "架空学科" } }
+    Department.table = { "35" => { "faculty" => "架空学部", "department" => "架空学科", "faculty_short" => "架空", "department_short" => "架空" } }
     sign_in_as users(:unaffiliated)
     %w[99 3 355 ab].each do |code|
       get "/api/v1/departments/#{code}"

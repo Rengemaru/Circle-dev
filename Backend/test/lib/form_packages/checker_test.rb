@@ -26,6 +26,21 @@ class FormPackages::CheckerTest < ActiveSupport::TestCase
     end
   end
 
+  # 検査を1回流すのは重いので、学部と学科をまとめて確かめる
+  test "学部・学科の対応表の短い名前が、学部・学科の欄に入らないと落ちる（全部の版で）" do
+    long = { "faculty" => [ "架空開発学部" ], "department" => [ "架" * 11 ] }
+    result = FormPackages::Checker.new(departments: long).run
+
+    faculty = "項目「responsible_faculty」に自動で入る値（対応表の書類に書く学部名「架空開発学部」）が、8pt まで縮めても枠に入らない"
+    department = "項目「responsible_department」に自動で入る値（対応表の書類に書く学科名「#{'架' * 11}」）が、8pt まで縮めても枠に入らない"
+    %w[v1 v2 v3].each do |version|
+      %w[sankanegai_gakunai sankanegai_gakugai].each do |name|
+        assert_error result, "event_application/#{version}/templates/#{name}.json", faculty
+        assert_error result, "event_application/#{version}/templates/#{name}.json", department unless version == "v1"
+      end
+    end
+  end
+
   test "背景 PDF が足りないと落ちる" do
     result = check_broken { |dir| File.delete(dir.join("clubhouse/v1/templates/seiyakusho.pdf")) }
 
