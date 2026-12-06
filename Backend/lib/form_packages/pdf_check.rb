@@ -4,6 +4,8 @@ require "json"
 # Checker が、ほかの検査に通った版ごとに呼ぶ。
 #   用紙     … 背景 PDF が A4 縦で1ページ（向きの指定 /Rotate もない）
 #   文字数   … 定義ファイルの上限（max_length）いっぱいの全角文字が、紙の上で 8pt まで縮めれば枠に入る。金額は上限の金額で確かめる
+#   自動の値 … 自動で入る値（団体名・氏名・電話番号・学部・学科など）の、入口で許す一番長い値が、8pt まで縮めれば枠に入る
+#              （AutoValues。入口の上限 InputLimits と、学部・学科の対応表の短い名前。TASK_22）
 #   試し刷り … sample.json で、出る様式が全部 PDF になる
 module FormPackages
   class PdfCheck
@@ -14,10 +16,12 @@ module FormPackages
     attr_reader :errors
 
     # version … Checker が読んだ版（kind、number、where、dir、definition）
-    def initialize(version, root:, font_path: Rails.application.config.x.form_pdf_font)
+    # auto_values … AutoValues（テストではわざと長い学部名などを持たせて渡す）
+    def initialize(version, root:, font_path: Rails.application.config.x.form_pdf_font, auto_values: AutoValues.new)
       @version = version
       @root = root
       @font_path = font_path
+      @auto_values = auto_values
       @errors = []
     end
 
@@ -25,6 +29,7 @@ module FormPackages
       templates.each do |name|
         check_paper(name)
         check_lengths(name)
+        check_auto_values(name)
       end
       check_sample if @errors.empty?
       self
@@ -55,8 +60,7 @@ module FormPackages
     # 上限いっぱいの文字が入るか。同じ形の枠（名簿の行など）は1回だけ確かめる
     def check_lengths(name)
       limits = @version[:definition].limits
-      layout = FormPdf::Overlay.expand_repeats(JSON.parse(File.read(File.join(@version[:dir], "templates", "#{name}.json"))))
-      layout.each do |field, placements|
+      layout(name).each do |field, placements|
         next if field.start_with?("_") || !limits.key?(field)
 
         Array(placements).uniq { |p| p.except("x", "y", "index") }.each do |placement|
@@ -71,6 +75,39 @@ module FormPackages
           error("#{where}/templates/#{name}.json", "項目「#{field}」の#{label}が、#{FormPdf::Overlay::MIN_SIZE.to_i}pt まで縮めても枠に入らない")
         end
       end
+    end
+
+    # 自動で入る値が入るか。同じ形の枠は1回だけ確かめる
+    def check_auto_values(name)
+      values = @auto_values.for_definition(@version[:definition])
+      layout(name).each do |field, placements|
+        next if field.start_with?("_") || !values.key?(field)
+
+        Array(placements).uniq { |p| p.except("x", "y", "index") }.each do |placement|
+          next unless placement.fetch("type", "text") == "text"
+
+          values[field].fetch(placement["key"], []).each do |value, label|
+            text = auto_text(value, placement)
+            next if text.nil? || text.empty? || FormPdf::Overlay.fitting_size(text, placement, @font_path)
+
+            column = placement["key"] ? "の列「#{placement['key']}」" : ""
+            error("#{where}/templates/#{name}.json",
+                  "項目「#{field}」#{column}に自動で入る値（#{label}）が、#{FormPdf::Overlay::MIN_SIZE.to_i}pt まで縮めても枠に入らない")
+          end
+        end
+      end
+    end
+
+    def auto_text(value, placement)
+      text = placement["format"] ? FormPdf::Formats.apply(placement["format"], value) : value.to_s
+      "#{placement['prefix']}#{text}#{placement['suffix']}" unless text.empty?
+    rescue ArgumentError, TypeError, KeyError
+      nil
+    end
+
+    def layout(name)
+      @layouts ||= {}
+      @layouts[name] ||= FormPdf::Overlay.expand_repeats(JSON.parse(File.read(File.join(@version[:dir], "templates", "#{name}.json"))))
     end
 
     # [上限いっぱいの文字, 説明] を返す。確かめるものがなければ nil

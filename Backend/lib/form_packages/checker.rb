@@ -10,7 +10,7 @@ require "yaml"
 #   書き方       … 必要な項目がある。知らない言葉（部品・出どころ・動き・計算）がない。項目名が重ならない。id と version がフォルダと合う
 #   食い違い     … 配置データが使う項目が、全部定義ファイルにある（入力欄がどの様式にも使われていなければ注意）
 #   版           … 控えた指紋と同じ（すでにある版が書き換えられていない）
-#   用紙・文字数・試し刷り … PDF を作って確かめる（PdfCheck。ほかの検査に通った版だけ）
+#   用紙・文字数・自動の値・試し刷り … PDF を作って確かめる（PdfCheck。ほかの検査に通った版だけ）
 module FormPackages
   class Checker
     Problem = Data.define(:level, :where, :message) do
@@ -31,9 +31,12 @@ module FormPackages
       Rails.root.join("form_packages")
     end
 
-    def initialize(root = self.class.default_root, font_path: Rails.application.config.x.form_pdf_font)
+    # departments … 学部・学科の書類に書く短い名前（{ "faculty" => [...], "department" => [...] }）。
+    #                省いたら config/departments.yml の中身。テストではわざと長い名前を渡す
+    def initialize(root = self.class.default_root, font_path: Rails.application.config.x.form_pdf_font, departments: nil)
       @root = root.to_s
       @font_path = font_path
+      @auto_values = departments ? AutoValues.new(departments:) : AutoValues.new
     end
 
     def run
@@ -533,7 +536,7 @@ module FormPackages
     # ---- 用紙・文字数・試し刷り ---------------------------------------------------
 
     def check_pdf(version)
-      PdfCheck.new(version, root:, font_path: @font_path).run.errors.each { |where, message| error(where, message) }
+      PdfCheck.new(version, root:, font_path: @font_path, auto_values: @auto_values).run.errors.each { |where, message| error(where, message) }
     end
 
     # ---- 版の指紋 -----------------------------------------------------------
