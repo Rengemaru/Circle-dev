@@ -35,7 +35,7 @@ module Api
         scope = scope.where(created_by_id: params[:author_id].to_s) if params[:author_id].present?
         scope = search(scope, kinds, params[:q].to_s.strip)
         documents, meta = paginate(scope.order(updated_at: :desc, id: :asc))
-        documents = documents.includes(:created_by).to_a
+        documents = documents.includes(:created_by, :event).to_a
         titles = titles_for(documents)
         render json: { documents: documents.map { |document| document_summary(document, kinds[document.kind], titles[document.id]) }, **meta }
       end

@@ -70,14 +70,16 @@ module DocumentAccess
     @document.autosave.present? && @document.autosave_base_version.to_i != @document.latest_version&.number.to_i
   end
 
-  # 一覧に出す形
+  # 一覧に出す形。題は、行事名（最後の版か控え）→ 行事の名前 → 種類の名前の順に使う。
+  # 行事の名前は、まだ版のない報告書（作っただけで保存していない）でも題が行事名になるように使う。
+  # document.event を読むので、一覧では includes(:event) しておく。
   def document_summary(document, kind, title)
     {
       id: document.id,
       circle_id: document.circle_id,
       kind: document.kind,
       kind_name: kind&.name,
-      title: title.presence || kind&.name,
+      title: title.presence || document.event&.name.presence || kind&.name,
       status: document.confirmed? ? "confirmed" : "draft",
       confirmed_at: document.confirmed_at,
       event_id: document.event_id,

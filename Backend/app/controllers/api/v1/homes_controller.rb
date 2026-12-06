@@ -31,7 +31,7 @@ module Api
         role = role_in(circle)
         kinds = DocumentKind.all.select { |kind| kind.visible_to?(role) }.index_by(&:id)
         drafts_scope = circle.documents.where(kind: kinds.keys, confirmed_at: nil)
-        drafts = drafts_scope.order(updated_at: :desc, id: :asc).limit(DRAFT_LIMIT).includes(:created_by).to_a
+        drafts = drafts_scope.order(updated_at: :desc, id: :asc).limit(DRAFT_LIMIT).includes(:created_by, :event).to_a
         render json: {
           circle: { id: circle.id, name: circle.name, status: circle.status },
           role: role.to_s,
