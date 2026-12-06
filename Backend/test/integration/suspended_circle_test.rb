@@ -28,6 +28,7 @@ class SuspendedCircleTest < ActionDispatch::IntegrationTest
     [
       [ :post, "/api/v1/circles/#{@alpha.id}/documents", { kind: "event_application" } ],
       [ :put, "/api/v1/documents/#{@draft.id}/autosave", { base_version: 1, content: { event_name: "控え" } } ],
+      [ :delete, "/api/v1/documents/#{@draft.id}/autosave", nil ],
       [ :post, "/api/v1/documents/#{@draft.id}/versions", { kind: "save", base_version: 1, content: { event_name: "保存" } } ],
       [ :post, "/api/v1/documents/#{@draft.id}/versions", { kind: "confirm", base_version: 1 } ],
       [ :post, "/api/v1/documents/#{@confirmed.id}/unconfirm", nil ],

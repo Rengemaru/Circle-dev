@@ -1,7 +1,7 @@
 require "test_helper"
 require "support/document_api_helpers"
 
-# 自動保存の控えの「元の版」（TASK_19）。値はすべて架空。
+# 自動保存の控えの「元の版」と、控えを消す口（TASK_19）。値はすべて架空。
 #
 # 控えは、どの版から書き始めたか（base_version）を持つ。控えの元の版が最後の版と違うときは、
 # その控えで保存・確定すると 409（version_conflict）。古い版から書いた控えで、後の版を黙って上書きしない。
@@ -55,6 +55,40 @@ class DocumentAutosaveBaseTest < ActionDispatch::IntegrationTest
     save_version(@id, kind: "save", base_version: 2)
     assert_response :created
     assert_equal [ 3, "版2から書いた会場" ], [ json["document"]["version"], json["document"]["content"]["venue"] ]
+  end
+
+  test "自分の控えを消すと、最後の版の内容に戻り、保存できる" do
+    stale_autosave_by_member
+    assert_no_difference -> { DocumentVersion.count } do
+      api :delete, "/api/v1/documents/#{@id}/autosave"
+    end
+    assert_response :ok
+    document = json["document"]
+    assert_equal [ 2, "version", nil, "部長が直した会場" ], document.values_at("version", "content_source", "autosave").push(document["content"]["venue"])
+    assert_equal [ nil, nil, nil, nil ], Document.find(@id).attributes.values_at("autosave", "autosave_author_id", "autosave_at", "autosave_base_version")
+
+    save_version(@id, kind: "save", base_version: 2, content: application_content(venue: "消してから直した会場"))
+    assert_response :created
+  end
+
+  test "控えがなければ、消しても何も起きない（200）" do
+    api :delete, "/api/v1/documents/#{@id}/autosave"
+    assert_response :ok
+    assert_nil json["document"]["autosave"]
+  end
+
+  test "ほかの人の控えは消せない（409）。引き継いでから消す" do
+    stale_autosave_by_member
+    sign_in_as users(:president)
+    api :delete, "/api/v1/documents/#{@id}/autosave"
+    assert_equal [ 409, "autosave_conflict" ], [ response.status, error_code ]
+    assert Document.find(@id).autosave.present?
+
+    api :put, "/api/v1/documents/#{@id}/autosave", takeover: true
+    assert_equal [ 1, true ], json["autosave"].values_at("base_version", "outdated"), "引き継いでも、元の版はそのまま"
+    api :delete, "/api/v1/documents/#{@id}/autosave"
+    assert_response :ok
+    assert_nil Document.find(@id).autosave
   end
 
   test "控えを置くとき、content を送るなら base_version が要る。最後の版より新しい番号は 422" do

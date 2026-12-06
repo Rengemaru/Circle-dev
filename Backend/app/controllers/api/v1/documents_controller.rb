@@ -3,6 +3,7 @@
 #   POST   /api/v1/circles/:circle_id/documents … 新しく作る（kind と、報告書なら event_id）。自動で入る内容を埋めて返す。部員（種類による）
 #   GET    /api/v1/documents/:id                … 今の内容、自動保存の控え、入力もれ、自分にできる操作。部員
 #   PUT    /api/v1/documents/:id/autosave       … 自動保存の控えを置く（履歴には載らない）。部員
+#   DELETE /api/v1/documents/:id/autosave       … 自分の自動保存の控えを消す。部員
 #   POST   /api/v1/documents/:id/unconfirm      … 確定を取り消す。管理者
 #   DELETE /api/v1/documents/:id                … 書類を消す。管理者
 #   POST   /api/v1/documents/:id/duplicate      … 複製する（行事の申請だけ）。部員
@@ -18,7 +19,7 @@ module Api
 
       STATUSES = %w[draft confirmed].freeze
 
-      before_action :load_document!, only: %i[show destroy autosave unconfirm pdf duplicate]
+      before_action :load_document!, only: %i[show destroy autosave discard_autosave unconfirm pdf duplicate]
 
       # 更新が新しい順。status は draft（確定していない）か confirmed（確定ずみ）。
       # q は、書類の題（行事名）と種類の名前の一部。
@@ -110,6 +111,22 @@ module Api
         return render_invalid([ invalid_detail(:base_version, :invalid, "base_version が、最後の版より新しくなっています") ]) if result == :base_too_new
 
         render json: { autosave: autosave_json }
+      end
+
+      # 自分の自動保存の控えを消す（「最新の版を読み込む」など）。ほかの人の控えは消せない（409。引き継いでから消す）。
+      # 控えがなければ何もしない。返事は控えを消した後の書類（最後の版の内容）。
+      def discard_autosave
+        require_active!(@document.circle)
+        result = Document.transaction do
+          @document.lock!
+          next :conflict if autosave_by_other?
+
+          @document.update!(autosave: nil, autosave_author: nil, autosave_at: nil, autosave_base_version: nil) if @document.autosave.present?
+          :ok
+        end
+        return render_autosave_conflict if result == :conflict
+
+        render json: { document: document_detail }
       end
 
       # 同じ内容で保存の版が1つ増え、確定したときの動き（届の印など）を元に戻す。
