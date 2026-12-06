@@ -32,6 +32,15 @@ class AuditLogTest < ActiveSupport::TestCase
     assert_equal AuditLog::ACTIONS.sort, written.sort
   end
 
+  # 画面に英語の名前が出ないように。Frontend がない所（Docker の backend コンテナ）では確かめない（CI では確かめる）
+  test "一覧（ACTIONS）のすべてに、画面の日本語の名前がある" do
+    labels = Rails.root.join("../Frontend/src/lib/auditText.ts")
+    skip "Frontend/src/lib/auditText.ts が見えない" unless labels.exist?
+
+    named = labels.read.scan(/^\s+([a-z_]+): "[^"]*[^\x00-\x7F][^"]*",$/).flatten
+    assert_empty AuditLog::ACTIONS - named, "auditText.ts に日本語の名前がない種類がある"
+  end
+
   test "何をしたかは必須" do
     assert_not AuditLog.new(actor_name: "架空 一郎").valid?
   end
