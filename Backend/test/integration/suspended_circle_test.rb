@@ -27,7 +27,8 @@ class SuspendedCircleTest < ActionDispatch::IntegrationTest
   def writes
     [
       [ :post, "/api/v1/circles/#{@alpha.id}/documents", { kind: "event_application" } ],
-      [ :put, "/api/v1/documents/#{@draft.id}/autosave", { content: { event_name: "控え" } } ],
+      [ :put, "/api/v1/documents/#{@draft.id}/autosave", { base_version: 1, content: { event_name: "控え" } } ],
+      [ :delete, "/api/v1/documents/#{@draft.id}/autosave", nil ],
       [ :post, "/api/v1/documents/#{@draft.id}/versions", { kind: "save", base_version: 1, content: { event_name: "保存" } } ],
       [ :post, "/api/v1/documents/#{@draft.id}/versions", { kind: "confirm", base_version: 1 } ],
       [ :post, "/api/v1/documents/#{@confirmed.id}/unconfirm", nil ],
@@ -91,7 +92,7 @@ class SuspendedCircleTest < ActionDispatch::IntegrationTest
 
   test "権限の確かめが先：部員でない人には 404、一般の部員が管理者の操作をしたら 403（forbidden）" do
     sign_in_as users(:other_circle_member)
-    api :put, "/api/v1/documents/#{@draft.id}/autosave", content: { event_name: "控え" }
+    api :put, "/api/v1/documents/#{@draft.id}/autosave", base_version: 1, content: { event_name: "控え" }
     assert_response :not_found
     api :post, "/api/v1/circles/#{@alpha.id}/documents", kind: "event_application"
     assert_response :not_found
@@ -101,14 +102,14 @@ class SuspendedCircleTest < ActionDispatch::IntegrationTest
     assert_equal [ 403, "forbidden" ], [ response.status, error_code ]
     api :patch, "/api/v1/circles/#{@alpha.id}", room_number: "A-202"
     assert_equal [ 403, "forbidden" ], [ response.status, error_code ]
-    api :put, "/api/v1/documents/#{@draft.id}/autosave", content: { event_name: "控え" }
+    api :put, "/api/v1/documents/#{@draft.id}/autosave", base_version: 1, content: { event_name: "控え" }
     assert_equal [ 403, "circle_suspended" ], [ response.status, error_code ]
   end
 
   test "再開すると、また書ける" do
     @alpha.update!(status: :active)
     sign_in_as users(:member)
-    api :put, "/api/v1/documents/#{@draft.id}/autosave", content: { event_name: "控え" }
+    api :put, "/api/v1/documents/#{@draft.id}/autosave", base_version: 1, content: { event_name: "控え" }
     assert_response :ok
   end
 
@@ -140,7 +141,7 @@ class SuspendedCircleTest < ActionDispatch::IntegrationTest
     assert_response :ok
 
     sign_in_as users(:member)
-    api :put, "/api/v1/documents/#{@draft.id}/autosave", content: { event_name: "控え" }
+    api :put, "/api/v1/documents/#{@draft.id}/autosave", base_version: 1, content: { event_name: "控え" }
     assert_equal [ 403, "circle_suspended" ], [ response.status, error_code ]
   end
 end

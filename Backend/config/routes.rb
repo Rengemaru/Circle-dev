@@ -64,6 +64,7 @@ Rails.application.routes.draw do
       get "documents/:id" => "documents#show"
       delete "documents/:id" => "documents#destroy"
       put "documents/:id/autosave" => "documents#autosave"
+      delete "documents/:id/autosave" => "documents#discard_autosave"
       post "documents/:id/unconfirm" => "documents#unconfirm"
       get "documents/:id/pdf" => "documents#pdf"
       get "documents/:id/versions" => "document_versions#index"

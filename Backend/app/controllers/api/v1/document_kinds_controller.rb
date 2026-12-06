@@ -24,8 +24,11 @@ module Api
 
       private
 
+      # event … 行事とのつながり。"new"（作ると行事が1つできる＝行事の申請）、"confirmed"（申請が確定した行事から作る＝報告書）、
+      #         null（行事と関係ない）。報告書は event_id を付けて作る
       def kind_json(kind)
-        { kind: kind.id, name: kind.name, description: kind.description, version: kind.version, who_can_create: kind.who_can_create }
+        { kind: kind.id, name: kind.name, description: kind.description, version: kind.version, who_can_create: kind.who_can_create,
+          event: kind.event_link }
       end
     end
   end
