@@ -29,6 +29,24 @@ class AdminMiscTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "「誰が」の一覧は、記録に出てくる人を1人1行で、名前の順に返す。名前は一番新しい記録のもの" do
+    AuditLog.create!(actor: users(:super_admin), actor_name: "架空 執行部（古い名前）", action: "view_phone", created_at: 2.days.ago)
+    AuditLog.create!(actor: users(:super_admin), actor_name: "架空 執行部", action: "suspend_user")
+    AuditLog.create!(actor: nil, actor_name: nil, action: "update_settings")
+    api :get, "/api/v1/admin/audit_logs/actors"
+    assert_response :ok
+    actors = json["actors"]
+    assert_equal actors.map { |row| row["id"] }.uniq, actors.map { |row| row["id"] }, "1人1行"
+    assert_not_includes actors.map { |row| row["id"] }, nil, "誰でもない記録は出さない"
+    admin = actors.find { |row| row["id"] == users(:super_admin).id }
+    assert_equal [ "架空 執行部", AuditLog.where(actor: users(:super_admin)).count ], admin.values_at("name", "count")
+    assert_equal actors.map { |row| row["name"].to_s }.sort, actors.map { |row| row["name"].to_s }
+
+    # 一覧の id で、記録を「誰が」で絞れる
+    api :get, "/api/v1/admin/audit_logs", actor_id: users(:super_admin).id
+    assert_equal admin["count"], json["total"]
+  end
+
   test "設定を見る・保存期限の年数を変える。変えたら記録に残る" do
     api :get, "/api/v1/admin/settings"
     assert_equal({ "retention_years" => 5 }, json["settings"])
