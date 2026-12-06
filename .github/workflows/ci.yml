@@ -1,5 +1,5 @@
 # PR を出したときと、main に入ったときに、自動で確かめる。
-# バックエンド4つ（書き方、危ない書き方、gem の弱点、テスト）とフロントエンド2つ（型と書き方、ビルド）。
+# バックエンド4つ（書き方、危ない書き方、gem の弱点、テスト）とフロントエンド2つ（型と書き方、ビルド）と、通しのテスト（Playwright）。
 # 手元で同じことを確かめる方法は README.md に書いてある。
 name: CI
 
@@ -164,3 +164,31 @@ jobs:
 
       - name: 本番用のビルドが通るか（next build）
         run: npm run build
+
+  # ---- 通しのテスト ----
+  e2e:
+    name: "通しのテスト（Playwright）"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # 手元と同じ動かし方（Docker Compose の専用プロジェクト。README.md の「通しのテスト」）
+      - name: 5つの流れが画面で最後までできるか（Playwright）
+        run: sh Frontend/e2e/run.sh
+
+      - name: 失敗したときの API と画面のログ
+        if: failure()
+        run: docker compose -p circle-e2e logs --no-color --tail 300 backend frontend
+
+      # スクリーンショット・動画・記録（trace）。Actions の画面の「Artifacts」から落とせる
+      - name: 失敗したときの記録を残す
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            Frontend/playwright-report/
+            Frontend/test-results/
+          retention-days: 14

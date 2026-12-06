@@ -68,7 +68,7 @@ cp .env.example .env
 
 ## 自動の確認（CI）
 
-PR を出したときと、`main` に入ったときに、GitHub が次の6つを自動で確かめます。設定は `.github/workflows/ci.yml` です。
+PR を出したときと、`main` に入ったときに、GitHub が次の7つを自動で確かめます。設定は `.github/workflows/ci.yml` です。
 
 PR を出す前に、手元で同じことを確かめられます。
 
@@ -80,6 +80,7 @@ PR を出す前に、手元で同じことを確かめられます。
 | バックエンド：テスト | `docker compose exec backend bin/rails test` |
 | フロントエンド：型と書き方 | `docker compose exec frontend npx tsc --noEmit` と `npx eslint src` |
 | フロントエンド：ビルド | `docker compose exec frontend npm run build` |
+| 通しのテスト（Playwright） | `sh Frontend/e2e/run.sh`（下の「通しのテスト」） |
 
 書き方の指摘は、多くが自動で直せます。
 
@@ -88,6 +89,54 @@ docker compose exec backend bin/rubocop -a
 ```
 
 gem や npm パッケージに新しい版が出ると、月に1回、GitHub が更新の PR を自動で作ります（`.github/dependabot.yml`）。CI が通っていれば、マージして大丈夫です。
+
+## 通しのテスト（Playwright）
+
+人が画面で使う流れを、ブラウザ（Chromium）で自動に最後まで動かして確かめます。テストは `Frontend/e2e/` にあります。
+
+| # | 流れ | ファイル |
+| --- | --- | --- |
+| 1 | 開発用ログイン → 初回登録 → 入部申請 → 部長が受理 | `01-join.spec.ts` |
+| 2 | 部員が行事の申請を作る → 書く → 保存 → 確定 → PDF が開ける | `02-documents.spec.ts` |
+| 3 | 部長が確定を取り消す → 版に戻す | `02-documents.spec.ts` |
+| 4 | 部員は管理の画面が 403（権限がありません）、ほかのサークルは 404（見つかりません） | `04-permissions.spec.ts` |
+| 5 | 全体の管理者がサークルを止める → 部員は読むだけになる | `05-suspend.spec.ts` |
+
+リポジトリの一番上で、次の1行を実行します。
+
+```bash
+sh Frontend/e2e/run.sh
+```
+
+中でやっていること：
+
+1. 通しのテスト専用の Docker プロジェクト `circle-e2e` で、DB・バックエンド・フロントエンドを立ち上げる（画面 http://localhost:3210、API http://localhost:3211）。ふだんの開発（`docker compose up`）の DB とは別なので、開発のデータは消えません。
+2. その DB の中身をまっさらにして、架空のデータを入れ直す（`Backend/db/seeds/e2e.rb`。`db/seeds.rb` の架空の利用者に、流れ5で止めるための「架空サークルD」を足す）。
+3. Playwright の公式イメージ（`compose.yaml` の `e2e`。Chromium 入り）でテストを動かす。PC にブラウザや Node を入れる必要はありません。
+
+1つの流れだけ動かすときは、後ろにファイルを書きます。
+
+```bash
+sh Frontend/e2e/run.sh e2e/04-permissions.spec.ts
+```
+
+番号を変えたいときは `E2E_FRONTEND_PORT=3310 E2E_BACKEND_PORT=3311 sh Frontend/e2e/run.sh` のように書きます。
+
+### 失敗したとき
+
+失敗した流れのスクリーンショット・動画・記録（trace）が `Frontend/test-results/` に、まとめが `Frontend/playwright-report/` に残ります（どちらもコミットされません）。
+CI で失敗したときは、Actions の実行の画面の「Artifacts」から `playwright-report` を落とせます。
+
+まとめは `Frontend/playwright-report/index.html` をブラウザで開くと見られます。
+記録（`test-results/` の中の `trace.zip`）は、https://trace.playwright.dev に落とすと、操作を1つずつ戻して画面を見られます（ファイルはブラウザの中だけで読まれ、どこにも送られません）。
+
+### 知っておくこと
+
+- `Backend/db/seeds/e2e.rb` は DB の中身を全部消します。開発かテストの環境で、`E2E_RESET=1` を付けたときだけ動きます（本番とデモでは止まる）。ふだんの開発の DB では動かさないでください。
+- 開発用のログイン（開発とテストの環境だけにある口）を使います。Microsoft の本物のログインは通しません。
+- 画面は開発用のサーバー（`next dev`）で動かします。最初の1回は画面を作るので時間がかかります。
+- Playwright の版を上げるときは、`Frontend/package.json` の `@playwright/test` と、`compose.yaml` の `e2e` のイメージの版を必ず同じにします。
+- 止めるときは `docker compose -p circle-e2e down`、全部消すときは `docker compose -p circle-e2e down --volumes` です。
 
 ## gem やパッケージを足したとき
 
