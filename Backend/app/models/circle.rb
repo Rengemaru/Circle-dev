@@ -16,4 +16,7 @@ class Circle < ApplicationRecord
   validates :name, presence: true, uniqueness: true
   # 略称（部室借用誓約書の本文に使う。空なら団体名）。Notion「書類のまとまりの設計」§6-3
   validates :short_name, length: { maximum: 10 }
+  # 書類に自動で入る値なので、どの様式の欄にも入る長さに止める（InputLimits。TASK_22）
+  validates :name, length: { maximum: InputLimits::CIRCLE_NAME }
+  validates :room_number, length: { maximum: InputLimits::ROOM_NUMBER }
 end

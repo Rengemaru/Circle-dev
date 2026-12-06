@@ -21,6 +21,9 @@ class User < ApplicationRecord
   validates :email, presence: true
   validates :student_id, format: { with: STUDENT_ID_FORMAT }, uniqueness: true, allow_nil: true
   validates :graduation_year, numericality: { only_integer: true }, allow_nil: true
+  # 書類に自動で入る値なので、どの様式の欄にも入る長さ・形に止める（InputLimits。TASK_22）
+  validates :name, length: { maximum: InputLimits::PERSON_NAME }, allow_nil: true
+  validates :phone, format: { with: InputLimits::PHONE_FORMAT, message: :phone_format }, allow_blank: true
 
   # 学生番号のない人（教職員など）が書くのは氏名だけ。卒業の自動削除の対象にならないので、残すかは聞かない。
   with_options on: :registration do
