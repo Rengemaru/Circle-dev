@@ -64,8 +64,10 @@ module PdfTestHelpers
 
   def pdf_pages(bytes) = PDF::Reader.new(StringIO.new(bytes)).pages
 
+  # page.runs はページの中身を毎回読み直して重いので、同じページは1回だけ読む（TASK_20）
   def text_runs(page)
-    page.runs.map { |run| Run.new(text: run.text.delete("\u200B"), x: run.x, y: run.y, size: run.font_size) }
+    @text_runs ||= {}.compare_by_identity
+    @text_runs[page] ||= page.runs.map { |run| Run.new(text: run.text.delete("\u200B"), x: run.x, y: run.y, size: run.font_size) }.freeze
   end
 
   # 配置の枠（左上が x, y）の中で始まる文字を、上の行から順につないで返す（空白は除く）
