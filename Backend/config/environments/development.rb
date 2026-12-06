@@ -53,6 +53,11 @@ Rails.application.configure do
   # Highlight code that enqueued background job in logs.
   config.active_job.verbose_enqueue_logs = true
 
+  # 定期の処理（config/recurring.yml）は Solid Queue で動かす。予定は本番と同じく別の DB（config/database.yml の queue）に置く（開発者の決定・TASK_24）。
+  # 処理を動かすのは compose.yaml の jobs（bin/jobs）。
+  config.active_job.queue_adapter = :solid_queue
+  config.solid_queue.connects_to = { database: { writing: :queue } }
+
   # Highlight code that triggered redirect in logs.
   config.action_dispatch.verbose_redirect_logs = true
 

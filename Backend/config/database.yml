@@ -21,13 +21,20 @@ default: &default
 
 
 development:
-  <<: *default
-  database: circle_api_development
-  # Docker で動かすときは compose.yaml がこの3つを渡す。
-  # 渡されないとき（PC で直接動かすとき）は空のまま = 手元の PostgreSQL に今までどおりつなぐ。
-  host: <%= ENV["DATABASE_HOST"] %>
-  username: <%= ENV["DATABASE_USER"] %>
-  password: <%= ENV["DATABASE_PASSWORD"] %>
+  primary: &primary_development
+    <<: *default
+    database: circle_api_development
+    # Docker で動かすときは compose.yaml がこの3つを渡す。
+    # 渡されないとき（PC で直接動かすとき）は空のまま = 手元の PostgreSQL に今までどおりつなぐ。
+    host: <%= ENV["DATABASE_HOST"] %>
+    username: <%= ENV["DATABASE_USER"] %>
+    password: <%= ENV["DATABASE_PASSWORD"] %>
+  # 定期の処理（Solid Queue）の予定を置く DB。本番と同じく別の DB にする（開発者の決定・TASK_24）。
+  # 中身の形は db/queue_schema.rb。bin/rails db:prepare が作る
+  queue:
+    <<: *primary_development
+    database: circle_api_development_queue
+    migrations_paths: db/queue_migrate
 
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.
