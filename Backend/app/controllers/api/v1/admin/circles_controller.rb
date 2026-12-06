@@ -1,5 +1,6 @@
 # 全体の管理：サークル。全体の管理者だけ。
-#   GET   /api/v1/admin/circles               … サークルの一覧。q（名前の一部）、status（active・inactive・all）で絞る
+#   GET   /api/v1/admin/circles               … サークルの一覧。q（名前の一部）、status（active・inactive・all）で絞る。
+#                                               今の役員（会計・その他も）を officers に付ける（管理者の指定の画面が1回で読めるように）
 #   POST  /api/v1/admin/circles               … サークルを作る（name、short_name、room_number）
 #   PATCH /api/v1/admin/circles/:id           … 止める・再開する（status と operator_name）
 #   PUT   /api/v1/admin/circles/:id/officers  … 管理者を指定する（officers: [{ user_id, kind }, ...] と operator_name）
@@ -16,7 +17,7 @@ module Api
 
         STATUSES = Circle.statuses.keys.freeze
 
-        # 名前の順。部員の数と、今の管理者（部長・副部長）を付ける。
+        # 名前の順。部員の数と、今の管理者（部長・副部長）と、役員の並び全部（officers）を付ける。
         def index
           status = params[:status].presence || "all"
           return render_invalid([ invalid_detail(:status, :inclusion, "status は active・inactive・all のどれかにしてください") ]) unless (STATUSES + [ "all" ]).include?(status)
@@ -124,6 +125,8 @@ module Api
             member_count: member_count,
             has_admin: admins.any?,
             admins: admins.map { |officer| { kind: officer.kind, user: user_summary(officer.membership.user) } },
+            # 役員の並び全部（部長・副部長・会計・その他。並び順）。形はサークルの GET officers と同じ
+            officers: circle.officers.map { |officer| officer_row(officer) },
             created_at: circle.created_at
           }
         end

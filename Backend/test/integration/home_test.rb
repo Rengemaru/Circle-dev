@@ -86,6 +86,13 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_equal times.sort.reverse, times
   end
 
+  test "作成中の書類：まだ版のない報告書の題は、種類の名前でなく行事の名前" do
+    report = Document.create!(circle: @alpha, kind: "event_report", event: events(:alpha_autumn), created_by: users(:member))
+    home(:member)
+    row = json["drafts"].find { |draft| draft["id"] == report.id }
+    assert_equal [ "架空の確定ずみ行事", "報告書・会計報告" ], row.values_at("title", "kind_name")
+  end
+
   test "最近の動きは版の新しい順に4件まで。一般の部員には管理者だけの書類（役員届）の動きを出さない" do
     home(:president)
     assert_operator json["recent_activity"].size, :<=, 4

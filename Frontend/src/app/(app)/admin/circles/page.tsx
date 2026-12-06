@@ -184,24 +184,22 @@ type Slot = "president" | "vice1" | "vice2";
 const slotKind: Record<Slot, RoleKind> = { president: "president", vice1: "vice_president", vice2: "vice_president" };
 
 // 管理者（部長・副部長）を指定する。API は役員の並びをまとめて入れ替えるので、
-// 今の役員（GET /circles/:circle_id/officers）を読み、会計はそのまま残して送る。
+// 今の役員（一覧の officers。会計・その他も入っている）を使い、会計とその他はそのまま残して送る。
 // まだ部員でない人を選ぶと、同時に部員になる（入部申請は要らない。入部届の印は「まだ」）。
 function OfficersButton({ circle, onDone }: { circle: AdminCircle; onDone: () => void }) {
-  const [opened, setOpened] = useState(false);
-  const officers = useApi<{ officers: Officer[] }>(opened ? `/circles/${circle.id}/officers` : null);
   // 選び直した値。null なら今の役員のまま（開くたびに null に戻す）。
   const [edited, setEdited] = useState<Record<Slot, PickedUser | null> | null>(null);
   const [operator, setOperator] = useState("");
 
-  const current = officers.data?.officers;
+  const current: Officer[] = circle.officers;
   const pick = (kind: RoleKind, index: number) => {
-    const o = (current ?? []).filter((x) => x.kind === kind)[index];
+    const o = current.filter((x) => x.kind === kind)[index];
     return o ? { id: o.user.id, name: o.user.name, student_id: o.user.student_id } : null;
   };
   const slots = edited ?? { president: pick("president", 0), vice1: pick("vice_president", 0), vice2: pick("vice_president", 1) };
   const setSlot = (slot: Slot) => (user: PickedUser | null) => setEdited({ ...slots, [slot]: user });
 
-  const kept = (current ?? []).filter((o) => o.kind !== "president" && o.kind !== "vice_president");
+  const kept = current.filter((o) => o.kind !== "president" && o.kind !== "vice_president");
   const order = (Object.keys(slotKind) as Slot[]).filter((s) => slots[s]);
   const entries = [...order.map((s) => ({ user_id: slots[s]!.id, kind: slotKind[s] })), ...kept.map((o) => ({ user_id: o.user.id, kind: o.kind }))];
   const slotError = (error: ApiError | null, slot: Slot) => {
@@ -216,30 +214,24 @@ function OfficersButton({ circle, onDone }: { circle: AdminCircle; onDone: () =>
       variant="link"
       title={`${circle.name}の管理者を指定する`}
       confirmLabel="指定する"
-      onOpen={() => { setOperator(""); setEdited(null); if (opened) officers.reload(); else setOpened(true); }}
+      onOpen={() => { setOperator(""); setEdited(null); }}
       errorFields={mappedFields}
       onConfirm={async () => {
         await api("PUT", `/admin/circles/${circle.id}/officers`, { officers: entries, operator_name: operator });
         onDone();
       }}
     >
-      {(error: ApiError | null) =>
-        officers.error ? (
-          <ErrorView error={officers.error} retry={officers.reload} />
-        ) : !current ? (
-          <Loading />
-        ) : (
-          <>
-            <p>指定した時点で、その人がこのサークルの部長・副部長になります。部長・副部長のどちらかは1人以上要ります。</p>
-            <UserPicker label="部長" value={slots.president} onChange={setSlot("president")} error={slotError(error, "president")} />
-            <UserPicker label="副部長" value={slots.vice1} onChange={setSlot("vice1")} error={slotError(error, "vice1")} />
-            <UserPicker label="副部長（2人目・いなくてもよい）" value={slots.vice2} onChange={setSlot("vice2")} error={slotError(error, "vice2")} />
-            {kept.length > 0 && <Note>そのまま残す役員：{kept.map((o) => `${roleLabel[o.kind]} ${personName(o.user.name)}`).join("、")}</Note>}
-            <Note>まだ部員でない人を選ぶと、同時に部員になります（入部申請は要りません。入部届の印は「まだ」になります）。</Note>
-            <OperatorNameField value={operator} onChange={setOperator} error={fieldErrors(error).operator_name} />
-          </>
-        )
-      }
+      {(error: ApiError | null) => (
+        <>
+          <p>指定した時点で、その人がこのサークルの部長・副部長になります。部長・副部長のどちらかは1人以上要ります。</p>
+          <UserPicker label="部長" value={slots.president} onChange={setSlot("president")} error={slotError(error, "president")} />
+          <UserPicker label="副部長" value={slots.vice1} onChange={setSlot("vice1")} error={slotError(error, "vice1")} />
+          <UserPicker label="副部長（2人目・いなくてもよい）" value={slots.vice2} onChange={setSlot("vice2")} error={slotError(error, "vice2")} />
+          {kept.length > 0 && <Note>そのまま残す役員：{kept.map((o) => `${roleLabel[o.kind]} ${personName(o.user.name)}`).join("、")}</Note>}
+          <Note>まだ部員でない人を選ぶと、同時に部員になります（入部申請は要りません。入部届の印は「まだ」になります）。</Note>
+          <OperatorNameField value={operator} onChange={setOperator} error={fieldErrors(error).operator_name} />
+        </>
+      )}
     </ConfirmButton>
   );
 }

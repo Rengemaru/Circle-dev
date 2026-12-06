@@ -52,13 +52,13 @@ export function useDebounced(value: string, delay = 300) {
 export type PickedUser = { id: string; name: string | null; student_id: string | null };
 
 // 利用者を1人選ぶ（管理者の指定で使う）。氏名か学生番号で探し、候補から選ぶ。
-// 選べるのは、学生番号があり停止されていない人だけ（API の決まり。ほかの人は候補に出さない）。
+// 選べるのは、学生番号があり停止されていない人だけ（API の決まり）。絞り込みは API の assignable=true に任せる。
 export function UserPicker({ label, value, onChange, error }: { label: string; value: PickedUser | null; onChange: (user: PickedUser | null) => void; error?: string }) {
   const [editing, setEditing] = useState(false);
   const [q, setQ] = useState("");
   const search = useDebounced(q);
-  const list = useApi<{ users: AdminUser[] } & Paged>(editing && search ? `/admin/users${query({ q: search, status: "active", per: 8 })}` : null, { keepPrevious: true });
-  const candidates = (list.data?.users ?? []).filter((u) => u.student_id !== null);
+  const list = useApi<{ users: AdminUser[] } & Paged>(editing && search ? `/admin/users${query({ q: search, assignable: "true", per: 8 })}` : null, { keepPrevious: true });
+  const candidates = list.data?.users ?? [];
 
   return (
     <div className="space-y-1.5">

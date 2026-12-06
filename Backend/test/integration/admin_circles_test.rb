@@ -20,6 +20,20 @@ class AdminCirclesTest < ActionDispatch::IntegrationTest
     assert_equal [ 0, false ], [ gamma["member_count"], gamma["has_admin"] ]
   end
 
+  test "一覧の officers に、会計・その他も含めた役員の並び全部が並び順で付く（管理者の指定の画面が1回で読める）" do
+    membership = Membership.create!(circle: circles(:alpha), user: users(:unaffiliated), joined_at: Time.current)
+    Officer.create!(circle: circles(:alpha), membership: membership, kind: :treasurer, position: 5)
+    api :get, "/api/v1/admin/circles"
+    alpha = json["circles"].find { |row| row["id"] == circles(:alpha).id }
+    assert_equal [ [ "president", 1, users(:president).id ], [ "vice_president", 2, users(:vice_president).id ],
+                   [ "treasurer", 5, users(:unaffiliated).id ], [ "other", 6, users(:member).id ] ],
+                 alpha["officers"].map { |row| [ row["kind"], row["position"], row.dig("user", "id") ] }
+    assert_equal [ "広報", officers(:alpha_other).membership_id ], alpha["officers"].last.values_at("title", "membership_id")
+    assert(alpha["officers"].none? { |row| row["user"].key?("phone") }, "電話番号は返さない")
+    gamma = json["circles"].find { |row| row["id"] == circles(:gamma).id }
+    assert_equal [], gamma["officers"]
+  end
+
   test "一覧は q（名前の一部）と status で絞れる" do
     api :get, "/api/v1/admin/circles", status: "inactive"
     assert_equal [ circles(:dormant).id ], json["circles"].map { |row| row["id"] }

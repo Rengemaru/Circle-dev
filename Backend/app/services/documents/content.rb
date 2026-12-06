@@ -19,6 +19,8 @@ module Documents
   class Content
     # 部員を選び直したときに、その人の登録から入れ直す部品（person 欄の parts のうち）
     REGISTERED_PARTS = %w[faculty department phone].freeze
+    # 日付の部品。複製のときに空にする（開発者の決定・2026-12-06 TASK_23）
+    DATE_TYPES = %w[date datetime].freeze
 
     def initialize(kind:, circle:, user:, document: nil)
       @kind = kind
@@ -30,11 +32,16 @@ module Documents
 
     # 元の書類の内容を、この種類のこの版の形に写す（同じ名前の項目だけ引き継ぐ）。
     # 部員を選ぶ欄は、いま候補にいる人だけ残す。部員から1人選ぶ欄は、在籍中でなければ空にする。
+    # 日付の欄（定義ファイルで type が date・datetime の欄。行事の開始・終了、提出日など）は空にする
+    # （開発者の決定・2026-12-06 TASK_23）。行動予定の N日目の日付は開始から決まるので、一緒に空になる。
+    # 場所・参加者・お金・行動予定の行（時刻と予定）はそのまま写す。
     def carry_over(source)
       data = build(source)
       @definition.fields.each do |field|
         key = field["key"].to_s
         case field["type"]
+        when *DATE_TYPES
+          data[key] = nil
         when "member_list"
           data[key] = data[key].select { |row| row.is_a?(Hash) && row["user_id"].present? } if data[key].is_a?(Array)
         when "person"
@@ -43,6 +50,13 @@ module Documents
         end
       end
       build(data)
+    end
+
+    # 日付の欄 → [ { section:, field:, label: }, ... ]（複製で空にした欄。定義ファイルの並び順）
+    def date_fields
+      @kind.fields_with_sections.filter_map do |section, field|
+        { section: section["title"], field: field["key"].to_s, label: field["label"].to_s } if DATE_TYPES.include?(field["type"])
+      end
     end
 
     # 在籍中の部員の学生番号（部員から1人選ぶ欄の確かめに使う）

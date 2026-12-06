@@ -86,6 +86,7 @@ Rails.application.routes.draw do
         post "users/:id/resume" => "users#resume"
         post "users/:id/phone_views" => "users#phone_view"
         get "audit_logs" => "audit_logs#index"
+        get "audit_logs/actors" => "audit_logs#actors"
         get "settings" => "settings#show"
         patch "settings" => "settings#update"
       end

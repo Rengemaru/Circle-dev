@@ -362,17 +362,19 @@ function ScheduleInput({ field, values, setValue, errors, readOnly }: FieldProps
   const planLimit = limitOf(field, "plan");
   // 日程の外になった日に行が残っていれば、それも出して消せるようにする
   const shownDays = Array.from({ length: maxDays }, (_, i) => i + 1).filter((d) => d <= Math.max(days, 0) || (Array.isArray(values[`${field.key}_day${d}`]) && (values[`${field.key}_day${d}`] as unknown[]).length > 0));
+  // 開始が空のうち（複製の直後など）は日数が分からないので、日程の外とは言わない（API と同じ。開発者の決定・2026-12-06 TASK_23）
+  const hasStart = !!values[field.from ?? ""];
   return (
     <fieldset className="space-y-4">
       <legend className="mb-1.5 text-xs text-sub">{field.label}</legend>
-      {days === 0 && <p className="rounded-lg bg-bg px-3.5 py-3 text-sub">開始日時を入れると、日ごとの行が出ます。</p>}
+      {days === 0 && <p className="rounded-lg bg-bg px-3.5 py-3 text-sub">{shownDays.length > 0 ? "開始日時を入れると、日ごとの日付が入ります。" : "開始日時を入れると、日ごとの行が出ます。"}</p>}
       {days === -1 && <p className="text-xs text-danger">終了は、開始より後にしてください。</p>}
       {days > maxDays && <p className="text-xs text-danger">行動予定は {maxDays} 日までです（今は {days} 日）。</p>}
       {shownDays.map((d) => {
         const name = `${field.key}_day${d}`;
         const rows = Array.isArray(values[name]) ? (values[name] as ScheduleRow[]) : [];
         const maxRows = field.max_rows?.[d - 1];
-        const outside = d > days;
+        const outside = hasStart && d > Math.max(days, 1);
         const dayErrors = errors.filter((e) => e.field === name);
         const update = (next: ScheduleRow[]) => setValue(name, next);
         return (

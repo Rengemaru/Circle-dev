@@ -106,6 +106,7 @@ export type AdminCircle = Circle & {
   member_count: number;
   has_admin: boolean;
   admins: { kind: RoleKind; user: UserSummary }[];
+  officers: Officer[]; // 役員の並び全部（会計・その他も。並び順）
   created_at: string;
 };
 export type AdminUser = {
@@ -121,6 +122,8 @@ export type AdminUser = {
   created_at: string;
 };
 export type AdminAuditLog = AuditLog & { circle_id: string | null; circle_name: string | null };
+// 全体の記録の「誰が」で絞るための一覧（GET /admin/audit_logs/actors）。count はその人の記録の数
+export type AuditActor = { id: string; name: string | null; count: number };
 
 // 開発用のログイン口で選べる利用者（GET /auth/dev_users。開発とテストだけ）
 export type DevUser = {

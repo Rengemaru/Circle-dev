@@ -148,7 +148,9 @@ module Documents
       rows = @data[name]
       return [] if rows.blank?
       return [ detail(name, :invalid, "#{label}の形が違います") ] unless rows.is_a?(Array) && rows.all?(Hash)
-      return [ detail(name, :out_of_range, "#{label}は、行事の日程の外です") ] if day > (days || 1)
+      # 開始が空のうち（複製の直後など）は日数が分からないので、日程の外とは言わない（開発者の決定・2026-12-06 TASK_23）。
+      # 開始と終了が入れば、日数より後の日の行は日程の外になる
+      return [ detail(name, :out_of_range, "#{label}は、行事の日程の外です") ] if Calculations.time(@data[field["from"]]) && day > (days || 1)
 
       max_rows = Array(field["max_rows"])[day - 1]
       found = []

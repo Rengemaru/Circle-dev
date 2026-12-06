@@ -5,16 +5,18 @@ module OfficerRows
   private
 
   def officers_json(circle)
-    circle.officers.includes(membership: :user).map do |officer|
-      {
-        id: officer.id,
-        kind: officer.kind,
-        title: officer.title,
-        position: officer.position,
-        membership_id: officer.membership_id,
-        user: user_summary(officer.membership.user)
-      }
-    end
+    circle.officers.includes(membership: :user).map { |officer| officer_row(officer) }
+  end
+
+  def officer_row(officer)
+    {
+      id: officer.id,
+      kind: officer.kind,
+      title: officer.title,
+      position: officer.position,
+      membership_id: officer.membership_id,
+      user: user_summary(officer.membership.user)
+    }
   end
 
   # 操作の記録に書く形（入れ替えの前と後）
