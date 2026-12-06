@@ -179,6 +179,7 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     sign_in_as users(:member)
     api :get, "/api/v1/circles/#{@alpha.id}/document_kinds"
     assert_equal %w[event_application event_report], json["document_kinds"].map { |row| row["kind"] }
+    assert_equal [ "new", "confirmed" ], json["document_kinds"].map { |row| row["event"] }, "行事から作る種類か（定義の event）も返す"
     api :get, "/api/v1/circles/#{@alpha.id}/document_kinds/clubhouse"
     assert_response :not_found
     assert_no_difference -> { Document.count } do
@@ -196,6 +197,7 @@ class DocumentsTest < ActionDispatch::IntegrationTest
     sign_in_as users(:president)
     api :get, "/api/v1/circles/#{@alpha.id}/document_kinds"
     assert_equal 6, json["document_kinds"].size
+    assert_equal 4, json["document_kinds"].count { |row| row["event"].nil? }, "行事と関係ない種類は event が null"
     api :get, "/api/v1/documents/#{report.id}"
     assert_response :ok
   end
