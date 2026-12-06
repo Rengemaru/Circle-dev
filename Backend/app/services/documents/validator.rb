@@ -7,6 +7,7 @@ module Documents
   #
   # errors の1件は { field:, code:, message: }。枠に入らないときは FormPdf::ContentError の details をそのまま足す
   # （code は too_long / too_many_rows など。row・column・template・sheet が付くことがある）。
+  # 自動で入る欄（団体名・顧問・代表者・役員の一覧など）のときは auto: true と source（値の出どころ。例：circle.name）も付く。
   # missing の1件は { section:, field:, label: }（入力画面の点の印と、確認画面の「直しに行く」に使う）。
   class Validator
     PART_LABELS = { "faculty" => "学部", "department" => "学科", "student_id" => "学生番号", "name" => "氏名", "phone" => "電話番号" }.freeze
@@ -177,11 +178,32 @@ module Documents
     end
 
     # 様式の枠に入るか。PDF を実際に組んでみて確かめる（保存はしない）
+    # 自動で入る欄（部員が画面で直せない欄）のときは、auto: true と、値の出どころ source（circle.name など）を足す（TASK_22）
     def layout_errors
       FormPdf::Builder.new(kind: @kind.id, version: @kind.version, data: @data).render
       []
     rescue FormPdf::ContentError => e
-      e.details
+      e.details.map do |detail|
+        source = auto_sources[detail[:field].to_s]
+        source ? detail.merge(auto: true, source: source) : detail
+      end
+    end
+
+    # 自動で入る欄の項目名 → 値の出どころ（auto と、自動で並ぶ一覧 roster）
+    def auto_sources
+      @auto_sources ||= begin
+        definition = @kind.definition
+        sources = {}
+        definition.auto.each do |key, source|
+          if FormPackages::Catalog::SOURCES[source] == :person
+            FormPackages::Catalog::PERSON_PARTS.each { |part| sources["#{key}_#{part}"] = "#{source}.#{part}" }
+          else
+            sources[key.to_s] = source
+          end
+        end
+        definition.fields.each { |field| sources[field["key"].to_s] = field["source"] if field["type"] == "roster" }
+        sources
+      end
     end
   end
 end
