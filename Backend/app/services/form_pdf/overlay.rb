@@ -58,11 +58,20 @@ module FormPdf
     # 文字が枠に入るかを確かめる。入るなら書く大きさ（pt）、8pt まで縮めても入らなければ nil。
     # 検査（max_length いっぱいの全角文字が入るか）でも使う。
     def self.fitting_size(text, placement, font_path)
-      pdf = Prawn::Document.new(page_size: "A4", margin: 0)
-      pdf.font_families.update("Body" => { normal: font_path.to_s })
-      pdf.font("Body")
+      pdf = measuring_document(font_path)
       box = Prawn::Text::Box.new(Kinsoku.call(text), box_options(pdf, placement, [ 0, 0 ]))
       box.render(dry_run: true).empty? ? used_size(box) : nil
+    end
+
+    # 測るだけの（書き出さない）文書。フォントの読み込みが1回あたり約20msかかり、検査では何百回も呼ぶので、
+    # フォントごとに1つ作って使い回す（TASK_20）。dry_run はフォントの大きさなどを元に戻すので、前の測りの影響は残らない。
+    # Prawn の文書はスレッドをまたいで使えないので、スレッドごとに持つ。
+    def self.measuring_document(font_path)
+      documents = Thread.current[:form_pdf_measuring_documents] ||= {}
+      documents[font_path.to_s] ||= Prawn::Document.new(page_size: "A4", margin: 0).tap do |pdf|
+        pdf.font_families.update("Body" => { normal: font_path.to_s })
+        pdf.font("Body")
+      end
     end
 
     def self.box_options(pdf, placement, origin)
