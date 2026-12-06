@@ -160,6 +160,8 @@ module Api
       # 定義ファイルは一番新しい版を使う（同じ名前の項目だけ引き継ぐ）。自動で入る項目は、複製した時点の値を取り直す。
       # 参加者は、いま候補にいる人だけ残す。責任者が在籍中でなければ空にする。
       # 元の書類が確定ずみでも複製できる。自動保存の控えは写さない。まだ版のない書類は複製できない（409）。
+      # 日付の欄（定義ファイルの date・datetime。開始・終了、提出日など）は空にする（開発者の決定・2026-12-06 TASK_23）。
+      # 空にした欄は返事の cleared_fields（{ section, field, label } の並び）で返す。空の日付は入力もれなので、入れるまで確定できない。
       def duplicate
         circle = require_active!(@document.circle)
         kind = DocumentKind.find(@document.kind)
@@ -170,18 +172,22 @@ module Api
         return render_error(:conflict, "not_saved", "まだ保存していない書類は複製できません") if latest.nil?
 
         source_data = Documents::Snapshot.read(@stored_kind, latest)
+        cleared = []
         @document = Document.transaction do
           event = circle.events.create!(created_by: current_user)
           copy = circle.documents.create!(kind: kind.id, created_by: current_user, event: event)
-          data = Documents::Content.new(kind: kind, circle: circle, user: current_user, document: copy).carry_over(source_data)
+          content = Documents::Content.new(kind: kind, circle: circle, user: current_user, document: copy)
+          data = content.carry_over(source_data)
+          cleared = content.date_fields
           title = source_data["event_name"].presence || kind.name
-          Documents::Snapshot.write!(copy, kind, data, { number: 1, kind: :save, message: "「#{title}」を複製しました",
+          message = "「#{title}」を複製しました#{'（日付は空にしました）' if cleared.any?}"
+          Documents::Snapshot.write!(copy, kind, data, { number: 1, kind: :save, message: message,
                                                          author: current_user, author_name: current_user.name })
           record_audit("duplicate_document", circle: circle, target: copy, detail: { kind: kind.id, source_document_id: source.id, title: title })
           copy
         end
         resolve_kind!
-        render json: { document: document_detail }, status: :created
+        render json: { document: document_detail, cleared_fields: cleared }, status: :created
       end
 
       # 確定ずみの書類は、先に確定を取り消してから消す（開発者の決定・2026-12-05）。版と、版の中の人も一緒に消える。
