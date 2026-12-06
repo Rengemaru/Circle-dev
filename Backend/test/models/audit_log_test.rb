@@ -11,10 +11,25 @@ class AuditLogTest < ActiveSupport::TestCase
   end
 
   test "記録を足せる（全体の操作はサークルが空）" do
-    log = AuditLog.new(actor: users(:president), actor_name: "架空 一郎", action: "change_settings",
+    log = AuditLog.new(actor: users(:president), actor_name: "架空 一郎", action: "update_settings",
                        operator_name: "架空 執行部員", detail: { "before" => 5, "after" => 6 })
     assert log.save
     assert log.created_at.present?
+  end
+
+  test "一覧（ACTIONS）にない名前は保存できない" do
+    log = AuditLog.new(actor_name: "架空 一郎", action: "unknown_action")
+    assert_not log.valid?
+    assert log.errors.added?(:action, :inclusion, value: "unknown_action")
+  end
+
+  test "API と定期の処理が書く名前は、すべて一覧（ACTIONS）にある" do
+    written = Rails.root.glob("app/**/*.rb").flat_map do |path|
+      path.read.scan(/(?:record_audit|Cleanup\.record!)\(\s*"([a-z_]+)"/).flatten +
+        path.read.scan(/record_audit\(.*? \? "([a-z_]+)" : "([a-z_]+)"/).flatten
+    end.uniq
+    # 一覧にあって使われていない名前もない（拾えないときは、書き方が変わったのでこのテストを直す）
+    assert_equal AuditLog::ACTIONS.sort, written.sort
   end
 
   test "何をしたかは必須" do

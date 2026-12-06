@@ -120,7 +120,7 @@ class AuditLogsTest < ActionDispatch::IntegrationTest
 
   test "期間で絞れる。日付だけのときは日本時間のその日。形が違うと 422" do
     zone = ActiveSupport::TimeZone["Asia/Tokyo"]
-    old = AuditLog.create!(actor_name: "架空", circle: alpha, action: "old_log", created_at: zone.local(2026, 1, 10, 23, 30))
+    old = AuditLog.create!(actor_name: "架空", circle: alpha, action: "update_circle", created_at: zone.local(2026, 1, 10, 23, 30))
     sign_in_as users(:president)
 
     get "/api/v1/circles/#{alpha.id}/audit_logs", params: { from: "2026-01-10", to: "2026-01-10" }
