@@ -103,3 +103,33 @@ test("流れ3：部長が確定を取り消し、版 1 に戻す", async ({ page
   await expect(field(page, "行事名")).toHaveValue(firstName);
   await expect(page.getByText("版 4 から開いています")).toBeVisible();
 });
+
+test("流れ3b：部員が行事の申請を複製すると、日付が空の下書きになる（場所はそのまま）", async ({ page }) => {
+  expect(documentPath, "流れ2で書類ができていない").not.toBe("");
+  await loginAs(page, users.member);
+
+  await page.goto(`${documentPath}/confirm`);
+  await page.getByRole("button", { name: "複製する" }).click();
+  const dialog = page.getByRole("dialog", { name: "複製しますか" });
+  await expect(dialog.getByText(/日付は空になります/)).toBeVisible();
+  await dialog.getByRole("button", { name: "複製する" }).click();
+
+  // 新しい書類の入力画面へ移り、日付を空にしたことが分かる
+  await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}\/edit\?duplicated=1$/);
+  expect(new URL(page.url()).pathname).not.toBe(`${documentPath}/edit`);
+  const notice = page.getByRole("status").filter({ hasText: "複製しました。日付は空にしました" });
+  await expect(notice).toBeVisible();
+  await expect(notice.getByRole("link", { name: "いつ・どこで：開始日時" })).toBeVisible();
+  await expect(notice.getByRole("link", { name: "提出：提出日" })).toBeVisible();
+  await expect(field(page, "開始日時")).toHaveValue("");
+  await expect(field(page, "終了日時")).toHaveValue("");
+  await expect(field(page, "提出日")).toHaveValue("");
+  await expect(field(page, "行事名")).toHaveValue(firstName);
+  await expect(field(page, "場所")).toHaveValue("架空キャンパス 1号館 101教室");
+
+  // 確認の画面：空の日付は入力もれで、確定できない
+  await page.getByRole("button", { name: "確認へ進む" }).first().click();
+  await expect(page.getByRole("heading", { name: "確認して確定" })).toBeVisible();
+  await expect(page.getByText("入力もれが 3 つあります。入力もれがあるうちは確定できません（保存はできます）。")).toBeVisible();
+  await expect(page.getByRole("button", { name: "確定する" })).toBeDisabled();
+});
