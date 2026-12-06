@@ -3,6 +3,7 @@
 // 確認して確定。
 // - 入力もれ（GET /documents/:id の missing）があるうちは確定できない（開発者の決定・2026-12-05）。入力画面のその場所へのリンクを出す。
 // - 確定は POST /documents/:id/versions（kind: confirm）。送る内容は今の内容（自分の控え → 最後の版）。
+//   自分の控えの元の版が古い（autosave.outdated）ときは確定できない（409）。入力の画面で、読み込むか保存し直すかを選んでもらう。
 // - 部長・副部長と全体の管理者にだけ「確定を取り消す」「書類を消す」を出す（確定ずみは先に取り消す）。出すかどうかは permissions で決める。
 // - 確定の後は、紙で出すことだけを伝える（提出はシステムの外）。
 import { useState } from "react";
@@ -45,6 +46,7 @@ export default function ConfirmPage() {
   const missingNames = new Set(missing.map((m) => m.field));
   const missingSections = new Set(missing.map((m) => m.section));
   const byOther = p.read_only_reason === "editing_by_other";
+  const outdated = !confirmed && !!document.autosave?.mine && document.autosave.outdated;
   const outputs = outputsOf(definition, values);
   const list = `/circles/${document.circle_id}/documents`;
   const edit = (section: string) => `/documents/${id}/edit#${sectionAnchor(Math.max(0, sectionIndexByTitle(definition, section)))}`;
@@ -66,7 +68,7 @@ export default function ConfirmPage() {
     router.push(list);
   };
 
-  const cannotConfirm = !confirmed && (missing.length > 0 || byOther || !p.confirm);
+  const cannotConfirm = !confirmed && (missing.length > 0 || byOther || outdated || !p.confirm);
 
   return (
     <>
@@ -86,7 +88,14 @@ export default function ConfirmPage() {
           {autosaveWho(document)}さんが保存するか、入力画面で引き継ぐまで、確定できません。
         </Callout>
       )}
-      {!confirmed && document.content_source === "autosave" && document.autosave?.mine && (
+      {outdated && (
+        <Callout tone="danger" role="alert">
+          <p className="font-medium">あなたの書きかけは版 {document.autosave?.base_version} から書き始めたものです。その後に版 {document.version} が保存されました</p>
+          <p className="text-sm">このままでは確定できません。入力の画面で、変わった所を見て「最新の版を読み込む」か「自分の入力で保存し直す」を選んでください。</p>
+          <div className="mt-2"><Button variant="secondary" href={`/documents/${id}/edit`}>入力の画面へ</Button></div>
+        </Callout>
+      )}
+      {!outdated && !confirmed && document.content_source === "autosave" && document.autosave?.mine && (
         <Note>あなたの書きかけ（自動保存 {formatDateTime(document.autosave.at)}）の内容を出しています。確定すると、この内容で版ができます。</Note>
       )}
 

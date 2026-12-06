@@ -1,7 +1,7 @@
 "use client";
 
 // 新しく作る。作れる種類だけを出す（GET /circles/:circle_id/document_kinds）。
-// 報告書・会計報告は「報告を作れる行事」（GET events?reportable=true：申請が確定ずみで、報告がまだ）から選んで、event_id つきで作る。
+// 一覧の event が "confirmed" の種類（報告書）は「報告を作れる行事」（GET events?reportable=true：申請が確定ずみで、報告がまだ）から選んで、event_id つきで作る。
 // その行事の報告書が既にあれば、API はそれを返す（200）ので、そのまま続きの入力画面へ移る。
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -14,9 +14,6 @@ import { type DocumentDetail, type DocumentKindSummary, type EventItem } from "@
 import { formatDateTime } from "@/lib/format";
 import type { Paged } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
-
-// 報告書のように、申請が確定した行事からだけ作る種類（定義ファイルの event: confirmed）。一覧の API が event を返さないので、名前で決める
-const FROM_EVENT = new Set(["event_report"]);
 
 export default function NewDocumentPage() {
   const circle = useCircle();
@@ -56,7 +53,7 @@ export default function NewDocumentPage() {
             <h2 className="text-[15px] font-bold md:text-lg">{k.name}</h2>
             <p className="flex-1 text-xs text-sub md:text-sm">{k.description}</p>
             <span>
-              {FROM_EVENT.has(k.kind) ? (
+              {k.event === "confirmed" ? (
                 <ReportButton kind={k} base={base} disabled={suspended} onCreate={(eventId) => create(k.kind, eventId)} />
               ) : (
                 <Button variant="secondary" onClick={() => createNow(k.kind)} disabled={suspended || busy !== null}>{busy === k.kind ? "作っています…" : "作る"}</Button>
