@@ -20,6 +20,10 @@ module CircleApi
     # 本番のフォントに替えるときは、ここ（と Dockerfile・Dockerfile.dev・CI で入れるパッケージ）だけを直す。
     config.x.form_pdf_font = ENV.fetch("FORM_PDF_FONT", "/usr/share/fonts/opentype/ipaexfont-mincho/ipaexm.ttf")
 
+    # 定期の処理（DailyCleanupJob）を「一覧だけ」で動かすか。CLEANUP_DRY_RUN=1 で一覧だけ、0 で本当に消す。
+    # 既定は、開発では一覧だけ（手元の DB の架空のデータが年月で消えないように。開発者の決定・TASK_24）、ほかの環境では本当に消す。
+    config.x.cleanup_dry_run = ENV.fetch("CLEANUP_DRY_RUN", Rails.env.development? ? "1" : "0") == "1"
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files
