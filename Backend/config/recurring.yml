@@ -1,15 +1,20 @@
-# examples:
-#   periodic_cleanup:
-#     class: CleanSoftDeletedRecordsJob
-#     queue: background
-#     args: [ 1000, { batch_size: 500 } ]
-#     schedule: every hour
-#   periodic_cleanup_with_command:
-#     command: "SoftDeletedRecord.due.delete_all"
-#     priority: 2
-#     schedule: at 5am every day
+# Solid Queue の定期実行。動かすのは bin/jobs（開発は compose.yaml の jobs）。
+# schedule は cron の形（分 時 日 月 曜日 タイムゾーン）。
+#
+# daily_cleanup：卒業した人と、保存期限を過ぎたものを消す（DailyCleanupJob）。
+#   毎日 4:00（日本時間。開発者の決定・TASK_24）。確かめるときだけ環境変数 CLEANUP_SCHEDULE で変えられる（例："* * * * * Asia/Tokyo" で毎分）。
+#   開発では既定で「一覧だけ」（CLEANUP_DRY_RUN。config/application.rb）。
+cleanup: &cleanup
+  daily_cleanup:
+    class: DailyCleanupJob
+    queue: default
+    schedule: <%= ENV.fetch("CLEANUP_SCHEDULE", "0 4 * * * Asia/Tokyo").to_json %>
+
+development:
+  <<: *cleanup
 
 production:
+  <<: *cleanup
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12
