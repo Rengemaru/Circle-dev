@@ -58,6 +58,9 @@ Rails.application.configure do
   config.active_job.queue_adapter = :solid_queue
   config.solid_queue.connects_to = { database: { writing: :queue } }
 
+  # compose.yaml の backend の healthcheck が 5 秒ごとに /up を呼ぶので、その行をログに出さない（本番と同じ設定）
+  config.silence_healthcheck_path = "/up"
+
   # Highlight code that triggered redirect in logs.
   config.action_dispatch.verbose_redirect_logs = true
 

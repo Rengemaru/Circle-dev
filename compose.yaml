@@ -1,5 +1,5 @@
 # 開発用。リポジトリの一番上で実行する:
-#   docker compose up        … DB・バックエンド・フロントエンドを立ち上げる
+#   docker compose up        … DB・バックエンド・定期の処理・フロントエンドを立ち上げる
 #   docker compose down      … 止める（DB の中身は残る）
 # くわしくは README.md を見る。本番用の構成ではない。
 services:
@@ -36,8 +36,37 @@ services:
     volumes:
       - ./Backend:/rails
       - bundle:/usr/local/bundle
+    # jobs（下）が、gem と DB の準備が済んでから立ち上がれるように、/up で立ち上がりを確かめる
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:3000/up > /dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 30s
     depends_on:
       db:
+        condition: service_healthy
+
+  # 定期の処理（Solid Queue。毎日 4:00 日本時間に、卒業した人と保存期限を過ぎたものを消す。Backend/config/recurring.yml）。
+  # 開発では「一覧だけ」で動き、何も消さない。消す対象はログに出る：docker compose logs jobs
+  # 本当に消して試すときは、自分専用のプロジェクト（-p）で CLEANUP_DRY_RUN=0 を渡す（README.md の「定期の処理」）
+  jobs:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile.dev
+    command: bin/jobs
+    environment:
+      DATABASE_HOST: db
+      DATABASE_USER: ${POSTGRES_USER:-circle}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-circle_dev}
+      CLEANUP_DRY_RUN: ${CLEANUP_DRY_RUN:-1}
+      # 確かめるときだけ変える（例："* * * * * Asia/Tokyo" で毎分）。空なら毎日 4:00
+      CLEANUP_SCHEDULE: ${CLEANUP_SCHEDULE:-0 4 * * * Asia/Tokyo}
+    volumes:
+      - ./Backend:/rails
+      - bundle:/usr/local/bundle
+    depends_on:
+      backend:
         condition: service_healthy
 
   frontend:
