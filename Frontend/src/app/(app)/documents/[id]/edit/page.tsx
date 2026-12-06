@@ -162,6 +162,7 @@ function Editor({ document, definition, reload }: { document: DocumentDetail; de
     } catch (e) {
       const err = asApiError(e);
       if (err.status === 422) {
+        setNotice(null);
         setSaveError(err);
         void runAutosave(base);
         return;
