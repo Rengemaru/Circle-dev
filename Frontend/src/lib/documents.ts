@@ -40,7 +40,8 @@ export type DocPermissions = {
   read_only_reason: ReadOnlyReason;
 };
 
-export type AutosaveInfo = { author: UserSummary | null; at: string; mine: boolean };
+// base_version … 控えを書き始めた版（まだ版がなければ 0）。outdated … その後にほかの人が保存して、控えの元の版が古い（そのままでは保存・確定できない）
+export type AutosaveInfo = { author: UserSummary | null; at: string; mine: boolean; base_version: number; outdated: boolean };
 
 export type DocumentDetail = DocumentSummary & {
   version: number; // 最後の版の番号（まだ版がなければ 0）。保存のときの base_version
