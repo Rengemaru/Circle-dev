@@ -15,8 +15,9 @@
 // - 入力もれはその場で数え、セクションに点の印を付ける（保存はできるが、確定はできない）。
 // - 422 の項目ごとの理由（枠に入らないも含む）は、その欄の下に出す。
 //   自動で入る欄（details に auto: true）は部員が直せないので、欄の下ではなく上にまとめて、直し方と一緒に出す（AutoFieldErrors）。
+// - 複製の直後（?duplicated=1）は、日付の欄を空にしたことを知らせる（開発者の決定・2026-12-06 TASK_23）。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import ConfirmButton from "@/components/ConfirmButton";
 import AutoFieldErrors from "@/components/documents/AutoFieldErrors";
 import FieldInput from "@/components/documents/FieldInput";
@@ -69,6 +70,7 @@ export default function EditPage() {
 
 function Editor({ document, definition, reload }: { document: DocumentDetail; definition: Definition; reload: () => void }) {
   const router = useRouter();
+  const duplicated = useSearchParams().get("duplicated") === "1";
   // 読み直した書類が届いたら、手元の値・書き始めた版・控えの古さの知らせを、その書類に合わせる
   const [local, setLocal] = useState(() => fresh(document));
   if (local.from !== document) setLocal(fresh(document));
@@ -319,6 +321,7 @@ function Editor({ document, definition, reload }: { document: DocumentDetail; de
           </div>
         </Callout>
       )}
+      {duplicated && document.version === 1 && <DuplicatedNotice definition={definition} values={values} />}
       <AutoFieldErrors details={allErrors} />
       {saveError && (errors.length > 0 || allErrors.length === 0) && (
         <div role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-danger">
@@ -399,5 +402,24 @@ function Editor({ document, definition, reload }: { document: DocumentDetail; de
         </div>
       </div>
     </>
+  );
+}
+
+// 複製の直後の知らせ。日付の欄（定義ファイルの date・datetime）を空にしたので、新しい行事に合わせて入れてもらう。
+// 入れ終わった欄は並べない（全部入れたら知らせも消える）。
+function DuplicatedNotice({ definition, values }: { definition: Definition; values: Content }) {
+  const dates = definition.sections.flatMap((s) => s.fields.filter((f) => f.type === "date" || f.type === "datetime").map((f) => ({ section: s, field: f })));
+  const empty = dates.filter(({ section, field }) => matches(section.when, values) && (values[field.key] ?? "") === "");
+  if (empty.length === 0) return null;
+  return (
+    <Callout tone="primary" role="status">
+      <p className="font-medium">複製しました。日付は空にしました</p>
+      <p className="text-sm">新しい行事に合わせて入れてください。日付が空のうちは、入力もれとして確定できません。場所・参加者・お金・行動予定の行は、元の書類のまま写しています。</p>
+      <ul className="mt-1 flex flex-wrap gap-x-4 text-sm">
+        {empty.map(({ section, field }) => (
+          <li key={field.key}><a className="underline" href={`#${sectionAnchor(definition.sections.indexOf(section))}`}>{section.title}：{field.label}</a></li>
+        ))}
+      </ul>
+    </Callout>
   );
 }
