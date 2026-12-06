@@ -1,6 +1,7 @@
 require "test_helper"
 require "fileutils"
 require "tmpdir"
+require "support/pdf_check_memo"
 
 # 書類のまとまり（form_packages/）の検査のテスト。
 # 本物の6つのまとまりが通ることと、わざと壊したまとまりが落ちることを確かめる（テスト設計 §3-4）。
