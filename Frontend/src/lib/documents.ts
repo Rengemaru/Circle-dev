@@ -40,7 +40,8 @@ export type DocPermissions = {
   read_only_reason: ReadOnlyReason;
 };
 
-export type AutosaveInfo = { author: UserSummary | null; at: string; mine: boolean };
+// base_version … 控えを書き始めた版（まだ版がなければ 0）。outdated … その後にほかの人が保存して、控えの元の版が古い（そのままでは保存・確定できない）
+export type AutosaveInfo = { author: UserSummary | null; at: string; mine: boolean; base_version: number; outdated: boolean };
 
 export type DocumentDetail = DocumentSummary & {
   version: number; // 最後の版の番号（まだ版がなければ 0）。保存のときの base_version
@@ -112,7 +113,10 @@ export type Definition = {
   templates: TemplateDef[];
 };
 
-export type DocumentKindSummary = { kind: string; name: string; description: string; version: string; who_can_create: "admin" | "member" };
+// event … 行事とのつながり。"new"（作ると行事が1つできる＝行事の申請）、"confirmed"（申請が確定した行事を選んで作る＝報告書）、null（関係ない）
+export type DocumentKindSummary = {
+  kind: string; name: string; description: string; version: string; who_can_create: "admin" | "member"; event: "new" | "confirmed" | null;
+};
 export type DocumentKindDetail = DocumentKindSummary & { latest_version: string; definition: Definition };
 
 // ---- 版と違い ----

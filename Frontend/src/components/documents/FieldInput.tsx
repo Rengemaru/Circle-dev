@@ -189,6 +189,9 @@ function useSelectable(circleId: string, sources: string[] | undefined) {
 }
 
 // 部員から1人選ぶ。選ぶと学生番号と氏名が入る。学部・学科・電話番号は手で直せる（API が部員の学部や電話番号を返さないため、選び直したら書き直す）
+// 部員を選び直すと、サーバーがその人の登録の値で入れ直す部品（API の Documents::Content と同じ。返事の content で画面に入る）
+const REFILLED_PARTS = ["faculty", "department", "phone"];
+
 function PersonInput({ field, values, setValue, errors, readOnly, missing, circleId }: FieldProps) {
   const { data } = useSelectable(circleId, undefined);
   const parts = field.parts ?? [];
@@ -204,6 +207,8 @@ function PersonInput({ field, values, setValue, errors, readOnly, missing, circl
   const owned = (part: string) => errors.filter((e) => e.field === `${field.key}_${part}`);
   const others = errors.filter((e) => !parts.some((p) => e.field === `${field.key}_${p}`));
   const editable = parts.filter((p) => !["student_id", "name"].includes(p));
+  const refilled = editable.filter((p) => REFILLED_PARTS.includes(p));
+  const manual = editable.filter((p) => !REFILLED_PARTS.includes(p));
   return (
     <div className="space-y-3">
       <Frame label={`${field.label}（部員から選ぶ）`} help={field.help} missing={missing.has(`${field.key}_student_id`) || missing.has(`${field.key}_name`)} errors={[...owned("student_id"), ...owned("name")]}>
@@ -226,7 +231,10 @@ function PersonInput({ field, values, setValue, errors, readOnly, missing, circl
           })}
         </div>
       )}
-      {!readOnly && editable.length > 0 && <p className="text-xs text-sub">選び直したときは、{editable.map(partLabel).join("・")}を書き直してください。</p>}
+      {!readOnly && refilled.length > 0 && (
+        <p className="text-xs text-sub">選び直すと、自動保存のときに{refilled.map(partLabel).join("・")}をその人の登録の値で入れ直します。違うときは、ここで直してください。</p>
+      )}
+      {!readOnly && manual.length > 0 && <p className="text-xs text-sub">選び直したときは、{manual.map(partLabel).join("・")}を書き直してください。</p>}
       <Messages errors={others} />
     </div>
   );

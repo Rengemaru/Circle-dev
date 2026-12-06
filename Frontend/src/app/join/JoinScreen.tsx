@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Empty, ErrorView, FormError, Loading, LogoutButton } from "@/components/states";
 import { Badge, Button, Callout, Card, DataList, Item, Note, PageHeader, TextField } from "@/components/ui";
 import { api, asApiError, query, type ApiError } from "@/lib/api";
-import { personName } from "@/lib/format";
+import { formatDate, personName } from "@/lib/format";
 import { SessionProvider, useSession } from "@/lib/session";
 import type { CircleName, Paged } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -28,7 +28,8 @@ function Join() {
 
   const canApply = me.user.student_id !== null;
   const member = (id: string) => me.circles.some((c) => c.id === id);
-  const pending = (id: string) => me.join_requests.some((r) => r.circle_id === id);
+  const pending = (id: string) => me.join_requests.some((r) => r.circle_id === id && r.status === "pending");
+  const rejected = (id: string) => me.join_requests.some((r) => r.circle_id === id && r.status === "rejected");
 
   const apply = async (circle: CircleName) => {
     setBusy(circle.id);
@@ -43,12 +44,13 @@ function Join() {
     }
   };
 
-  const state = (c: CircleName) => (member(c.id) ? <Badge tone="success">入っています</Badge> : pending(c.id) ? <Badge tone="info">申請中</Badge> : null);
+  const state = (c: CircleName) =>
+    member(c.id) ? <Badge tone="success">入っています</Badge> : pending(c.id) ? <Badge tone="info">申請中</Badge> : rejected(c.id) ? <Badge tone="danger">却下されました</Badge> : null;
   const action = (c: CircleName) => {
     if (member(c.id)) return <Button variant="link" href={`/circles/${c.id}`}>ホームを開く</Button>;
     if (pending(c.id)) return <span className="text-xs text-sub">返事を待っています</span>;
     if (!canApply) return null;
-    return <Button onClick={() => apply(c)} disabled={busy !== null}>{busy === c.id ? "送っています…" : "申請する"}</Button>;
+    return <Button onClick={() => apply(c)} disabled={busy !== null}>{busy === c.id ? "送っています…" : rejected(c.id) ? "もう一度申請する" : "申請する"}</Button>;
   };
 
   return (
@@ -91,13 +93,19 @@ function Join() {
           </div>
           <Card title="申請の状態" className="order-first self-start md:order-2">
             {me.join_requests.map((r) => (
-              <div key={r.id} className="flex items-center justify-between gap-2">
-                <div className="font-medium">{r.circle_name}</div>
-                <Badge tone="info">申請中</Badge>
+              <div key={r.id} className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-medium">{r.circle_name}</div>
+                  {r.status === "rejected" ? <Badge tone="danger">却下されました</Badge> : <Badge tone="info">申請中</Badge>}
+                </div>
+                <div className="text-xs text-sub">
+                  {r.attempt > 1 ? `${r.attempt} 回目の申請 ・ ` : ""}
+                  {formatDate(r.created_at)} に申請{r.status === "rejected" && r.decided_at ? ` ・ ${formatDate(r.decided_at)} に却下` : ""}
+                </div>
+                {r.status === "rejected" && <p className="text-xs">{askDirectly}もう一度申請することもできます。</p>}
               </div>
             ))}
             {me.join_requests.length === 0 && <Empty>申請中のサークルはありません。</Empty>}
-            <Note>却下されると、ここから消えます。{askDirectly}もう一度申請することもできます。</Note>
             {me.circles.length === 0 && <Note>まだどのサークルにも入っていません。受理されるまで書類は作れません。</Note>}
           </Card>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useDocumentCircle } from "./circle";
 import type { DocumentDetail, DocumentKindDetail } from "./documents";
 import { useApi } from "./useApi";
 
@@ -8,6 +9,7 @@ import { useApi } from "./useApi";
 export function useDocument(id: string) {
   const doc = useApi<{ document: DocumentDetail }>(`/documents/${id}`);
   const document = doc.data?.document;
+  useDocumentCircle(document?.circle_id);
   const kind = useApi<{ document_kind: DocumentKindDetail }>(
     document ? `/circles/${document.circle_id}/document_kinds/${document.kind}?version=${document.template_set}` : null,
     { keepPrevious: true },

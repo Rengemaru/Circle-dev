@@ -1,8 +1,0 @@
-[
-  { "id": "c1", "name": "写真部", "members": 32, "president": "山田 太郎", "vice": "佐藤 花子", "status": "active" },
-  { "id": "c2", "name": "軽音楽部", "members": 41, "president": null, "vice": null, "status": "no_admin" },
-  { "id": "c3", "name": "プログラミング研究会", "members": 18, "president": "加藤 九太", "vice": "吉田 十和", "status": "active" },
-  { "id": "c4", "name": "茶道部", "members": 12, "president": "松本 一花", "vice": "井上 二郎", "status": "active" },
-  { "id": "c5", "name": "バドミントン部", "members": 27, "president": "石井 三郎", "vice": "前田 四葉", "status": "active" },
-  { "id": "c6", "name": "将棋同好会", "members": 0, "president": null, "vice": null, "status": "stopped" }
-]

@@ -1,20 +1,9 @@
 "use client";
 
-// サーバー側で組み立てる画面（モックのまま残している画面）から、今のサークルの名前とリンクを出すための小さな部品。
-import type { ReactNode } from "react";
-import { useCircle } from "@/lib/circle";
+// ホームの一番上に出す「自分」の欄。
 import { rolesText } from "@/lib/format";
 import { useSession } from "@/lib/session";
-import { Badge, Button, type Variant } from "./ui";
-
-export function CircleName() {
-  return <>{useCircle().name}</>;
-}
-
-// 今のサークルの中の画面へのボタン（sub は "/documents" など）。
-export function CircleButton({ sub, children, variant, full }: { sub: string; children: ReactNode; variant?: Variant; full?: boolean }) {
-  return <Button href={useCircle().path(sub)} variant={variant} full={full}>{children}</Button>;
-}
+import { Badge, Button } from "./ui";
 
 // ホームの一番上の「自分」。本人（GET /me）の氏名・学生番号・サークルと役。
 export function SelfCard() {

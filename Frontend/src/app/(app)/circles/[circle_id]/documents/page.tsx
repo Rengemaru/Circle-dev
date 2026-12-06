@@ -2,6 +2,7 @@
 
 // 書類の一覧（GET /circles/:circle_id/documents）。種類・状態・作った人・言葉で絞り、20 件ずつページを送る。
 // 管理者だけが作れる種類は、一般の部員には API が返さない（種類の選択肢も GET document_kinds の分だけ）。
+// 保存期限の年数は GET /settings（ログインした人なら誰でも読める）から出す。
 // 絞り込みとページは URL（?q=&kind=&status=&author=&page=）に持つ。戻るボタンで同じ一覧に戻れる。
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -47,6 +48,7 @@ export default function DocumentsPage() {
   const base = `/circles/${circle.id}`;
   const kinds = useApi<{ document_kinds: DocumentKindSummary[] }>(`${base}/document_kinds`);
   const authors = useApi<{ members: SelectableMember[] }>(`${base}/members/selectable`);
+  const settings = useApi<{ settings: { retention_years: number } }>("/settings");
   const docs = useApi<DocumentList>(`${base}/documents${query({ ...filters, per: PER })}`, { keepPrevious: true });
 
   const go = (change: Partial<{ q: string; kind: string; status: string; author: string; page: number }>) => {
@@ -64,6 +66,8 @@ export default function DocumentsPage() {
   if (docs.error) return <ErrorView error={docs.error} retry={docs.reload} />;
   const data = docs.data;
   const suspended = circle.circle?.status === "inactive";
+  const years = settings.data?.settings.retention_years;
+  const retention = years ? `最後の更新から ${years} 年たった書類は、自動で消えます。` : "保存期限を過ぎた書類は、自動で消えます。";
   const pages = data ? Math.max(1, Math.ceil(data.total / data.per)) : 1;
 
   return (
@@ -97,7 +101,7 @@ export default function DocumentsPage() {
             card={(d) => <Item title={d.title} badges={status(d)} meta={`${d.kind_name ?? d.kind} ・ ${formatDate(d.updated_at)} ・ ${personName(d.created_by?.name)}`} actions={actions(d)} />}
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Note>{data.total} 件{data.total > 0 ? `のうち ${(data.page - 1) * data.per + 1}〜${Math.min(data.total, data.page * data.per)} 件目` : ""}。保存期限を過ぎた書類は自動で消えます。</Note>
+            <Note>{data.total} 件{data.total > 0 ? `のうち ${(data.page - 1) * data.per + 1}〜${Math.min(data.total, data.page * data.per)} 件目` : ""}。{retention}</Note>
             {pages > 1 && (
               <div className="flex items-center gap-2">
                 <Button variant="secondary" disabled={data.page <= 1} onClick={() => go({ page: data.page - 1 })}>前へ</Button>
