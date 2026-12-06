@@ -112,7 +112,10 @@ export type Definition = {
   templates: TemplateDef[];
 };
 
-export type DocumentKindSummary = { kind: string; name: string; description: string; version: string; who_can_create: "admin" | "member" };
+// event … 行事とのつながり。"new"（作ると行事が1つできる＝行事の申請）、"confirmed"（申請が確定した行事を選んで作る＝報告書）、null（関係ない）
+export type DocumentKindSummary = {
+  kind: string; name: string; description: string; version: string; who_can_create: "admin" | "member"; event: "new" | "confirmed" | null;
+};
 export type DocumentKindDetail = DocumentKindSummary & { latest_version: string; definition: Definition };
 
 // ---- 版と違い ----
